@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AddToQuoteButton } from "@/components/AddToQuoteButton";
+import { Icon } from "@/components/Icon";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductGallery } from "@/components/ProductGallery";
+import { ProductTabs } from "@/components/ProductTabs";
+import { isLocale, locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
+import { getProduct, listRelatedProducts, productSlugs } from "@/lib/catalog";
+import { site } from "@/lib/site";
+
+export function generateStaticParams() {
+  return locales.flatMap((lang) => productSlugs.map((slug) => ({ lang, slug })));
+}
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const product = await getProduct(slug);
+  if (!isLocale(lang) || !product) return {};
+  return {
+    title: product[lang].name,
+    description: product[lang].summary,
+    alternates: {
+      languages: { es: `/es/catalogo/${slug}`, en: `/en/catalogo/${slug}` },
+    },
+  };
+}
+
+export default async function ProductPage({ params }: PageProps<"/[lang]/catalogo/[slug]">) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) notFound();
+  const product = await getProduct(slug);
+  if (!product) notFound();
+  const t = getDictionary(lang);
+  const d = product[lang];
+  const related = await listRelatedProducts(product, 3);
+
+  const kpis = [
+    { label: t.product.kpiPressure, value: product.kpis.pressure[lang] },
+    { label: t.product.kpiFlow, value: product.kpis.flow[lang] },
+    { label: t.product.kpiCapacity, value: product.kpis.capacity[lang] },
+    { label: t.product.kpiFormat, value: product.kpis.format[lang] },
+  ];
+
+  // Datos estructurados para buscadores (schema.org Product). Sin precio: se cotiza.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: d.name,
+    description: d.summary,
+    sku: product.sku,
+    itemCondition:
+      product.condition === "new"
+        ? "https://schema.org/NewCondition"
+        : product.condition === "refurbished"
+          ? "https://schema.org/RefurbishedCondition"
+          : "https://schema.org/UsedCondition",
+    brand: { "@type": "Organization", name: site.company },
+  };
+
+  return (
+    <main className="flex-1 py-gutter-lg md:py-gutter-xl">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+      <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg px-gutter-md md:px-page-margin">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 font-body text-label-sm uppercase text-on-surface-variant">
+          <Link href={`/${lang}/catalogo`} className="inline-flex items-center gap-1 text-primary hover:underline">
+            <Icon name="arrowBack" className="size-4" />
+            {t.product.back}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="text-on-surface">{d.name}</span>
+        </nav>
+
+        <div className="grid items-start gap-gutter-lg lg:grid-cols-12 lg:gap-gutter-xl">
+          <div className="lg:col-span-7">
+            <ProductGallery images={product.images} name={d.name} pendingLabel={t.product.photoPending} photoLabel={t.product.photo} />
+          </div>
+
+          <div className="flex flex-col gap-gutter-md rounded border border-outline-variant bg-surface-container-low p-gutter-md md:p-gutter-lg lg:col-span-5">
+            <div className="flex items-center justify-between">
+              <span className="rounded bg-primary-container px-2.5 py-1 font-body text-label-sm uppercase text-on-primary-container">
+                {t.condition[product.condition]}
+              </span>
+              <span className="font-mono text-mono-md tabular-nums text-on-surface-variant">SKU: {product.sku}</span>
+            </div>
+            <h1 className="font-display text-headline-lg-mobile uppercase md:text-headline-lg">{d.name}</h1>
+            <p className="font-body text-body-md text-on-surface-variant">{d.summary}</p>
+
+            <dl className="grid grid-cols-2 gap-gutter-sm border-y border-outline-variant py-gutter-md">
+              {kpis.map((k) => (
+                <div key={k.label} className="rounded border border-outline-variant bg-surface p-2.5">
+                  <dt className="font-body text-label-sm uppercase text-on-surface-variant">{k.label}</dt>
+                  <dd className="mt-0.5 font-mono text-title-md tabular-nums">{k.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <ProductTabs
+              label={t.product.tabs}
+              tabs={[
+                { id: "specs", label: t.product.tabSpecs, items: d.specs },
+                { id: "apps", label: t.product.tabApps, items: d.apps },
+                { id: "incl", label: t.product.tabIncl, items: d.incl },
+              ]}
+            />
+
+            <AddToQuoteButton
+              slug={product.slug}
+              label={t.product.addQuote}
+              inQuoteLabel={t.product.inQuote}
+              addedMessage={t.quote.added}
+              variant="full"
+            />
+          </div>
+        </div>
+
+        {related.length > 0 && (
+          <section className="flex flex-col gap-gutter-md border-t border-outline-variant pt-gutter-lg">
+            <h2 className="font-display text-headline-md uppercase">{t.product.related}</h2>
+            <div className="grid items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((p) => (
+                <ProductCard key={p.slug} product={p} lang={lang} t={t} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}

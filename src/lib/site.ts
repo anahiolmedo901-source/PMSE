@@ -1,0 +1,27 @@
+/*
+ * Datos de contacto (de la tarjeta de presentación).
+ * En la fase del panel pasan a "Configuración global" para editarlos sin tocar código.
+ */
+export const site = {
+  company: "Plumber Municipal Sewer Equipment, Inc.",
+  shortName: "PMSE",
+  url: "https://www.plumbermunicipalsewerequipment.com",
+  phoneOffice: "310-400-7911",
+  phoneMobile: "310-266-2904",
+  email: "beto@pmsewerequipment.com",
+  contactName: "Adalberto (Beto) Martin",
+  address: {
+    street: "330 W. Gardena Blvd",
+    city: "Gardena",
+    region: "CA",
+    postalCode: "90248",
+  },
+} as const;
+
+export const addressLine = `${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`;
+
+export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLine)}`;
+
+export function telHref(phone: string) {
+  return `tel:+1${phone.replace(/\D/g, "")}`;
+}

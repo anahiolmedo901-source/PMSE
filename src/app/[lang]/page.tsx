@@ -1,0 +1,102 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { StripeDivider } from "@/components/Brand";
+import { HeroCarousel } from "@/components/HeroCarousel";
+import { Icon } from "@/components/Icon";
+import { Photo } from "@/components/Photo";
+import { ProductCard } from "@/components/ProductCard";
+import { isLocale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
+import { listCategories, listFeaturedProducts, listHeroSlides } from "@/lib/catalog";
+
+export default async function HomePage({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = getDictionary(lang);
+  const [slides, categories, featured] = await Promise.all([
+    listHeroSlides(),
+    listCategories(),
+    listFeaturedProducts(3),
+  ]);
+
+  return (
+    <main>
+      <HeroCarousel slides={slides} lang={lang} t={{ hero: t.hero }} />
+
+      <section aria-label={t.trust.map((x) => x.v).join(" · ")} className="border-t border-graphite bg-pure-black text-on-carbony">
+        <ul className="mx-auto grid max-w-7xl grid-cols-2 px-gutter-md md:grid-cols-4 md:divide-x md:divide-graphite md:px-page-margin">
+          {t.trust.map((item) => (
+            <li key={item.k} className="py-gutter-md pr-gutter-md md:px-gutter-md md:first:pl-0">
+              <span className="font-body text-label-sm uppercase text-secondary">{item.k}</span>
+              <p className="mt-1 font-body text-label-sm uppercase text-on-carbony md:text-label-lg">{item.v}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="py-gutter-xl md:py-section">
+        <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg px-gutter-md md:gap-gutter-xl md:px-page-margin">
+          <div className="flex flex-wrap items-end justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <div className="flex flex-col gap-gutter-xs">
+              <h2 className="font-display text-headline-lg-mobile uppercase md:text-display-md">{t.home.catHeading}</h2>
+              <StripeDivider />
+            </div>
+            <Link href={`/${lang}/catalogo`} className="inline-flex items-center gap-2 font-body text-label-sm uppercase tracking-wider text-primary hover:text-primary-hover">
+              {t.home.catLink}
+              <Icon name="arrowForward" />
+            </Link>
+          </div>
+          <ul className="grid grid-cols-2 gap-gutter-sm md:grid-cols-3 md:gap-gutter-md">
+            {categories.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/${lang}/catalogo#${c.id}`}
+                  className="group flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface transition-colors duration-150 hover:border-primary"
+                >
+                  <Photo src={c.image} alt={c.name[lang]} pendingLabel={t.product.photoPending} sizes="(min-width: 768px) 33vw, 50vw" className="h-28 w-full md:h-52" />
+                  <div className="flex flex-col gap-1 p-gutter-sm md:p-gutter-md">
+                    <span className="font-body text-label-sm uppercase text-primary">{c.tag[lang]}</span>
+                    <h3 className="font-display text-title-md uppercase md:text-title-lg">{c.name[lang]}</h3>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-t border-outline-variant bg-surface-container-low py-gutter-xl md:py-section">
+        <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg px-gutter-md md:px-page-margin">
+          <div className="flex flex-wrap items-end justify-between gap-gutter-sm">
+            <div>
+              <span className="font-body text-label-sm uppercase text-primary">{t.home.yardKicker}</span>
+              <h2 className="mt-1 font-display text-headline-lg-mobile uppercase md:text-display-md">{t.home.yardHeading}</h2>
+            </div>
+            <Link href={`/${lang}/catalogo`} className="rounded border border-outline bg-surface px-4 py-2.5 font-body text-label-sm uppercase transition-colors duration-150 hover:border-primary">
+              {t.home.yardAll}
+            </Link>
+          </div>
+          <div className="grid items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((p) => (
+              <ProductCard key={p.slug} product={p} lang={lang} t={t} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-carbony py-gutter-xl text-on-carbony md:py-section">
+        <div className="mx-auto grid max-w-7xl items-center gap-gutter-lg px-gutter-md md:grid-cols-2 md:gap-gutter-xl md:px-page-margin">
+          <Photo src={null} alt={t.workshop.title} pendingLabel={t.product.photoPending} sizes="(min-width: 768px) 50vw, 100vw" className="h-56 w-full rounded border border-graphite md:h-80" />
+          <div className="flex flex-col gap-gutter-md">
+            <span className="font-body text-label-sm uppercase tracking-widest text-secondary">{t.workshop.kicker}</span>
+            <h2 className="font-display text-headline-lg-mobile uppercase md:text-display-md">{t.workshop.title}</h2>
+            <p className="font-body text-body-md text-on-carbony/85 md:text-body-lg">{t.workshop.desc}</p>
+            <Link href={`/${lang}/contacto`} className="w-fit rounded bg-secondary px-6 py-3 font-body text-label-sm uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover">
+              {t.workshop.cta}
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

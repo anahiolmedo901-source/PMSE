@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/* Tokens tomados de los prototipos PMSE (web, móvil y admin). */
+@theme {
+  --color-carbony: #202020;
+  --color-on-carbony: #ffffff;
+  --color-carbon-deep: #181818;
+  --color-pure-black: #000000;
+  --color-graphite: #494949;
+  --color-ash: #969696;
+
+  --color-primary: #8a5a7e;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #64385a;
+  --color-primary-container: #fdecf5;
+  --color-on-primary-container: #320c2c;
+
+  --color-secondary: #b5b94b;
+  --color-on-secondary: #202020;
+  --color-secondary-hover: #92962b;
+
+  --color-surface: #ffffff;
+  --color-on-surface: #202020;
+  --color-on-surface-variant: #58585a;
+  --color-surface-container-low: #f6f5f7;
+  --color-surface-container: #eceaef;
+  --color-outline: #7d747b;
+  --color-outline-variant: #d4cdd2;
+
+  --color-success: #2e6b34;
+  --color-success-container: #e7f4e8;
+  --color-on-success-container: #163819;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #410002;
+
+  --font-display: var(--font-barlow), "Barlow Condensed", sans-serif;
+  --font-body: var(--font-poppins), "Poppins", sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", monospace;
+
+  --text-display-lg: 72px;
+  --text-display-lg--line-height: 72px;
+  --text-display-lg--letter-spacing: 1.4px;
+  --text-display-lg--font-weight: 600;
+  --text-display-lg-mobile: 34px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: 0.7px;
+  --text-display-lg-mobile--font-weight: 600;
+  --text-display-md: 48px;
+  --text-display-md--line-height: 52px;
+  --text-display-md--letter-spacing: 1px;
+  --text-display-md--font-weight: 600;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--letter-spacing: 0.7px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--letter-spacing: 0.5px;
+  --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-md: 26px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: 0.5px;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 22px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--letter-spacing: 0.4px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.2px;
+  --text-label-lg--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.3px;
+  --text-label-sm--font-weight: 600;
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--font-weight: 500;
+
+  --spacing-gutter-xs: 6px;
+  --spacing-gutter-sm: 12px;
+  --spacing-gutter-md: 20px;
+  --spacing-gutter-lg: 28px;
+  --spacing-gutter-xl: 40px;
+  --spacing-section: 72px;
+  --spacing-page-margin: 32px;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
