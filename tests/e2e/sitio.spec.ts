@@ -1,0 +1,114 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("idioma", () => {
+  test("/ manda al idioma del navegador", async ({ browser }) => {
+    const en = await browser.newContext({ locale: "en-US", extraHTTPHeaders: { "Accept-Language": "en-US,en;q=0.9" } });
+    const page = await en.newPage();
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/en$/);
+    await en.close();
+  });
+
+  test("el selector ES/EN cambia de idioma en la misma página", async ({ page, isMobile }) => {
+    await page.goto("/es/catalogo");
+    const en = page.locator('a[hreflang="en"]:visible');
+    if (isMobile && (await en.count()) === 0) await page.getByRole("button", { name: "Menú" }).click();
+    await en.first().click();
+    await expect(page).toHaveURL(/\/en\/catalogo$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+});
+
+test.describe("catálogo y cotización", () => {
+  test("filtrar por categoría actualiza la lista y la URL", async ({ page }) => {
+    await page.goto("/es/catalogo");
+    const count = page.getByRole("status").filter({ hasText: /unidad/ });
+    await expect(count).toHaveText("6 unidades");
+    const filters = page.getByRole("group", { name: "Filtrar por categoría" });
+    await filters.getByRole("button").nth(1).click();
+    await expect(page).toHaveURL(/#.+/);
+    await expect(count).not.toHaveText("6 unidades");
+    await page.getByLabel("Buscar en el catálogo").fill("zzz-no-existe");
+    await expect(page.getByText("No hay equipos con esos filtros.")).toBeVisible();
+  });
+
+  test("agregar equipos y enviar la cotización", async ({ page }) => {
+    let sent: Record<string, unknown> | null = null;
+    await page.route("**/api/cotizacion", async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ status: 201, json: { folio: "PMSE-2026-9999" } });
+    });
+
+    await page.goto("/es/catalogo/vac-con-v311hna");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Vac-Con/i);
+    const add = page.getByRole("button", { name: /Agregar a cotización|cotizar/i }).first();
+    await add.click();
+    await add.click();
+    await page.goto("/es/cotizacion");
+    await expect(page.getByText("Vac-Con V311HNA Combinado")).toBeVisible();
+
+    await page.getByLabel(/Nombre completo/).fill("Ana Pérez");
+    await page.getByLabel(/Empresa/).fill("Ciudad de Prueba");
+    await page.getByLabel(/Tipo de cliente/).selectOption("municipality");
+    await page.getByLabel(/Teléfono/).fill("310-555-0100");
+    await page.getByLabel(/Correo/).fill("ana@example.com");
+    await page.getByRole("button", { name: /Enviar solicitud/ }).click();
+
+    await expect(page.getByText("PMSE-2026-9999")).toBeVisible();
+    expect(sent).toMatchObject({ company: "Ciudad de Prueba", locale: "es", items: [{ slug: "vac-con-v311hna", qty: 2 }] });
+    // La lista se vacía después de enviar.
+    await expect(page.getByRole("link", { name: /Cotizar \(0\)/ }).first()).toBeAttached();
+  });
+
+  test("si el servidor rechaza un campo, se marca", async ({ page }) => {
+    await page.route("**/api/cotizacion", (route) => route.fulfill({ status: 422, json: { error: "invalid", fields: ["phone"] } }));
+    await page.goto("/en/cotizacion");
+    await page.getByLabel(/Full name/i).fill("Ana Pérez");
+    await page.getByLabel(/Company/i).fill("City of Test");
+    await page.getByLabel(/Customer type/i).selectOption("contractor");
+    await page.getByLabel(/Phone/i).fill("310-555-0100");
+    await page.getByLabel(/Email/i).fill("ana@example.com");
+    await page.getByRole("button", { name: /Send quote request|Submit/i }).click();
+    await expect(page.locator("main").getByRole("alert")).toBeVisible();
+    await expect(page.getByLabel(/Phone/i)).toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("formulario de contacto", async ({ page }) => {
+    await page.route("**/api/contacto", (route) => route.fulfill({ status: 201, json: { ok: true } }));
+    await page.goto("/es/contacto");
+    await page.getByLabel(/^Nombre/).fill("Luis");
+    await page.getByLabel(/Correo electrónico/).fill("luis@example.com");
+    await page.getByLabel(/Consulta/).fill("¿Tienen boquillas para 4000 PSI?");
+    await page.getByRole("button", { name: "Enviar mensaje" }).click();
+    await expect(page.getByText(/Mensaje recibido/)).toBeVisible();
+  });
+});
+
+test.describe("panel", () => {
+  test("sin sesión, /admin manda al login", async ({ page }) => {
+    await page.goto("/admin/productos");
+    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Portal Administrativo/i);
+  });
+});
+
+test.describe("SEO", () => {
+  test("canonical y hreflang en la ficha", async ({ page }) => {
+    await page.goto("/en/catalogo/vac-con-v311hna");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/catalogo\/vac-con-v311hna$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute("href", /\/es\/catalogo\/vac-con-v311hna$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/es\/catalogo\/vac-con-v311hna$/);
+    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
+    expect(ld["@type"]).toBe("Product");
+  });
+
+  test("sitemap y robots", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain("/es/catalogo/vac-con-v311hna");
+    expect(sitemap).toContain('hreflang="en"');
+    expect(sitemap).not.toContain("/admin");
+    const robots = await (await request.get("/robots.txt")).text();
+    expect(robots).toMatch(/Disallow: \/admin/);
+    expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
+  });
+});

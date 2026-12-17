@@ -51,21 +51,16 @@ export function ProductTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
         })}
       </div>
       {tabs.map((tab) => (
-        <ul
-          key={tab.id}
-          role="tabpanel"
-          id={`panel-${tab.id}`}
-          aria-labelledby={`tab-${tab.id}`}
-          hidden={tab.id !== active}
-          className="flex flex-col gap-1.5 pt-gutter-sm font-body text-body-md text-on-surface"
-        >
-          {tab.items.map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <Icon name="check" className="mt-0.5 size-4 text-primary" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
+        <div key={tab.id} role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={tab.id !== active}>
+          <ul className="flex flex-col gap-1.5 pt-gutter-sm font-body text-body-md text-on-surface">
+            {tab.items.map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <Icon name="check" className="mt-0.5 size-4 text-primary" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
     </div>
   );

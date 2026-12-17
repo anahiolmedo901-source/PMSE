@@ -7,7 +7,14 @@ import type { Localized } from "@/i18n/config";
 export const site = {
   company: "Plumber Municipal Sewer Equipment, Inc.",
   shortName: "PMSE",
-  url: "https://www.plumbermunicipalsewerequipment.com",
+  /**
+   * Dirección pública del sitio (canonical, sitemap, Open Graph).
+   * NEXT_PUBLIC_SITE_URL cuando haya dominio; en Vercel, su dirección de producción.
+   */
+  url: (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+  ).replace(/\/$/, ""),
   phoneOffice: "310-400-7911",
   phoneMobile: "310-266-2904",
   email: "beto@pmsewerequipment.com",

@@ -9,6 +9,7 @@ import { ProductTabs } from "@/components/ProductTabs";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getProduct, listProductSlugs, listRelatedProducts } from "@/lib/catalog";
+import { alternatesFor, openGraphFor } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -23,8 +24,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo/[
   return {
     title: product[lang].name,
     description: product[lang].summary,
-    alternates: {
-      languages: { es: `/es/catalogo/${slug}`, en: `/en/catalogo/${slug}` },
+    alternates: alternatesFor(`/catalogo/${slug}`, lang),
+    openGraph: {
+      ...openGraphFor(lang, product[lang].name, product[lang].summary, `/catalogo/${slug}`),
+      ...(product.images[0] ? { images: [{ url: product.images[0], alt: product[lang].name }] } : {}),
     },
   };
 }

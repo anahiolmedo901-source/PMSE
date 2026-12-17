@@ -82,8 +82,8 @@ export function Header({ lang, t }: Props) {
             <Image
               src="/brand/pmse-logo.png"
               alt="PMSE · Plumber Municipal Sewer Equipment"
-              width={2400}
-              height={907}
+              width={85}
+              height={32}
               priority
               className="h-6 w-auto md:h-8"
             />

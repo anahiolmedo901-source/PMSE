@@ -5,14 +5,18 @@ import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/Icon";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { alternatesFor, openGraphFor } from "@/lib/seo";
 import { addressLine, mapsUrl, site, telHref } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contacto">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
+  const t = getDictionary(lang);
   return {
-    title: getDictionary(lang).contact.title,
-    alternates: { languages: { es: "/es/contacto", en: "/en/contacto" } },
+    title: t.contact.title,
+    description: t.meta.description,
+    alternates: alternatesFor("/contacto", lang),
+    openGraph: openGraphFor(lang, t.contact.title, t.meta.description, "/contacto"),
   };
 }
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StripeDivider } from "@/components/Brand";
@@ -8,6 +9,13 @@ import { ProductCard } from "@/components/ProductCard";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { listCategories, listFeaturedProducts, listHeroSlides, listVisibleSections } from "@/lib/catalog";
+import { alternatesFor } from "@/lib/seo";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  return { alternates: alternatesFor("", lang) };
+}
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;

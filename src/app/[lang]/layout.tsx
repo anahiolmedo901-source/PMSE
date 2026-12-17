@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Toaster } from "@/components/Toaster";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { openGraphFor } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "../globals.css";
 
@@ -26,8 +27,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(site.url),
     title: { default: t.meta.title, template: `%s · PMSE` },
     description: t.meta.description,
-    alternates: { languages: { es: "/es", en: "/en" } },
-    openGraph: { siteName: site.company, locale: lang === "es" ? "es_US" : "en_US", type: "website" },
+    openGraph: openGraphFor(lang, t.meta.title, t.meta.description, ""),
   };
 }
 

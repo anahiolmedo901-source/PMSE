@@ -17,7 +17,7 @@ export async function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
       <div className="mx-auto grid max-w-7xl gap-gutter-lg px-gutter-md md:grid-cols-3 md:px-page-margin">
         <div className="flex flex-col gap-gutter-sm">
           <div className="w-fit rounded bg-surface px-2.5 py-1.5">
-            <Image src="/brand/pmse-logo.png" alt="PMSE" width={2400} height={907} className="h-10 w-auto" />
+            <Image src="/brand/pmse-logo.png" alt="PMSE" width={127} height={48} className="h-10 w-auto" />
           </div>
           <p className="font-body text-body-md text-on-carbony/75">{t.footer.tagline}</p>
         </div>

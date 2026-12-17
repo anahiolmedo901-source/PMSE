@@ -10,14 +10,18 @@ npm install
 npm run dev         # http://localhost:3000
 npm run typecheck
 npm run lint
+npm test            # pruebas unitarias (Vitest)
 npm run build
+npm run test:e2e    # pruebas en navegador (Playwright); necesita el build
 ```
 
 ## Dónde está cada cosa
 
 - `src/data/catalog.ts`: categorías, productos y diapositivas del carrusel.
-- `src/lib/catalog.ts`: funciones para leer el catálogo (en la fase de base de datos se conectan a Supabase).
-- `src/lib/site.ts`: teléfonos, correo y dirección.
+- `src/lib/catalog.ts`: funciones para leer el catálogo desde Supabase (sin Supabase, usa `src/data/catalog.ts`).
+- `src/lib/site.ts`: teléfonos, correo, dirección y la dirección pública del sitio (`NEXT_PUBLIC_SITE_URL`).
+- `src/lib/seo.ts`, `src/app/sitemap.ts`, `src/app/robots.ts`: canonical, hreflang, sitemap y robots.
+- `tests/unit/` y `tests/e2e/`: pruebas.
 - `src/i18n/dictionaries.ts`: textos del sitio en español e inglés.
 - `src/app/[lang]/`: páginas (inicio, catálogo, ficha, cotización y contacto).
 - `src/app/api/`: rutas que reciben la cotización y el mensaje de contacto (validadas con Zod).
@@ -91,3 +95,24 @@ Para probar sin cuentas reales: Cloudflare publica claves de prueba (`1x00000000
 El botón del login manda un correo de Supabase. Para que funcione en producción, en Supabase → Authentication → URL Configuration pon la **Site URL** del dominio y agrega `https://tu-dominio.com/admin/auth/confirm` a **Redirect URLs** (y `http://localhost:3000/admin/auth/confirm` para pruebas). El correo integrado de Supabase tiene un límite bajo de envíos por hora; en la fase de correos se conectará un SMTP propio.
 
 Sin Supabase, en producción el formulario de cotización responde con error en lugar de fingir que se envió.
+
+## Calidad
+
+- **Pruebas unitarias** (`npm test`): validación de formularios, plantillas de correo (escapado de HTML),
+  canonical/hreflang y límite de envíos.
+- **Pruebas en navegador** (`npm run test:e2e`), en escritorio y móvil: cambio de idioma, filtros del catálogo,
+  envío de cotización y contacto (los envíos se simulan, no escriben en la base), acceso al panel sin sesión,
+  canonical/hreflang, sitemap y robots, y revisión WCAG 2.1 AA con axe en cada página pública.
+  En local usan Microsoft Edge; en CI, el Chromium de Playwright.
+- **CI** (`.github/workflows/ci.yml`): en cada push a `main`/`dev` y en cada pull request corre lint, tipos,
+  pruebas unitarias, build y pruebas en navegador. No necesita secretos.
+- **Rendimiento** (Lighthouse móvil, servidor local, diciembre 2026): LCP 1.7–2.3 s con red 4G lenta real,
+  CLS ≈ 0, puntaje 95–98; accesibilidad, buenas prácticas y SEO en 100.
+
+## SEO
+
+- Define `NEXT_PUBLIC_SITE_URL` (por ejemplo `https://www.tu-dominio.com`) cuando tengas dominio.
+  Sin ella, en Vercel se usa la dirección de producción del proyecto.
+- Cada página pública tiene canonical y versiones `es`, `en` y `x-default` (español).
+- `/sitemap.xml` lista las páginas y fichas en los dos idiomas. `/robots.txt` excluye el panel, la API y la lista de cotización.
+- Las fichas llevan datos estructurados `Product` y la página de contacto `LocalBusiness`.

@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
     <main lang={lang} className="flex min-h-screen w-full items-center justify-center bg-carbon-deep p-gutter-md text-on-carbony">
       <div className="flex w-full max-w-md flex-col gap-gutter-md rounded border border-outline-variant bg-surface p-gutter-lg text-on-surface md:p-gutter-xl">
         <div className="flex items-center justify-between">
-          <Image src="/brand/pmse-logo.png" alt="PMSE" width={2400} height={907} className="h-9 w-auto" priority />
+          <Image src="/brand/pmse-logo.png" alt="PMSE" width={127} height={48} className="h-9 w-auto" priority />
           <LangSwitch lang={lang} label={t.nav.lang} />
         </div>
         <div>
