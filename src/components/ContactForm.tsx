@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { Turnstile, resetTurnstile, turnstileToken } from "./Turnstile";
 
-type Status = "idle" | "sending" | "sent" | "error";
+type Status = "idle" | "sending" | "sent" | "error" | "captcha" | "unavailable";
 
 const inputClass = "w-full rounded border border-outline bg-surface px-3 py-2 font-body text-body-md";
 const labelClass = "mb-1 block font-body text-label-sm uppercase text-on-surface-variant";
 
-export function ContactForm({ t }: { t: Dictionary["contact"] }) {
+export function ContactForm({ t, lang }: { t: Dictionary["contact"]; lang: Locale }) {
   const [status, setStatus] = useState<Status>("idle");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -24,8 +26,13 @@ export function ContactForm({ t }: { t: Dictionary["contact"] }) {
           name: form.get("name"),
           email: form.get("email"),
           message: form.get("message"),
+          locale: lang,
+          turnstileToken: turnstileToken(form),
         }),
       });
+      resetTurnstile(formEl);
+      if (res.status === 403) return setStatus("captcha");
+      if (res.status === 503) return setStatus("unavailable");
       if (!res.ok) throw new Error(String(res.status));
       formEl.reset();
       setStatus("sent");
@@ -48,12 +55,17 @@ export function ContactForm({ t }: { t: Dictionary["contact"] }) {
         <label htmlFor="c-msg" className={labelClass}>{t.message} *</label>
         <textarea id="c-msg" name="message" rows={4} required minLength={5} maxLength={2000} className={inputClass} />
       </div>
+      <div className="sm:col-span-2 empty:hidden">
+        <Turnstile lang={lang} />
+      </div>
       <div role="status" className="sm:col-span-2 empty:hidden">
         {status === "sent" && (
           <p className="rounded border border-success bg-success-container p-3 font-body text-body-md text-on-success-container">{t.sent}</p>
         )}
-        {status === "error" && (
-          <p className="rounded border border-error bg-error-container p-3 font-body text-body-md text-on-error-container">{t.error}</p>
+        {(status === "error" || status === "captcha" || status === "unavailable") && (
+          <p className="rounded border border-error bg-error-container p-3 font-body text-body-md text-on-error-container">
+            {status === "captcha" ? t.captcha : status === "unavailable" ? t.unavailable : t.error}
+          </p>
         )}
       </div>
       <div className="flex justify-end sm:col-span-2">

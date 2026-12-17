@@ -7,17 +7,17 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { site, telHref } from "@/lib/site";
+import { Cart, type CartProduct } from "./Cart";
 import { Icon } from "./Icon";
-import { useQuoteCount } from "./useQuote";
 
 interface Props {
   lang: Locale;
-  t: Pick<Dictionary, "nav" | "header">;
+  t: Pick<Dictionary, "nav" | "header" | "cart" | "quote">;
+  cartProducts: CartProduct[];
 }
 
-export function Header({ lang, t }: Props) {
+export function Header({ lang, t, cartProducts }: Props) {
   const pathname = usePathname();
-  const count = useQuoteCount();
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -82,8 +82,8 @@ export function Header({ lang, t }: Props) {
             <Image
               src="/brand/pmse-logo.png"
               alt="PMSE · Plumber Municipal Sewer Equipment"
-              width={2400}
-              height={907}
+              width={85}
+              height={32}
               priority
               className="h-6 w-auto md:h-8"
             />
@@ -112,15 +112,7 @@ export function Header({ lang, t }: Props) {
           >
             {site.phoneOffice}
           </a>
-          <Link
-            href={`/${lang}/cotizacion`}
-            className="inline-flex items-center gap-2 rounded bg-secondary px-3 py-1.5 font-body text-label-sm uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover md:px-5 md:py-2.5"
-          >
-            <span className="tabular-nums">
-              {t.header.quoteButton} ({count})
-            </span>
-            <Icon name="arrowForward" className="hidden size-4 md:block" />
-          </Link>
+          <Cart lang={lang} products={cartProducts} t={{ cart: t.cart, quote: t.quote }} />
         </div>
       </div>
 

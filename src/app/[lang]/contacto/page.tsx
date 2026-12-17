@@ -5,14 +5,18 @@ import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/Icon";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { alternatesFor, openGraphFor } from "@/lib/seo";
 import { addressLine, mapsUrl, site, telHref } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contacto">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
+  const t = getDictionary(lang);
   return {
-    title: getDictionary(lang).contact.title,
-    alternates: { languages: { es: "/es/contacto", en: "/en/contacto" } },
+    title: t.contact.title,
+    description: t.meta.description,
+    alternates: alternatesFor("/contacto", lang),
+    openGraph: openGraphFor(lang, t.contact.title, t.meta.description, "/contacto"),
   };
 }
 
@@ -36,6 +40,12 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
       addressRegion: site.address.region,
       postalCode: site.address.postalCode,
       addressCountry: "US",
+    },
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: site.openingHours.days,
+      opens: site.openingHours.opens,
+      closes: site.openingHours.closes,
     },
   };
 
@@ -74,16 +84,18 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                 </dd>
               </div>
             ))}
-            <div>
-              <dt className="font-body text-label-sm uppercase text-on-surface-variant">{t.hoursLabel}</dt>
-              <dd className="font-body text-body-md">{t.hoursVal}</dd>
-            </div>
+            {site.hours && (
+              <div>
+                <dt className="font-body text-label-sm uppercase text-on-surface-variant">{t.hoursLabel}</dt>
+                <dd className="font-body text-body-md">{site.hours[lang]}</dd>
+              </div>
+            )}
           </dl>
         </div>
 
         <section className="flex flex-col gap-gutter-md rounded border border-outline-variant bg-surface-container-low p-gutter-md md:p-gutter-lg lg:col-span-7">
           <h2 className="font-display text-headline-md uppercase">{t.formTitle}</h2>
-          <ContactForm t={t} />
+          <ContactForm t={t} lang={lang} />
         </section>
       </div>
     </main>

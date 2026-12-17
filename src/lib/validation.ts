@@ -3,6 +3,8 @@ import { z } from "zod";
 export const clientTypes = ["municipality", "contractor", "plumber", "homeowner"] as const;
 
 const text = (max: number) => z.string().trim().max(max);
+/** Token de Cloudflare Turnstile (se verifica en el servidor). */
+const turnstileToken = z.string().max(2048).optional();
 
 export const quoteRequestSchema = z.object({
   name: text(120).min(2),
@@ -20,6 +22,7 @@ export const quoteRequestSchema = z.object({
     )
     .max(50),
   locale: z.enum(["es", "en"]),
+  turnstileToken,
 });
 
 export type QuoteRequest = z.infer<typeof quoteRequestSchema>;
@@ -28,6 +31,8 @@ export const contactMessageSchema = z.object({
   name: text(120).min(2),
   email: z.email().max(200),
   message: text(2000).min(5),
+  locale: z.enum(["es", "en"]).default("es"),
+  turnstileToken,
 });
 
 export type ContactMessage = z.infer<typeof contactMessageSchema>;

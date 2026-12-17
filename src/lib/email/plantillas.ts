@@ -1,0 +1,220 @@
+import "server-only";
+import type { Locale } from "@/i18n/config";
+import { site } from "@/lib/site";
+
+/*
+ * Correos de PMSE en HTML sencillo (tablas y estilos en línea, como piden los
+ * clientes de correo) y en texto plano. Todo lo que escribe el cliente se escapa.
+ */
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+/** Para el asunto: sin saltos de línea y corto. */
+const oneLine = (s: string, max = 80) => s.replace(/\s+/g, " ").trim().slice(0, max);
+
+function layout(lang: Locale, title: string, body: string) {
+  return `<!doctype html>
+<html lang="${lang}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background:#f6f5f7;font-family:Arial,Helvetica,sans-serif;color:#202020">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f7;padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #d4cdd2;border-radius:4px">
+<tr><td style="background:#202020;padding:18px 24px;border-bottom:4px solid #b5b94b">
+<span style="font-size:22px;font-weight:bold;letter-spacing:2px;color:#b5b94b">PMSE</span>
+<span style="font-size:12px;color:#ffffff;padding-left:8px">Plumber Municipal Sewer Equipment, Inc.</span>
+</td></tr>
+<tr><td style="padding:24px">${body}</td></tr>
+<tr><td style="padding:16px 24px;border-top:1px solid #d4cdd2;font-size:12px;color:#58585a">
+${esc(site.company)} · ${esc(site.address.street)}, ${esc(site.address.city)}, ${esc(site.address.region)} ${esc(site.address.postalCode)}<br>
+${esc(site.phoneOffice)} · ${esc(site.email)}
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+const h1 = (s: string) => `<h1 style="margin:0 0 8px;font-size:22px;text-transform:uppercase;letter-spacing:1px">${esc(s)}</h1>`;
+const p = (s: string) => `<p style="margin:0 0 12px;font-size:14px;line-height:22px">${s}</p>`;
+const folioTag = (folio: string) =>
+  `<p style="margin:0 0 16px"><span style="display:inline-block;background:#fdecf5;color:#320c2c;font-family:monospace;font-size:14px;padding:4px 8px;border-radius:4px">${esc(folio)}</span></p>`;
+const button = (href: string, label: string) =>
+  `<p style="margin:20px 0 0"><a href="${esc(href)}" style="display:inline-block;background:#b5b94b;color:#202020;text-decoration:none;font-weight:bold;font-size:13px;text-transform:uppercase;letter-spacing:1px;padding:12px 20px;border-radius:4px">${esc(label)}</a></p>`;
+
+function rows(pairs: [string, string][]) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin:0 0 16px">${pairs
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:4px 12px 4px 0;color:#58585a;font-size:12px;text-transform:uppercase;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:4px 0">${v}</td></tr>`,
+    )
+    .join("")}</table>`;
+}
+
+function itemsTable(items: QuoteEmailItem[], lang: Locale, empty: string) {
+  if (items.length === 0) return p(esc(empty));
+  const head = lang === "es" ? ["Equipo", "SKU", "Cant."] : ["Equipment", "SKU", "Qty"];
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-collapse:collapse;margin:0 0 16px">
+<tr>${head.map((h, i) => `<th align="${i === 2 ? "right" : "left"}" style="padding:6px 4px;border-bottom:2px solid #202020;font-size:12px;text-transform:uppercase">${h}</th>`).join("")}</tr>
+${items
+  .map(
+    (i) =>
+      `<tr><td style="padding:6px 4px;border-bottom:1px solid #d4cdd2">${esc(i.name[lang])}</td><td style="padding:6px 4px;border-bottom:1px solid #d4cdd2;font-family:monospace;white-space:nowrap">${esc(i.sku)}</td><td align="right" style="padding:6px 4px;border-bottom:1px solid #d4cdd2;font-family:monospace">${i.qty}</td></tr>`,
+  )
+  .join("")}
+</table>`;
+}
+
+const itemsText = (items: QuoteEmailItem[], lang: Locale, empty: string) =>
+  items.length === 0 ? empty : items.map((i) => `- ${i.qty} × ${i.name[lang]} (${i.sku})`).join("\n");
+
+export interface QuoteEmailItem {
+  name: Record<Locale, string>;
+  sku: string;
+  qty: number;
+}
+
+export interface QuoteEmailData {
+  folio: string;
+  name: string;
+  company: string;
+  clientType: string;
+  email: string;
+  phone: string;
+  notes: string;
+  locale: Locale;
+  items: QuoteEmailItem[];
+  /** Enlace a la cotización en el panel. */
+  adminUrl: string;
+}
+
+const clientTypeEs: Record<string, string> = {
+  municipality: "Municipio",
+  contractor: "Contratista",
+  plumber: "Plomero",
+  homeowner: "Particular",
+};
+
+/** Aviso interno: llegó una cotización. Siempre en español. */
+export function quoteToStaff(q: QuoteEmailData) {
+  const subject = `Nueva cotización ${q.folio} · ${oneLine(q.company)}`;
+  const html = layout(
+    "es",
+    subject,
+    h1("Nueva solicitud de cotización") +
+      folioTag(q.folio) +
+      rows([
+        ["Empresa", esc(q.company)],
+        ["Contacto", esc(q.name)],
+        ["Tipo", esc(clientTypeEs[q.clientType] ?? q.clientType)],
+        ["Teléfono", `<a href="tel:${esc(q.phone.replace(/[^0-9+]/g, ""))}" style="color:#8a5a7e">${esc(q.phone)}</a>`],
+        ["Correo", `<a href="mailto:${esc(q.email)}" style="color:#8a5a7e">${esc(q.email)}</a>`],
+        ["Idioma", q.locale.toUpperCase()],
+      ]) +
+      itemsTable(q.items, "es", "Sin equipos seleccionados: pide asesoría.") +
+      (q.notes ? `<p style="margin:0 0 4px;font-size:12px;color:#58585a;text-transform:uppercase">Mensaje</p>${p(esc(q.notes).replace(/\n/g, "<br>"))}` : "") +
+      button(q.adminUrl, "Abrir en el panel"),
+  );
+  const text = [
+    `Nueva solicitud de cotización ${q.folio}`,
+    "",
+    `Empresa: ${q.company}`,
+    `Contacto: ${q.name}`,
+    `Tipo: ${clientTypeEs[q.clientType] ?? q.clientType}`,
+    `Teléfono: ${q.phone}`,
+    `Correo: ${q.email}`,
+    `Idioma: ${q.locale.toUpperCase()}`,
+    "",
+    "Equipos:",
+    itemsText(q.items, "es", "Sin equipos seleccionados: pide asesoría."),
+    ...(q.notes ? ["", "Mensaje:", q.notes] : []),
+    "",
+    `Abrir en el panel: ${q.adminUrl}`,
+  ].join("\n");
+  return { subject, html, text };
+}
+
+/** Confirmación para el cliente, en su idioma. */
+export function quoteToClient(q: QuoteEmailData) {
+  const es = q.locale === "es";
+  const subject = es ? `Recibimos tu solicitud · Folio ${q.folio}` : `We received your request · Folio ${q.folio}`;
+  const intro = es
+    ? `Hola ${q.name}, gracias por contactar a PMSE. Recibimos tu solicitud de cotización y un especialista en Gardena te responderá en menos de 24 horas hábiles.`
+    : `Hi ${q.name}, thank you for contacting PMSE. We received your quote request and a specialist in Gardena will reply within 24 business hours.`;
+  const closing = es
+    ? `Si necesitas algo antes, llámanos al ${site.phoneOffice} o responde a este correo.`
+    : `If you need anything sooner, call us at ${site.phoneOffice} or reply to this email.`;
+  const empty = es ? "Sin equipos seleccionados: te asesoramos." : "No equipment selected: we will advise you.";
+  const html = layout(
+    q.locale,
+    subject,
+    h1(es ? "Solicitud recibida" : "Request received") +
+      folioTag(q.folio) +
+      p(esc(intro)) +
+      itemsTable(q.items, q.locale, empty) +
+      p(esc(closing)),
+  );
+  const text = [
+    es ? "Solicitud recibida" : "Request received",
+    `Folio: ${q.folio}`,
+    "",
+    intro,
+    "",
+    itemsText(q.items, q.locale, empty),
+    "",
+    closing,
+    "",
+    `${site.company} · ${site.address.city}, ${site.address.region}`,
+  ].join("\n");
+  return { subject, html, text };
+}
+
+export interface ContactEmailData {
+  name: string;
+  email: string;
+  message: string;
+  locale: Locale;
+}
+
+/** Aviso interno: mensaje del formulario de contacto. */
+export function contactToStaff(c: ContactEmailData) {
+  const subject = `Mensaje de contacto · ${oneLine(c.name, 60)}`;
+  const html = layout(
+    "es",
+    subject,
+    h1("Mensaje desde el sitio") +
+      rows([
+        ["Nombre", esc(c.name)],
+        ["Correo", `<a href="mailto:${esc(c.email)}" style="color:#8a5a7e">${esc(c.email)}</a>`],
+        ["Idioma", c.locale.toUpperCase()],
+      ]) +
+      p(esc(c.message).replace(/\n/g, "<br>")) +
+      p('<span style="color:#58585a;font-size:12px">Responde a este correo para contestarle directamente.</span>'),
+  );
+  const text = [`Mensaje desde el sitio`, "", `Nombre: ${c.name}`, `Correo: ${c.email}`, `Idioma: ${c.locale.toUpperCase()}`, "", c.message].join("\n");
+  return { subject, html, text };
+}
+
+export interface InviteEmailData {
+  link: string;
+  roleLabel: string;
+  invitedBy: string;
+}
+
+/** Invitación al panel (en español: el equipo de PMSE). El enlace vence en 1 hora. */
+export function inviteToPanel(d: InviteEmailData) {
+  const subject = "Acceso al panel de PMSE";
+  const html = layout(
+    "es",
+    subject,
+    h1("Te dieron acceso al panel") +
+      p(`${esc(d.invitedBy)} te dio acceso al panel de administración de PMSE como <strong>${esc(d.roleLabel)}</strong>.`) +
+      p("Abre el botón para crear tu contraseña. El enlace es de un solo uso y vence en 1 hora; si vence, pide uno nuevo.") +
+      button(d.link, "Crear mi contraseña"),
+  );
+  const text = `${d.invitedBy} te dio acceso al panel de PMSE como ${d.roleLabel}.
+Crea tu contraseña con este enlace (un solo uso, vence en 1 hora):
+${d.link}`;
+  return { subject, html, text };
+}

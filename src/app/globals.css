@@ -18,6 +18,8 @@
   --color-secondary: #b5b94b;
   --color-on-secondary: #202020;
   --color-secondary-hover: #92962b;
+  --color-secondary-container: #f9ffe8;
+  --color-on-secondary-container: #1c1d00;
 
   --color-surface: #ffffff;
   --color-on-surface: #202020;
@@ -30,6 +32,9 @@
   --color-success: #2e6b34;
   --color-success-container: #e7f4e8;
   --color-on-success-container: #163819;
+  --color-warning: #8c5a00;
+  --color-warning-container: #fff3d6;
+  --color-on-warning-container: #472c00;
   --color-error: #ba1a1a;
   --color-error-container: #ffdad6;
   --color-on-error-container: #410002;

@@ -3,7 +3,7 @@ import type { Product } from "@/data/catalog";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { AddToQuoteButton } from "./AddToQuoteButton";
-import { Photo } from "./Photo";
+import { isReferenceImage, Photo } from "./Photo";
 
 interface Props {
   product: Product;
@@ -14,6 +14,8 @@ interface Props {
 
 export function ProductCard({ product: p, lang, t, headingLevel: Heading = "h3" }: Props) {
   const d = p[lang];
+  // Las herramientas no tienen presión, caudal ni capacidad: solo se muestran los datos que existen.
+  const kpis = [p.kpis.pressure[lang], p.kpis.flow[lang], p.kpis.capacity[lang]].filter(Boolean);
   const href = `/${lang}/catalogo/${p.slug}`;
   return (
     <article className="flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface">
@@ -22,6 +24,7 @@ export function ProductCard({ product: p, lang, t, headingLevel: Heading = "h3" 
           src={p.images[0]}
           alt={d.name}
           pendingLabel={t.product.photoPending}
+          note={isReferenceImage(p.images[0]) ? t.product.referenceImage : undefined}
           sizes="(min-width: 768px) 33vw, 100vw"
           className="h-48 w-full"
         />
@@ -39,11 +42,13 @@ export function ProductCard({ product: p, lang, t, headingLevel: Heading = "h3" 
           </Heading>
           <p className="mt-1 font-body text-body-md text-on-surface-variant">{d.summary}</p>
         </div>
-        <div className="flex items-center justify-between border-t border-outline-variant pt-gutter-xs font-mono text-mono-md tabular-nums text-on-surface">
-          <span>{p.kpis.pressure[lang]}</span>
-          <span>{p.kpis.flow[lang]}</span>
-          <span>{p.kpis.capacity[lang]}</span>
-        </div>
+        {kpis.length > 0 && (
+          <div className="flex items-center justify-between border-t border-outline-variant pt-gutter-xs font-mono text-mono-md tabular-nums text-on-surface">
+            {kpis.map((value, i) => (
+              <span key={i}>{value}</span>
+            ))}
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-gutter-xs">
           <Link
             href={href}
@@ -52,7 +57,7 @@ export function ProductCard({ product: p, lang, t, headingLevel: Heading = "h3" 
           >
             {t.catalog.viewSpecs}
           </Link>
-          <AddToQuoteButton slug={p.slug} label={t.catalog.addShort} addedMessage={t.quote.added} />
+          <AddToQuoteButton slug={p.slug} label={t.catalog.addShort} />
         </div>
       </div>
     </article>

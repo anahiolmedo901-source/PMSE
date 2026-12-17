@@ -9,7 +9,7 @@ import { listProducts } from "@/lib/catalog";
 export async function generateMetadata({ params }: PageProps<"/[lang]/cotizacion">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return { title: getDictionary(lang).quote.title, robots: { index: false } };
+  return { title: getDictionary(lang).quote.title, robots: { index: false, follow: true }, alternates: { canonical: `/${lang}/cotizacion` } };
 }
 
 export default async function QuotePage({ params }: PageProps<"/[lang]/cotizacion">) {

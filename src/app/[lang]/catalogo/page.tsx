@@ -5,6 +5,7 @@ import { CatalogBrowser } from "@/components/CatalogBrowser";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { listCategories, listProducts } from "@/lib/catalog";
+import { alternatesFor, openGraphFor } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo">): Promise<Metadata> {
   const { lang } = await params;
@@ -12,7 +13,9 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo">
   const t = getDictionary(lang);
   return {
     title: t.catalog.title,
-    alternates: { languages: { es: "/es/catalogo", en: "/en/catalogo" } },
+    description: t.meta.description,
+    alternates: alternatesFor("/catalogo", lang),
+    openGraph: openGraphFor(lang, t.catalog.title, t.meta.description, "/catalogo"),
   };
 }
 

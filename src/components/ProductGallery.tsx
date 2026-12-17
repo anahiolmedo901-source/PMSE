@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Photo } from "./Photo";
+import { isReferenceImage, Photo } from "./Photo";
 
 interface Props {
   images: string[];
   name: string;
   pendingLabel: string;
   photoLabel: string;
+  referenceLabel: string;
 }
 
-export function ProductGallery({ images, name, pendingLabel, photoLabel }: Props) {
+export function ProductGallery({ images, name, pendingLabel, photoLabel, referenceLabel }: Props) {
   const [index, setIndex] = useState(0);
   return (
     <div className="flex flex-col gap-gutter-sm">
@@ -20,6 +21,7 @@ export function ProductGallery({ images, name, pendingLabel, photoLabel }: Props
         pendingLabel={pendingLabel}
         sizes="(min-width: 1024px) 58vw, 100vw"
         priority
+        note={isReferenceImage(images[index]) ? referenceLabel : undefined}
         className="h-64 w-full rounded border border-outline-variant md:h-[420px]"
       />
       {images.length > 1 && (

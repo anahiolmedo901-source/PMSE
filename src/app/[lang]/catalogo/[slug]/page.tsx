@@ -8,11 +8,20 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { ProductTabs } from "@/components/ProductTabs";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getProduct, listRelatedProducts, productSlugs } from "@/lib/catalog";
+import { getProduct, listProductSlugs, listRelatedProducts } from "@/lib/catalog";
+import { alternatesFor, openGraphFor } from "@/lib/seo";
 import { site } from "@/lib/site";
 
-export function generateStaticParams() {
-  return locales.flatMap((lang) => productSlugs.map((slug) => ({ lang, slug })));
+/*
+ * La ficha entera depende del equipo de la URL y debe responder 404 real si no existe,
+ * así que se renderiza por navegación en lugar de compartir un esqueleto (ver docs de Next:
+ * instant-shell-url-data). Las fichas siguen pregeneradas y se actualizan con la etiqueta "catalogo".
+ */
+export const instant = false;
+
+export async function generateStaticParams() {
+  const slugs = await listProductSlugs();
+  return locales.flatMap((lang) => slugs.map((slug) => ({ lang, slug })));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo/[slug]">): Promise<Metadata> {
@@ -22,8 +31,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo/[
   return {
     title: product[lang].name,
     description: product[lang].summary,
-    alternates: {
-      languages: { es: `/es/catalogo/${slug}`, en: `/en/catalogo/${slug}` },
+    alternates: alternatesFor(`/catalogo/${slug}`, lang),
+    openGraph: {
+      ...openGraphFor(lang, product[lang].name, product[lang].summary, `/catalogo/${slug}`),
+      ...(product.images[0] ? { images: [{ url: product.images[0], alt: product[lang].name }] } : {}),
     },
   };
 }
@@ -42,7 +53,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
     { label: t.product.kpiFlow, value: product.kpis.flow[lang] },
     { label: t.product.kpiCapacity, value: product.kpis.capacity[lang] },
     { label: t.product.kpiFormat, value: product.kpis.format[lang] },
-  ];
+  ].filter((k) => k.value);
 
   // Datos estructurados para buscadores (schema.org Product). Sin precio: se cotiza.
   const jsonLd = {
@@ -78,7 +89,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
 
         <div className="grid items-start gap-gutter-lg lg:grid-cols-12 lg:gap-gutter-xl">
           <div className="lg:col-span-7">
-            <ProductGallery images={product.images} name={d.name} pendingLabel={t.product.photoPending} photoLabel={t.product.photo} />
+            <ProductGallery images={product.images} name={d.name} pendingLabel={t.product.photoPending} photoLabel={t.product.photo} referenceLabel={t.product.referenceImage} />
           </div>
 
           <div className="flex flex-col gap-gutter-md rounded border border-outline-variant bg-surface-container-low p-gutter-md md:p-gutter-lg lg:col-span-5">
@@ -91,14 +102,16 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
             <h1 className="font-display text-headline-lg-mobile uppercase md:text-headline-lg">{d.name}</h1>
             <p className="font-body text-body-md text-on-surface-variant">{d.summary}</p>
 
-            <dl className="grid grid-cols-2 gap-gutter-sm border-y border-outline-variant py-gutter-md">
-              {kpis.map((k) => (
-                <div key={k.label} className="rounded border border-outline-variant bg-surface p-2.5">
-                  <dt className="font-body text-label-sm uppercase text-on-surface-variant">{k.label}</dt>
-                  <dd className="mt-0.5 font-mono text-title-md tabular-nums">{k.value}</dd>
-                </div>
-              ))}
-            </dl>
+            {kpis.length > 0 && (
+              <dl className="grid grid-cols-2 gap-gutter-sm border-y border-outline-variant py-gutter-md">
+                {kpis.map((k) => (
+                  <div key={k.label} className="rounded border border-outline-variant bg-surface p-2.5">
+                    <dt className="font-body text-label-sm uppercase text-on-surface-variant">{k.label}</dt>
+                    <dd className="mt-0.5 font-mono text-title-md tabular-nums">{k.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
 
             <ProductTabs
               label={t.product.tabs}
@@ -113,7 +126,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
               slug={product.slug}
               label={t.product.addQuote}
               inQuoteLabel={t.product.inQuote}
-              addedMessage={t.quote.added}
+             
               variant="full"
             />
           </div>

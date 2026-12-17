@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { FloatingActions } from "@/components/FloatingActions";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { Toaster } from "@/components/Toaster";
+import type { CartProduct } from "@/components/Cart";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { listProducts } from "@/lib/catalog";
+import { openGraphFor } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "../globals.css";
 
@@ -26,8 +28,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(site.url),
     title: { default: t.meta.title, template: `%s · PMSE` },
     description: t.meta.description,
-    alternates: { languages: { es: "/es", en: "/en" } },
-    openGraph: { siteName: site.company, locale: lang === "es" ? "es_US" : "en_US", type: "website" },
+    openGraph: openGraphFor(lang, t.meta.title, t.meta.description, ""),
+    // Google Search Console (opcional): el código del método «etiqueta HTML».
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+      : {}),
   };
 }
 
@@ -35,6 +40,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
+  const cartProducts: CartProduct[] = (await listProducts()).map((p) => ({
+    slug: p.slug,
+    sku: p.sku,
+    image: p.images[0] ?? null,
+    name: { es: p.es.name, en: p.en.name },
+  }));
 
   return (
     <html lang={lang} className={`${barlow.variable} ${poppins.variable} ${jetbrains.variable}`}>
@@ -45,13 +56,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         >
           {lang === "es" ? "Saltar al contenido" : "Skip to content"}
         </a>
-        <Header lang={lang} t={{ nav: t.nav, header: t.header }} />
+        <Header lang={lang} t={{ nav: t.nav, header: t.header, cart: t.cart, quote: t.quote }} cartProducts={cartProducts} />
         <div id="contenido" className="flex flex-1 flex-col">
           {children}
         </div>
         <Footer lang={lang} t={t} />
-        <FloatingActions lang={lang} t={t} />
-        <Toaster />
+        <FloatingActions t={{ floating: t.floating, cart: t.cart }} cartProducts={cartProducts} />
       </body>
     </html>
   );

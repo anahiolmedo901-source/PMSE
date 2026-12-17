@@ -9,6 +9,7 @@ import { quoteStore } from "@/lib/quote-store";
 import { clientTypes } from "@/lib/validation";
 import { Icon } from "./Icon";
 import { Photo } from "./Photo";
+import { Turnstile, resetTurnstile, turnstileToken } from "./Turnstile";
 import { useQuoteItems } from "./useQuote";
 
 interface Props {
@@ -20,7 +21,7 @@ interface Props {
 type Status =
   | { kind: "idle" }
   | { kind: "sending" }
-  | { kind: "error"; fields: string[] }
+  | { kind: "error"; fields: string[]; reason: "fields" | "captcha" | "unavailable" }
   | { kind: "sent"; folio: string };
 
 const inputClass =
@@ -37,7 +38,8 @@ export function QuoteView({ lang, products, t }: Props) {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
     setStatus({ kind: "sending" });
     try {
       const res = await fetch("/api/cotizacion", {
@@ -52,17 +54,22 @@ export function QuoteView({ lang, products, t }: Props) {
           notes: form.get("notes"),
           items: known.map(({ slug, qty }) => ({ slug, qty })),
           locale: lang,
+          turnstileToken: turnstileToken(form),
         }),
       });
       const data = (await res.json()) as { folio?: string; fields?: string[] };
       if (!res.ok || !data.folio) {
-        setStatus({ kind: "error", fields: data.fields ?? [] });
+        // El token de Turnstile ya se usó: se pide uno nuevo para el siguiente intento.
+        resetTurnstile(formEl);
+        const reason = res.status === 403 ? "captcha" : res.status === 503 ? "unavailable" : "fields";
+        setStatus({ kind: "error", fields: data.fields ?? [], reason });
         return;
       }
       quoteStore.clear();
       setStatus({ kind: "sent", folio: data.folio });
     } catch {
-      setStatus({ kind: "error", fields: [] });
+      resetTurnstile(formEl);
+      setStatus({ kind: "error", fields: [], reason: "fields" });
     }
   }
 
@@ -126,7 +133,7 @@ export function QuoteView({ lang, products, t }: Props) {
                       {product[lang].name}
                     </Link>
                     <span className="font-mono text-label-sm text-on-surface-variant">
-                      {product.sku} · {product.kpis.pressure[lang]}
+                      {[product.sku, product.kpis.pressure[lang]].filter(Boolean).join(" · ")}
                     </span>
                   </div>
                 </div>
@@ -190,9 +197,12 @@ export function QuoteView({ lang, products, t }: Props) {
           <label htmlFor="q-notes" className={labelClass}>{t.quote.notes}</label>
           <textarea id="q-notes" name="notes" rows={3} maxLength={2000} className={inputClass} />
         </div>
+        <div className="sm:col-span-2 empty:hidden">
+          <Turnstile lang={lang} />
+        </div>
         {status.kind === "error" && (
           <p role="alert" className="rounded border border-error bg-error-container p-3 font-body text-body-md text-on-error-container sm:col-span-2">
-            {t.quote.error}
+            {status.reason === "captcha" ? t.quote.captcha : status.reason === "unavailable" ? t.quote.unavailable : t.quote.error}
           </p>
         )}
         <div className="flex justify-end sm:col-span-2">

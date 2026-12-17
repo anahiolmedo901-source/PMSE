@@ -17,7 +17,19 @@ const es = {
     main: "Navegación principal",
   },
   header: {
-    quoteButton: "Cotizar",
+    quoteButton: "Carrito",
+  },
+  cart: {
+    button: "Carrito",
+    title: "Tu carrito",
+    close: "Cerrar carrito",
+    unit: "equipo",
+    units: "equipos",
+    empty: "Tu carrito está vacío.",
+    browse: "Ver el catálogo",
+    note: "Sin precios en línea: te enviamos la cotización por correo o te llamamos.",
+    request: "Solicitar cotización",
+    keepBrowsing: "Seguir viendo equipos",
   },
   hero: {
     kicker: "Gardena, California · Plumber Municipal Sewer Equipment, Inc.",
@@ -48,6 +60,24 @@ const es = {
     title: "Taller propio en Gardena, CA",
     desc: "Reconstrucción de bombas de alta presión, calibración de sopladores de vacío, pruebas hidráulicas y despacho de refacciones originales para flotas municipales y contratistas.",
     cta: "Agendar cita en taller",
+    services: [
+      { name: "Taller y servicio técnico", desc: "Diagnóstico, reparación y mantenimiento de equipos de desazolve, vacío e inspección." },
+      { name: "Refacciones", desc: "Partes originales, boquillas, mangueras y accesorios en inventario." },
+      { name: "Cotizaciones", desc: "Arma tu carrito y te enviamos la cotización por correo o te llamamos." },
+      { name: "Equipo nuevo y reacondicionado", desc: "Maquinaria y herramientas de las marcas que representamos." },
+    ],
+  },
+  brands: {
+    kicker: "Distribuidor autorizado",
+    title: "Marcas que representamos",
+    more: "Ver productos",
+    info: "Solicitar información",
+    items: [
+      { id: "max-life", name: "Max-Life", desc: "Herramientas y accesorios para limpieza de drenaje y varillado." },
+      { id: "pipehunter", name: "PipeHunter", desc: "Hidrolavadores, camiones combinados y equipos para servidumbres." },
+      { id: "spider", name: "Spider", desc: "Podadoras de control remoto para taludes y parques solares." },
+      { id: "dig-pig", name: "Dig Pig", desc: "Herramientas para hidroexcavación." },
+    ],
   },
   catalog: {
     kicker: "Inventario PMSE · Gardena, CA",
@@ -62,7 +92,7 @@ const es = {
     empty: "No hay equipos con esos filtros.",
     clear: "Quitar filtros",
     viewSpecs: "Ver ficha",
-    addShort: "+ Cotizar",
+    addShort: "Agregar al carrito",
     categoryFilter: "Filtrar por categoría",
   },
   condition: {
@@ -76,14 +106,15 @@ const es = {
     tabSpecs: "Especificaciones",
     tabApps: "Aplicaciones",
     tabIncl: "Incluye",
-    addQuote: "Agregar a cotización",
-    inQuote: "En tu cotización",
+    addQuote: "Agregar al carrito",
+    inQuote: "En tu carrito",
     kpiPressure: "Presión / Rating",
     kpiFlow: "Caudal / Alcance",
     kpiCapacity: "Capacidad",
     kpiFormat: "Chasis / Formato",
     related: "Equipos relacionados",
     photoPending: "Foto pendiente",
+    referenceImage: "Imagen de referencia",
     photo: "Foto",
   },
   quote: {
@@ -96,7 +127,6 @@ const es = {
     quantity: "Cantidad",
     increase: "Aumentar cantidad",
     decrease: "Disminuir cantidad",
-    added: "Equipo agregado a cotización",
     name: "Nombre completo",
     company: "Empresa / Municipio",
     clientType: "Tipo de cliente",
@@ -117,6 +147,8 @@ const es = {
     folio: "Folio",
     newRequest: "Nueva solicitud",
     error: "No se pudo enviar. Revisa los campos marcados o llámanos al 310-400-7911.",
+    captcha: "Confirma la casilla de verificación y vuelve a enviar.",
+    unavailable: "El envío en línea no está disponible ahora. Llámanos al 310-400-7911.",
   },
   contact: {
     kicker: "Atención directa en patio",
@@ -126,7 +158,6 @@ const es = {
     mobileLabel: "Celular",
     emailLabel: "Correo",
     hoursLabel: "Horario",
-    hoursVal: "Lunes a viernes · 7:30 AM – 5:00 PM (hora del Pacífico)",
     map: "Ver en Google Maps",
     formTitle: "Enviar mensaje técnico",
     name: "Nombre",
@@ -135,6 +166,8 @@ const es = {
     send: "Enviar mensaje",
     sent: "Mensaje recibido. Nuestro taller responderá a la brevedad.",
     error: "No se pudo enviar. Revisa los campos o llámanos.",
+    captcha: "Confirma la casilla de verificación y vuelve a enviar.",
+    unavailable: "El envío en línea no está disponible ahora. Llámanos al 310-400-7911.",
   },
   footer: {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
@@ -144,7 +177,6 @@ const es = {
   },
   floating: {
     call: "Llamar",
-    quote: "Cotizar",
   },
 };
 
@@ -167,7 +199,19 @@ const en: Dictionary = {
     main: "Main navigation",
   },
   header: {
-    quoteButton: "Quote",
+    quoteButton: "Cart",
+  },
+  cart: {
+    button: "Cart",
+    title: "Your cart",
+    close: "Close cart",
+    unit: "item",
+    units: "items",
+    empty: "Your cart is empty.",
+    browse: "Browse the catalog",
+    note: "No online prices: we email you the quote or give you a call.",
+    request: "Request a quote",
+    keepBrowsing: "Keep browsing",
   },
   hero: {
     kicker: "Gardena, California · Plumber Municipal Sewer Equipment, Inc.",
@@ -198,6 +242,24 @@ const en: Dictionary = {
     title: "In-house service shop in Gardena, CA",
     desc: "High-pressure pump rebuilds, vacuum blower calibration, hydraulic testing, and OEM parts dispatch for municipal fleets and licensed contractors.",
     cta: "Schedule shop service",
+    services: [
+      { name: "Shop & field service", desc: "Diagnostics, repair and maintenance for jetting, vacuum and inspection equipment." },
+      { name: "Parts", desc: "OEM parts, nozzles, hoses and accessories in stock." },
+      { name: "Quotes", desc: "Build your cart and we email you the quote or give you a call." },
+      { name: "New & refurbished equipment", desc: "Machinery and tools from the brands we represent." },
+    ],
+  },
+  brands: {
+    kicker: "Authorized distributor",
+    title: "Brands we represent",
+    more: "View products",
+    info: "Request information",
+    items: [
+      { id: "max-life", name: "Max-Life", desc: "Sewer cleaning and rodding tools and accessories." },
+      { id: "pipehunter", name: "PipeHunter", desc: "Sewer jetters, combination trucks and easement units." },
+      { id: "spider", name: "Spider", desc: "Remote-controlled slope and solar field mowers." },
+      { id: "dig-pig", name: "Dig Pig", desc: "Hydro-excavation tools." },
+    ],
   },
   catalog: {
     kicker: "PMSE Inventory · Gardena, CA",
@@ -212,7 +274,7 @@ const en: Dictionary = {
     empty: "No equipment matches those filters.",
     clear: "Clear filters",
     viewSpecs: "View specs",
-    addShort: "+ Quote",
+    addShort: "Add to cart",
     categoryFilter: "Filter by category",
   },
   condition: {
@@ -226,14 +288,15 @@ const en: Dictionary = {
     tabSpecs: "Specifications",
     tabApps: "Applications",
     tabIncl: "Included",
-    addQuote: "Add to quote",
-    inQuote: "In your quote",
+    addQuote: "Add to cart",
+    inQuote: "In your cart",
     kpiPressure: "Pressure / Rating",
     kpiFlow: "Flow / Reach",
     kpiCapacity: "Capacity",
     kpiFormat: "Chassis / Format",
     related: "Related equipment",
     photoPending: "Photo coming soon",
+    referenceImage: "Reference image",
     photo: "Photo",
   },
   quote: {
@@ -246,7 +309,6 @@ const en: Dictionary = {
     quantity: "Quantity",
     increase: "Increase quantity",
     decrease: "Decrease quantity",
-    added: "Equipment added to quote",
     name: "Full name",
     company: "Company / Municipality",
     clientType: "Customer type",
@@ -267,6 +329,8 @@ const en: Dictionary = {
     folio: "Reference",
     newRequest: "New request",
     error: "We could not send it. Check the highlighted fields or call us at 310-400-7911.",
+    captcha: "Complete the verification checkbox and send again.",
+    unavailable: "Online sending is not available right now. Call us at 310-400-7911.",
   },
   contact: {
     kicker: "Direct yard support",
@@ -276,7 +340,6 @@ const en: Dictionary = {
     mobileLabel: "Mobile",
     emailLabel: "Email",
     hoursLabel: "Hours",
-    hoursVal: "Monday – Friday · 7:30 AM – 5:00 PM (Pacific Time)",
     map: "Open in Google Maps",
     formTitle: "Send a technical inquiry",
     name: "Name",
@@ -285,6 +348,8 @@ const en: Dictionary = {
     send: "Send message",
     sent: "Message received. Our shop team will respond shortly.",
     error: "We could not send it. Check the fields or call us.",
+    captcha: "Complete the verification checkbox and send again.",
+    unavailable: "Online sending is not available right now. Call us at 310-400-7911.",
   },
   footer: {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
@@ -294,7 +359,6 @@ const en: Dictionary = {
   },
   floating: {
     call: "Call",
-    quote: "Quote",
   },
 };
 
