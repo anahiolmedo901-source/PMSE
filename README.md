@@ -21,10 +21,14 @@ npm run build
 - `src/i18n/dictionaries.ts`: textos del sitio en español e inglés.
 - `src/app/[lang]/`: páginas (inicio, catálogo, ficha, cotización y contacto).
 - `src/app/api/`: rutas que reciben la cotización y el mensaje de contacto (validadas con Zod).
+- `src/app/admin/`: panel de administración (`/admin`); sus acciones están en `src/app/admin/acciones/`.
+- `src/lib/admin/textos.ts`: textos del panel en español e inglés.
 
 ## Fotos de los equipos
 
-Todavía no hay fotos reales. Para agregarlas:
+Con Supabase conectado, las fotos se suben desde el panel: **Productos → (producto) → Subir fotos**, y las del carrusel en **Carrusel → Cambiar imagen**. Se guardan en el bucket `catalogo` de Supabase Storage.
+
+Sin Supabase también se pueden poner a mano:
 
 1. Copia las fotos en `public/catalogo/<slug-del-producto>/` (por ejemplo `public/catalogo/vac-con-v311hna/1.webp`).
 2. En `src/data/catalog.ts`, pon las rutas en `images` del producto, por ejemplo `images: ["/catalogo/vac-con-v311hna/1.webp"]`.
@@ -39,17 +43,37 @@ Mientras no exista `.env.local`, el sitio usa los datos locales de `src/data/cat
 Para conectarlo:
 
 1. Crea un proyecto en supabase.com.
-2. En el SQL Editor ejecuta, en este orden:
-   `supabase/migrations/20261216000001_esquema.sql`, `supabase/migrations/20261216000002_seguridad.sql` y `supabase/seed.sql`.
+2. En el SQL Editor ejecuta, en este orden, los archivos de `supabase/migrations/` y luego `supabase/seed.sql`.
+   Con la CLI de Supabase: `supabase link --project-ref <ref>` y `supabase db push --remote --include-seed`.
 3. Copia `.env.example` como `.env.local` y llena la URL y las dos claves (Project Settings → API).
 4. Reinicia `npm run dev`.
 
 Si cambias el catálogo en `src/data/catalog.ts`, regenera los datos semilla con `npm run db:seed-sql`.
 
-Roles del panel (columna `role` de `profiles`): `admin` (todo), `editor` (contenido y productos), `sales` (cotizaciones) y `viewer` (sin acceso, valor por defecto al registrarse). El primer admin se asigna a mano en el SQL Editor:
+## Panel de administración (`/admin`)
 
-```sql
-update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'TU-CORREO');
+- **Resumen:** cotizaciones nuevas, productos publicados (y cuántos les falta inglés), slides activos y tasa de cierre de 30 días.
+- **Productos:** crear, editar en ES/EN, publicar o dejar en borrador, subir fotos y archivar.
+- **Carrusel:** textos ES/EN, imagen, orden y activo/pausado.
+- **Secciones:** mostrar u ocultar las secciones de la página de inicio.
+- **Cotizaciones:** bandeja con filtro por estado, detalle, estado y notas internas.
+
+Los cambios se ven en el sitio al momento (caché con la etiqueta `catalogo`).
+
+Roles (columna `role` de `profiles`): `admin` (todo), `editor` (productos, carrusel y secciones), `sales` (cotizaciones) y `viewer` (sin acceso; valor por defecto). La base de datos aplica los mismos permisos con RLS.
+
+### Dar acceso a alguien
+
+```bash
+npm run admin:acceso -- correo@empresa.com            # admin
+npm run admin:acceso -- correo@empresa.com sales      # ventas
+npm run admin:acceso -- correo@empresa.com editor https://tu-dominio.com
 ```
+
+Crea el usuario si no existe, le pone el rol e imprime un enlace de un solo uso (vence en 1 hora) para poner su contraseña. La URL por defecto es `http://localhost:3000`, así que `npm run dev` debe estar corriendo. Usa las claves de `.env.local`.
+
+### «¿Olvidaste tu contraseña?»
+
+El botón del login manda un correo de Supabase. Para que funcione en producción, en Supabase → Authentication → URL Configuration pon la **Site URL** del dominio y agrega `https://tu-dominio.com/admin/auth/confirm` a **Redirect URLs** (y `http://localhost:3000/admin/auth/confirm` para pruebas). El correo integrado de Supabase tiene un límite bajo de envíos por hora; en la fase de correos se conectará un SMTP propio.
 
 Sin Supabase, en producción el formulario de cotización responde con error en lugar de fingir que se envió.

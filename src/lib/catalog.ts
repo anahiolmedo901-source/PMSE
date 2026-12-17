@@ -145,3 +145,21 @@ export async function listHeroSlides(): Promise<HeroSlide[]> {
     desc: loc(s.desc_es, s.desc_en),
   }));
 }
+
+/** Secciones de la página de inicio que el panel puede ocultar. */
+export const HOME_SECTIONS = ["hero", "confianza", "lineas", "destacados", "taller"] as const;
+export type HomeSection = (typeof HOME_SECTIONS)[number];
+
+/** Claves de las secciones visibles. Sin Supabase, todas. */
+export async function listVisibleSections(): Promise<HomeSection[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+  if (!isSupabaseConfigured) return [...HOME_SECTIONS];
+
+  // RLS solo deja ver al público las filas visibles.
+  const { data, error } = await createPublicClient().from("page_sections").select("key").eq("is_visible", true);
+  if (error) throw new Error(`secciones: ${error.message}`);
+  const keys = new Set(data.map((r) => r.key));
+  return HOME_SECTIONS.filter((k) => keys.has(k));
+}
