@@ -1,3 +1,5 @@
+import type { Localized } from "@/i18n/config";
+
 /*
  * Datos de contacto (de la tarjeta de presentación).
  * En la fase del panel pasan a "Configuración global" para editarlos sin tocar código.
@@ -16,7 +18,9 @@ export const site = {
     region: "CA",
     postalCode: "90248",
   },
-} as const;
+  /** Horario de atención. Pendiente de confirmar: mientras sea null no se muestra. */
+  hours: null as Localized | null,
+};
 
 export const addressLine = `${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`;
 

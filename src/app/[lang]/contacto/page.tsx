@@ -74,10 +74,12 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                 </dd>
               </div>
             ))}
-            <div>
-              <dt className="font-body text-label-sm uppercase text-on-surface-variant">{t.hoursLabel}</dt>
-              <dd className="font-body text-body-md">{t.hoursVal}</dd>
-            </div>
+            {site.hours && (
+              <div>
+                <dt className="font-body text-label-sm uppercase text-on-surface-variant">{t.hoursLabel}</dt>
+                <dd className="font-body text-body-md">{site.hours[lang]}</dd>
+              </div>
+            )}
           </dl>
         </div>
 
