@@ -144,7 +144,8 @@ const es = {
       confianza: "Franja de confianza (4 pilares)",
       lineas: "Líneas de equipo (categorías)",
       destacados: "Equipos destacados del patio",
-      taller: "Taller en Gardena, CA",
+      marcas: "Marcas que representamos",
+      taller: "Taller y servicios",
     } as Record<string, string>,
   },
   quotes: {
@@ -383,7 +384,8 @@ const en: AdminDictionary = {
       confianza: "Trust strip (4 pillars)",
       lineas: "Equipment lines (categories)",
       destacados: "Featured yard equipment",
-      taller: "Gardena, CA service shop",
+      marcas: "Brands we represent",
+      taller: "Shop & services",
     },
   },
   quotes: {

@@ -6,8 +6,7 @@ import { maxLifeCategories, maxLifeProducts } from "./catalogo-max-life.ts";
  * En la fase de base de datos estos datos pasan a Supabase como datos semilla;
  * el resto del sitio solo los lee a través de src/lib/catalog.ts.
  *
- * Imágenes: todavía no hay fotos reales. Cuando lleguen, se agregan en
- * public/catalogo/<slug>/ y se listan en `images` (la primera es la principal).
+ * Imágenes: rutas del bucket "catalogo" de Supabase (la primera de cada producto es la principal).
  */
 
 export type CategoryId =
@@ -72,42 +71,42 @@ export const categories: Category[] = [
     order: 1,
     tag: { es: "Categoría 01 · Hasta 4,000 PSI", en: "Category 01 · Up to 4,000 PSI" },
     name: { es: "Maquinaria para desasolvar drenajes", en: "Drain Jetting Machinery" },
-    image: null,
+    image: "sitio/categoria-desasolve.webp",
   },
   {
     id: "alcantarillado",
     order: 2,
     tag: { es: "Categoría 02 · Inspección CCTV", en: "Category 02 · CCTV Inspection" },
     name: { es: "Limpieza de drenajes y alcantarillado", en: "Sewer Cleaning & Inspection" },
-    image: null,
+    image: "sitio/categoria-alcantarillado.webp",
   },
   {
     id: "vactor",
     order: 3,
     tag: { es: "Categoría 03 · Combinados", en: "Category 03 · Combination" },
     name: { es: "Equipos tipo Vactor", en: "Vactor-Style Combo Trucks" },
-    image: null,
+    image: "sitio/categoria-vactor.webp",
   },
   {
     id: "succion-cono",
     order: 4,
     tag: { es: "Categoría 04 · Vacío cónico", en: "Category 04 · Cone Vacuum" },
     name: { es: "Sistemas de succión bajo cono", en: "Under-Cone Suction Systems" },
-    image: null,
+    image: "sitio/categoria-succion-cono.webp",
   },
   {
     id: "casas",
     order: 5,
     tag: { es: "Categoría 05 · Residencial", en: "Category 05 · Residential" },
     name: { es: "Desasolve de drenajes en casas", en: "Residential Drain Cleaning" },
-    image: null,
+    image: "sitio/categoria-casas.webp",
   },
   {
     id: "partes",
     order: 6,
     tag: { es: "Categoría 06 · Refacciones", en: "Category 06 · OEM Parts" },
     name: { es: "Partes y accesorios", en: "Parts & Accessories" },
-    image: null,
+    image: "productos/referencia/kit-boquillas-rotativas-manguera-1.webp",
   },
   ...maxLifeCategories,
 ];
@@ -386,7 +385,7 @@ export const products: Product[] = [
 export const heroSlides: HeroSlide[] = [
   {
     id: "drenaje",
-    image: null,
+    image: "sitio/hero-planta.webp",
     title: {
       es: "Equipos de drenaje, limpieza e inspección",
       en: "Drainage, Sewer Cleaning & Inspection",
@@ -398,7 +397,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     id: "cctv",
-    image: null,
+    image: "sitio/hero-cctv.webp",
     title: {
       es: "Cámaras CCTV y diagnóstico de líneas",
       en: "CCTV Inspection & Line Diagnostics",
@@ -410,7 +409,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     id: "taller",
-    image: null,
+    image: "sitio/hero-taller.webp",
     title: {
       es: "Taller certificado y refacciones en patio",
       en: "Certified Service Shop & In-Stock Parts",

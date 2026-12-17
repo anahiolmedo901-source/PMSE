@@ -60,6 +60,24 @@ const es = {
     title: "Taller propio en Gardena, CA",
     desc: "Reconstrucción de bombas de alta presión, calibración de sopladores de vacío, pruebas hidráulicas y despacho de refacciones originales para flotas municipales y contratistas.",
     cta: "Agendar cita en taller",
+    services: [
+      { name: "Taller y servicio técnico", desc: "Diagnóstico, reparación y mantenimiento de equipos de desazolve, vacío e inspección." },
+      { name: "Refacciones", desc: "Partes originales, boquillas, mangueras y accesorios en inventario." },
+      { name: "Cotizaciones", desc: "Arma tu carrito y te enviamos la cotización por correo o te llamamos." },
+      { name: "Equipo nuevo y reacondicionado", desc: "Maquinaria y herramientas de las marcas que representamos." },
+    ],
+  },
+  brands: {
+    kicker: "Distribuidor autorizado",
+    title: "Marcas que representamos",
+    more: "Ver productos",
+    info: "Solicitar información",
+    items: [
+      { id: "max-life", name: "Max-Life", desc: "Herramientas y accesorios para limpieza de drenaje y varillado." },
+      { id: "pipehunter", name: "PipeHunter", desc: "Hidrolavadores, camiones combinados y equipos para servidumbres." },
+      { id: "spider", name: "Spider", desc: "Podadoras de control remoto para taludes y parques solares." },
+      { id: "dig-pig", name: "Dig Pig", desc: "Herramientas para hidroexcavación." },
+    ],
   },
   catalog: {
     kicker: "Inventario PMSE · Gardena, CA",
@@ -223,6 +241,24 @@ const en: Dictionary = {
     title: "In-house service shop in Gardena, CA",
     desc: "High-pressure pump rebuilds, vacuum blower calibration, hydraulic testing, and OEM parts dispatch for municipal fleets and licensed contractors.",
     cta: "Schedule shop service",
+    services: [
+      { name: "Shop & field service", desc: "Diagnostics, repair and maintenance for jetting, vacuum and inspection equipment." },
+      { name: "Parts", desc: "OEM parts, nozzles, hoses and accessories in stock." },
+      { name: "Quotes", desc: "Build your cart and we email you the quote or give you a call." },
+      { name: "New & refurbished equipment", desc: "Machinery and tools from the brands we represent." },
+    ],
+  },
+  brands: {
+    kicker: "Authorized distributor",
+    title: "Brands we represent",
+    more: "View products",
+    info: "Request information",
+    items: [
+      { id: "max-life", name: "Max-Life", desc: "Sewer cleaning and rodding tools and accessories." },
+      { id: "pipehunter", name: "PipeHunter", desc: "Sewer jetters, combination trucks and easement units." },
+      { id: "spider", name: "Spider", desc: "Remote-controlled slope and solar field mowers." },
+      { id: "dig-pig", name: "Dig Pig", desc: "Hydro-excavation tools." },
+    ],
   },
   catalog: {
     kicker: "PMSE Inventory · Gardena, CA",

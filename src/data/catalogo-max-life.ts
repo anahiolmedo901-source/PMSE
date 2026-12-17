@@ -48,14 +48,14 @@ export const maxLifeCategories: Category[] = [
     order: 7,
     tag: { es: "Categoría 07 · Max-Life", en: "Category 07 · Max-Life" },
     name: { es: "Herramientas para pozos y limpieza", en: "Manhole & Cleaning Tools" },
-    image: null,
+    image: "productos/max-life/canasta-atrapa-escombros-malla-1.webp",
   },
   {
     id: "varillado",
     order: 8,
     tag: { es: "Categoría 08 · Max-Life", en: "Category 08 · Max-Life" },
     name: { es: "Equipo de varillado y cortadores", en: "Sewer Rodding Equipment" },
-    image: null,
+    image: "productos/max-life/varilladora-de-gasolina-1.webp",
   },
 ];
 

@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { listCategories, listFeaturedProducts, listHeroSlides, listVisibleSections } from "@/lib/catalog";
+import { storageUrl } from "@/lib/supabase/config";
 import { alternatesFor } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -105,14 +106,60 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </section>
       )}
 
+      {show("marcas") && (
+        <section className="border-t border-outline-variant py-gutter-xl md:py-section">
+          <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg px-gutter-md md:px-page-margin">
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="font-body text-label-sm uppercase text-primary">{t.brands.kicker}</span>
+              <h2 className="font-display text-headline-lg-mobile uppercase md:text-display-md">{t.brands.title}</h2>
+              <StripeDivider />
+            </div>
+            <ul className="grid grid-cols-2 gap-gutter-sm md:grid-cols-4 md:gap-gutter-md">
+              {t.brands.items.map((b) => {
+                const own = b.id === "max-life";
+                return (
+                  <li key={b.id}>
+                    <Link
+                      href={own ? `/${lang}/catalogo#herramientas` : `/${lang}/contacto`}
+                      className="group flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface transition-colors duration-150 hover:border-primary"
+                    >
+                      <Photo src={storageUrl(`marcas/${b.id}.webp`)} alt={b.name} pendingLabel="" sizes="(min-width: 768px) 25vw, 50vw" className="aspect-[5/8] w-full" />
+                      <div className="flex flex-1 flex-col gap-1 p-gutter-sm md:p-gutter-md">
+                        <h3 className="font-display text-title-md uppercase md:text-title-lg">{b.name}</h3>
+                        <p className="flex-1 font-body text-body-md text-on-surface-variant">{b.desc}</p>
+                        <span className="mt-1 inline-flex items-center gap-1 font-body text-label-sm uppercase text-primary group-hover:text-primary-hover">
+                          {own ? t.brands.more : t.brands.info}
+                          <Icon name="arrowForward" className="size-4" />
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {show("taller") && (
         <section className="bg-carbony py-gutter-xl text-on-carbony md:py-section">
           <div className="mx-auto grid max-w-7xl items-center gap-gutter-lg px-gutter-md md:grid-cols-2 md:gap-gutter-xl md:px-page-margin">
-            <Photo src={null} alt={t.workshop.title} pendingLabel={t.product.photoPending} sizes="(min-width: 768px) 50vw, 100vw" className="h-56 w-full rounded border border-graphite md:h-80" />
+            <Photo src={storageUrl("sitio/taller.webp")} alt={t.workshop.title} pendingLabel={t.product.photoPending} sizes="(min-width: 768px) 50vw, 100vw" className="h-56 w-full rounded border border-graphite md:h-80" />
             <div className="flex flex-col gap-gutter-md">
               <span className="font-body text-label-sm uppercase tracking-widest text-secondary">{t.workshop.kicker}</span>
               <h2 className="font-display text-headline-lg-mobile uppercase md:text-display-md">{t.workshop.title}</h2>
               <p className="font-body text-body-md text-on-carbony/85 md:text-body-lg">{t.workshop.desc}</p>
+              <ul className="grid gap-gutter-sm sm:grid-cols-2">
+                {t.workshop.services.map((service) => (
+                  <li key={service.name} className="flex gap-2">
+                    <Icon name="check" className="mt-0.5 size-5 shrink-0 text-secondary" />
+                    <div>
+                      <h3 className="font-body text-label-lg uppercase text-on-carbony">{service.name}</h3>
+                      <p className="font-body text-body-md text-on-carbony/75">{service.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
               <Link href={`/${lang}/contacto`} className="w-fit rounded bg-secondary px-6 py-3 font-body text-label-sm uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover">
                 {t.workshop.cta}
               </Link>

@@ -5,28 +5,28 @@ values ('Plumber Municipal Sewer Equipment, Inc.', '310-400-7911', '310-266-2904
 on conflict (id) do nothing;
 
 insert into public.categories (id, name_es, name_en, tag_es, tag_en, image_path, sort_order)
-values ('desasolve', 'Maquinaria para desasolvar drenajes', 'Drain Jetting Machinery', 'Categoría 01 · Hasta 4,000 PSI', 'Category 01 · Up to 4,000 PSI', null, 1)
+values ('desasolve', 'Maquinaria para desasolvar drenajes', 'Drain Jetting Machinery', 'Categoría 01 · Hasta 4,000 PSI', 'Category 01 · Up to 4,000 PSI', 'sitio/categoria-desasolve.webp', 1)
 on conflict (id) do nothing;
 insert into public.categories (id, name_es, name_en, tag_es, tag_en, image_path, sort_order)
-values ('alcantarillado', 'Limpieza de drenajes y alcantarillado', 'Sewer Cleaning & Inspection', 'Categoría 02 · Inspección CCTV', 'Category 02 · CCTV Inspection', null, 2)
+values ('alcantarillado', 'Limpieza de drenajes y alcantarillado', 'Sewer Cleaning & Inspection', 'Categoría 02 · Inspección CCTV', 'Category 02 · CCTV Inspection', 'sitio/categoria-alcantarillado.webp', 2)
 on conflict (id) do nothing;
 insert into public.categories (id, name_es, name_en, tag_es, tag_en, image_path, sort_order)
-values ('vactor', 'Equipos tipo Vactor', 'Vactor-Style Combo Trucks', 'Categoría 03 · Combinados', 'Category 03 · Combination', null, 3)
+values ('vactor', 'Equipos tipo Vactor', 'Vactor-Style Combo Trucks', 'Categoría 03 · Combinados', 'Category 03 · Combination', 'sitio/categoria-vactor.webp', 3)
 on conflict (id) do nothing;
 insert into public.categories (id, name_es, name_en, tag_es, tag_en, image_path, sort_order)
-values ('succion-cono', 'Sistemas de succión bajo cono', 'Under-Cone Suction Systems', 'Categoría 04 · Vacío cónico', 'Category 04 · Cone Vacuum', null, 4)
+values ('succion-cono', 'Sistemas de succión bajo cono', 'Under-Cone Suction Systems', 'Categoría 04 · Vacío cónico', 'Category 04 · Cone Vacuum', 'sitio/categoria-succion-cono.webp', 4)
 on conflict (id) do nothing;
 insert into public.categories (id, name_es, name_en, tag_es, tag_en, image_path, sort_order)
-values ('casas', 'Desasolve de drenajes en casas', 'Residential Drain Cleaning', 'Categoría 05 · Residencial', 'Category 05 · Residential', null, 5)
+values ('casas', 'Desasolve de drenajes en casas', 'Residential Drain Cleaning', 'Categoría 05 · Residencial', 'Category 05 · Residential', 'sitio/categoria-casas.webp', 5)
 on conflict (id) do nothing;
 insert into public.categories (id, name_es, name_en, tag_es, tag_en, image_path, sort_order)
-values ('partes', 'Partes y accesorios', 'Parts & Accessories', 'Categoría 06 · Refacciones', 'Category 06 · OEM Parts', null, 6)
+values ('partes', 'Partes y accesorios', 'Parts & Accessories', 'Categoría 06 · Refacciones', 'Category 06 · OEM Parts', 'productos/referencia/kit-boquillas-rotativas-manguera-1.webp', 6)
 on conflict (id) do nothing;
 insert into public.categories (id, name_es, name_en, tag_es, tag_en, image_path, sort_order)
-values ('herramientas', 'Herramientas para pozos y limpieza', 'Manhole & Cleaning Tools', 'Categoría 07 · Max-Life', 'Category 07 · Max-Life', null, 7)
+values ('herramientas', 'Herramientas para pozos y limpieza', 'Manhole & Cleaning Tools', 'Categoría 07 · Max-Life', 'Category 07 · Max-Life', 'productos/max-life/canasta-atrapa-escombros-malla-1.webp', 7)
 on conflict (id) do nothing;
 insert into public.categories (id, name_es, name_en, tag_es, tag_en, image_path, sort_order)
-values ('varillado', 'Equipo de varillado y cortadores', 'Sewer Rodding Equipment', 'Categoría 08 · Max-Life', 'Category 08 · Max-Life', null, 8)
+values ('varillado', 'Equipo de varillado y cortadores', 'Sewer Rodding Equipment', 'Categoría 08 · Max-Life', 'Category 08 · Max-Life', 'productos/max-life/varilladora-de-gasolina-1.webp', 8)
 on conflict (id) do nothing;
 
 insert into public.products (category_id, slug, sku, name_es, name_en, summary_es, summary_en, specs_es, specs_en, apps_es, apps_en, incl_es, incl_en, kpis, condition, featured, status, sort_order)
@@ -556,11 +556,11 @@ select id, 'productos/max-life/juegos-de-varillas-para-plomero-3.webp', 2 from p
 and not exists (select 1 from public.product_images pi join public.products pr on pr.id = pi.product_id where pr.slug = 'juegos-de-varillas-para-plomero' and pi.path = 'productos/max-life/juegos-de-varillas-para-plomero-3.webp');
 
 insert into public.hero_slides (key, title_es, title_en, desc_es, desc_en, image_desktop, sort_order)
-values ('drenaje', 'Equipos de drenaje, limpieza e inspección', 'Drainage, Sewer Cleaning & Inspection', 'Venta de maquinaria pesada, refacciones y servicio técnico certificado para municipios, contratistas y plomeros.', 'Heavy-duty machinery sales, OEM parts, and certified service for municipalities, contractors, and plumbers.', null, 1)
+values ('drenaje', 'Equipos de drenaje, limpieza e inspección', 'Drainage, Sewer Cleaning & Inspection', 'Venta de maquinaria pesada, refacciones y servicio técnico certificado para municipios, contratistas y plomeros.', 'Heavy-duty machinery sales, OEM parts, and certified service for municipalities, contractors, and plumbers.', 'sitio/hero-planta.webp', 1)
 on conflict (key) do nothing;
 insert into public.hero_slides (key, title_es, title_en, desc_es, desc_en, image_desktop, sort_order)
-values ('cctv', 'Cámaras CCTV y diagnóstico de líneas', 'CCTV Inspection & Line Diagnostics', 'Localizadores de precisión, cabezales autonivelantes y sistemas portátiles para tuberías de 2" a 36".', 'Precision locators, self-leveling camera heads, and portable reels for 2" to 36" pipelines.', null, 2)
+values ('cctv', 'Cámaras CCTV y diagnóstico de líneas', 'CCTV Inspection & Line Diagnostics', 'Localizadores de precisión, cabezales autonivelantes y sistemas portátiles para tuberías de 2" a 36".', 'Precision locators, self-leveling camera heads, and portable reels for 2" to 36" pipelines.', 'sitio/hero-cctv.webp', 2)
 on conflict (key) do nothing;
 insert into public.hero_slides (key, title_es, title_en, desc_es, desc_en, image_desktop, sort_order)
-values ('taller', 'Taller certificado y refacciones en patio', 'Certified Service Shop & In-Stock Parts', 'Reconstrucción de bombas triplex, mangueras de alta presión y boquillas rotativas listas para envío.', 'Triplex pump rebuilds, high-pressure jetting hoses, and rotary nozzles ready for immediate dispatch.', null, 3)
+values ('taller', 'Taller certificado y refacciones en patio', 'Certified Service Shop & In-Stock Parts', 'Reconstrucción de bombas triplex, mangueras de alta presión y boquillas rotativas listas para envío.', 'Triplex pump rebuilds, high-pressure jetting hoses, and rotary nozzles ready for immediate dispatch.', 'sitio/hero-taller.webp', 3)
 on conflict (key) do nothing;

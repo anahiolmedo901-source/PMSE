@@ -147,7 +147,7 @@ export async function listHeroSlides(): Promise<HeroSlide[]> {
 }
 
 /** Secciones de la página de inicio que el panel puede ocultar. */
-export const HOME_SECTIONS = ["hero", "confianza", "lineas", "destacados", "taller"] as const;
+export const HOME_SECTIONS = ["hero", "confianza", "lineas", "destacados", "marcas", "taller"] as const;
 export type HomeSection = (typeof HOME_SECTIONS)[number];
 
 /** Claves de las secciones visibles. Sin Supabase, todas. */
