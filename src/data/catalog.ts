@@ -1,4 +1,5 @@
 import type { Localized } from "@/i18n/config";
+import { maxLifeCategories, maxLifeProducts } from "./catalogo-max-life.ts";
 
 /*
  * Catálogo inicial de PMSE, tomado de los prototipos.
@@ -15,7 +16,9 @@ export type CategoryId =
   | "vactor"
   | "succion-cono"
   | "casas"
-  | "partes";
+  | "partes"
+  | "herramientas"
+  | "varillado";
 
 export type Condition = "new" | "refurbished" | "used";
 
@@ -106,6 +109,7 @@ export const categories: Category[] = [
     name: { es: "Partes y accesorios", en: "Parts & Accessories" },
     image: null,
   },
+  ...maxLifeCategories,
 ];
 
 export const products: Product[] = [
@@ -175,7 +179,11 @@ export const products: Product[] = [
       capacity: both("300 GAL"),
       format: { es: "Remolque tándem", en: "Tandem trailer" },
     },
-    images: [],
+    images: [
+      // Imagen de referencia del catálogo Max-Life hasta tener fotos del equipo real.
+      "productos/referencia/hydro-jetter-remolque-4000-psi-1.webp",
+      "productos/referencia/hydro-jetter-remolque-4000-psi-2.webp",
+    ],
     es: {
       name: "Hydro-Jetter Remolque 4000 PSI",
       summary:
@@ -339,7 +347,11 @@ export const products: Product[] = [
       capacity: { es: "Acero", en: "Steel" },
       format: { es: "En stock", en: "In stock" },
     },
-    images: [],
+    images: [
+      // Imagen de referencia del catálogo Max-Life hasta tener fotos del equipo real.
+      "productos/referencia/kit-boquillas-rotativas-manguera-1.webp",
+      "productos/referencia/kit-boquillas-rotativas-manguera-2.webp",
+    ],
     es: {
       name: "Kit Boquillas Rotativas y Manguera",
       summary:
@@ -368,6 +380,7 @@ export const products: Product[] = [
       incl: ["Turbo rotary nozzle", "Front penetrator nozzle", "High-pressure swivel"],
     },
   },
+  ...maxLifeProducts,
 ];
 
 export const heroSlides: HeroSlide[] = [

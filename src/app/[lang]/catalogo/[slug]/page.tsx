@@ -12,6 +12,13 @@ import { getProduct, listProductSlugs, listRelatedProducts } from "@/lib/catalog
 import { alternatesFor, openGraphFor } from "@/lib/seo";
 import { site } from "@/lib/site";
 
+/*
+ * La ficha entera depende del equipo de la URL y debe responder 404 real si no existe,
+ * así que se renderiza por navegación en lugar de compartir un esqueleto (ver docs de Next:
+ * instant-shell-url-data). Las fichas siguen pregeneradas y se actualizan con la etiqueta "catalogo".
+ */
+export const instant = false;
+
 export async function generateStaticParams() {
   const slugs = await listProductSlugs();
   return locales.flatMap((lang) => slugs.map((slug) => ({ lang, slug })));
@@ -46,7 +53,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
     { label: t.product.kpiFlow, value: product.kpis.flow[lang] },
     { label: t.product.kpiCapacity, value: product.kpis.capacity[lang] },
     { label: t.product.kpiFormat, value: product.kpis.format[lang] },
-  ];
+  ].filter((k) => k.value);
 
   // Datos estructurados para buscadores (schema.org Product). Sin precio: se cotiza.
   const jsonLd = {
@@ -95,14 +102,16 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
             <h1 className="font-display text-headline-lg-mobile uppercase md:text-headline-lg">{d.name}</h1>
             <p className="font-body text-body-md text-on-surface-variant">{d.summary}</p>
 
-            <dl className="grid grid-cols-2 gap-gutter-sm border-y border-outline-variant py-gutter-md">
-              {kpis.map((k) => (
-                <div key={k.label} className="rounded border border-outline-variant bg-surface p-2.5">
-                  <dt className="font-body text-label-sm uppercase text-on-surface-variant">{k.label}</dt>
-                  <dd className="mt-0.5 font-mono text-title-md tabular-nums">{k.value}</dd>
-                </div>
-              ))}
-            </dl>
+            {kpis.length > 0 && (
+              <dl className="grid grid-cols-2 gap-gutter-sm border-y border-outline-variant py-gutter-md">
+                {kpis.map((k) => (
+                  <div key={k.label} className="rounded border border-outline-variant bg-surface p-2.5">
+                    <dt className="font-body text-label-sm uppercase text-on-surface-variant">{k.label}</dt>
+                    <dd className="mt-0.5 font-mono text-title-md tabular-nums">{k.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
 
             <ProductTabs
               label={t.product.tabs}

@@ -133,7 +133,7 @@ export function QuoteView({ lang, products, t }: Props) {
                       {product[lang].name}
                     </Link>
                     <span className="font-mono text-label-sm text-on-surface-variant">
-                      {product.sku} · {product.kpis.pressure[lang]}
+                      {[product.sku, product.kpis.pressure[lang]].filter(Boolean).join(" · ")}
                     </span>
                   </div>
                 </div>

@@ -23,11 +23,12 @@ test.describe("catálogo y cotización", () => {
   test("filtrar por categoría actualiza la lista y la URL", async ({ page }) => {
     await page.goto("/es/catalogo");
     const count = page.getByRole("status").filter({ hasText: /unidad/ });
-    await expect(count).toHaveText("6 unidades");
+    await expect(count).toHaveText(/^\d+ unidades$/);
+    const total = await count.textContent();
     const filters = page.getByRole("group", { name: "Filtrar por categoría" });
     await filters.getByRole("button").nth(1).click();
     await expect(page).toHaveURL(/#.+/);
-    await expect(count).not.toHaveText("6 unidades");
+    await expect(count).not.toHaveText(total ?? "");
     await page.getByLabel("Buscar en el catálogo").fill("zzz-no-existe");
     await expect(page.getByText("No hay equipos con esos filtros.")).toBeVisible();
   });
@@ -112,4 +113,15 @@ test.describe("SEO", () => {
     expect(robots).toMatch(/Disallow: \/admin/);
     expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
   });
+});
+
+test.describe("no encontrado", () => {
+  for (const path of ["/es/catalogo/no-existe", "/en/catalogo/no-existe", "/es/pagina-inexistente"]) {
+    test(`404 real con la página del sitio: ${path}`, async ({ page }) => {
+      const res = await page.goto(path);
+      expect(res?.status()).toBe(404);
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("Página no encontrada");
+      await expect(page.getByRole("button", { name: /^(Carrito|Cart)/ })).toBeVisible();
+    });
+  }
 });
