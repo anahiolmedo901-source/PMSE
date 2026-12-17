@@ -4,17 +4,17 @@
  *
  *   npm run admin:acceso -- correo@empresa.com [rol] [url-del-sitio]
  *
- * rol: admin (por defecto), editor, sales o viewer.
+ * rol: admin (por defecto) o manager (gerente).
  * url-del-sitio: por defecto http://localhost:3000
  * El enlace vence en 1 hora. Lee las claves de .env.local.
  */
 import { createClient } from "@supabase/supabase-js";
 
 const [email, role = "admin", base = "http://localhost:3000"] = process.argv.slice(2);
-const ROLES = ["admin", "editor", "sales", "viewer"];
+const ROLES = ["admin", "manager"];
 
 if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !ROLES.includes(role)) {
-  console.error("Uso: npm run admin:acceso -- correo@empresa.com [admin|editor|sales|viewer] [url]");
+  console.error("Uso: npm run admin:acceso -- correo@empresa.com [admin|manager] [url]");
   process.exit(1);
 }
 

@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { guardAction, type ActionResult } from "@/lib/admin/auth";
+import { ADMIN_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
 import { contactToStaff } from "@/lib/email/plantillas";
@@ -15,7 +15,7 @@ const emails = z
 /** Guarda los correos que reciben los avisos de cotizaciones y contacto. Solo admin. */
 export async function saveNotifyEmails(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   const t = getAdminDictionary(await getAdminLang());
-  const ctx = await guardAction(["admin"]);
+  const ctx = await guardAction(ADMIN_ROLES);
   if (!ctx) return { ok: false, error: t.common.noPermission };
 
   const parsed = emails.safeParse(String(form.get("notify_emails") ?? ""));
@@ -30,7 +30,7 @@ export async function saveNotifyEmails(_prev: ActionResult | null, form: FormDat
 /** Manda un correo de prueba a los destinatarios guardados. */
 export async function sendTestEmail(): Promise<ActionResult> {
   const t = getAdminDictionary(await getAdminLang());
-  const ctx = await guardAction(["admin"]);
+  const ctx = await guardAction(ADMIN_ROLES);
   if (!ctx) return { ok: false, error: t.common.noPermission };
   if (!isEmailConfigured()) return { ok: false, error: t.settings.noResend };
 

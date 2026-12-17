@@ -23,7 +23,7 @@ export async function signIn(_prev: ActionResult | null, form: FormData): Promis
   if (error) return { ok: false, error: t.login.error };
 
   const user = await getCurrentUser();
-  if (!user || !PANEL_ROLES.includes(user.role)) {
+  if (!user?.role || !PANEL_ROLES.includes(user.role)) {
     await supabase.auth.signOut();
     return { ok: false, error: t.login.noAccess };
   }

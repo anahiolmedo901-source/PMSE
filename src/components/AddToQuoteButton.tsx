@@ -1,24 +1,25 @@
 "use client";
 
+import { openCart } from "@/lib/cart-events";
 import { quoteStore } from "@/lib/quote-store";
 import { Icon } from "./Icon";
-import { showToast, useQuoteItems } from "./useQuote";
+import { useQuoteItems } from "./useQuote";
 
 interface Props {
   slug: string;
   label: string;
   inQuoteLabel?: string;
-  addedMessage: string;
   variant?: "short" | "full";
 }
 
-export function AddToQuoteButton({ slug, label, inQuoteLabel, addedMessage, variant = "short" }: Props) {
+export function AddToQuoteButton({ slug, label, inQuoteLabel, variant = "short" }: Props) {
   const items = useQuoteItems();
   const qty = items.find((i) => i.slug === slug)?.qty ?? 0;
 
   const onClick = () => {
     quoteStore.add(slug);
-    showToast(addedMessage);
+    // El carrito se abre para confirmar (y lo anuncia al lector de pantalla).
+    openCart();
   };
 
   if (variant === "full") {

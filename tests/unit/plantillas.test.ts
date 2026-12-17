@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contactToStaff, quoteToClient, quoteToStaff, type QuoteEmailData } from "@/lib/email/plantillas";
+import { contactToStaff, inviteToPanel, quoteToClient, quoteToStaff, type QuoteEmailData } from "@/lib/email/plantillas";
 
 const base: QuoteEmailData = {
   folio: "PMSE-2026-0123",
@@ -65,5 +65,14 @@ describe("mensaje de contacto", () => {
     const mail = contactToStaff({ name: "Luis", email: "luis@example.com", message: "<img src=x onerror=alert(1)>", locale: "en" });
     expect(mail.html).not.toContain("<img src=x");
     expect(mail.text).toContain("<img src=x onerror=alert(1)>");
+  });
+});
+
+describe("invitación al panel", () => {
+  it("incluye el enlace y escapa el nombre", () => {
+    const mail = inviteToPanel({ link: "https://example.com/admin/auth/confirm?token_hash=abc&type=recovery", roleLabel: "Gerente", invitedBy: "Ana <b>" });
+    expect(mail.html).toContain("token_hash=abc&amp;type=recovery");
+    expect(mail.html).toContain("Ana &lt;b&gt;");
+    expect(mail.text).toContain("https://example.com/admin/auth/confirm?token_hash=abc&type=recovery");
   });
 });

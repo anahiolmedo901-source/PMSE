@@ -52,7 +52,7 @@ export function ProductCard({ product: p, lang, t, headingLevel: Heading = "h3" 
           >
             {t.catalog.viewSpecs}
           </Link>
-          <AddToQuoteButton slug={p.slug} label={t.catalog.addShort} addedMessage={t.quote.added} />
+          <AddToQuoteButton slug={p.slug} label={t.catalog.addShort} />
         </div>
       </div>
     </article>

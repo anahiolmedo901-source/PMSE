@@ -41,11 +41,12 @@ test.describe("catálogo y cotización", () => {
 
     await page.goto("/es/catalogo/vac-con-v311hna");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Vac-Con/i);
-    const add = page.getByRole("button", { name: /Agregar a cotización|cotizar/i }).first();
-    await add.click();
-    await add.click();
-    await page.goto("/es/cotizacion");
-    await expect(page.getByText("Vac-Con V311HNA Combinado")).toBeVisible();
+    await page.getByRole("button", { name: "Agregar al carrito" }).first().click();
+    const cart = page.getByRole("dialog", { name: /Tu carrito/ });
+    await cart.getByRole("button", { name: "Aumentar cantidad" }).click();
+    await cart.getByRole("link", { name: "Solicitar cotización" }).click();
+    await expect(page).toHaveURL(/\/es\/cotizacion$/);
+    await expect(page.getByRole("link", { name: "Vac-Con V311HNA Combinado" })).toBeVisible();
 
     await page.getByLabel(/Nombre completo/).fill("Ana Pérez");
     await page.getByLabel(/Empresa/).fill("Ciudad de Prueba");
@@ -57,7 +58,7 @@ test.describe("catálogo y cotización", () => {
     await expect(page.getByText("PMSE-2026-9999")).toBeVisible();
     expect(sent).toMatchObject({ company: "Ciudad de Prueba", locale: "es", items: [{ slug: "vac-con-v311hna", qty: 2 }] });
     // La lista se vacía después de enviar.
-    await expect(page.getByRole("link", { name: /Cotizar \(0\)/ }).first()).toBeAttached();
+    await expect(page.getByRole("button", { name: "Carrito 0 equipos" })).toBeVisible();
   });
 
   test("si el servidor rechaza un campo, se marca", async ({ page }) => {

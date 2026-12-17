@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AjustesForm } from "@/components/admin/AjustesForm";
 import { Badge, Card, PageHeader } from "@/components/admin/ui";
-import { requireRole } from "@/lib/admin/auth";
+import { ADMIN_ROLES, requireRole } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { isEmailConfigured } from "@/lib/email/enviar";
 import { createSessionClient } from "@/lib/supabase/session";
@@ -10,7 +10,7 @@ import { isTurnstileConfigured } from "@/lib/turnstile";
 export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function SettingsPage() {
-  await requireRole(["admin"]);
+  await requireRole(ADMIN_ROLES);
   const t = getAdminDictionary(await getAdminLang());
   const supabase = await createSessionClient();
   const { data } = await supabase.from("site_settings").select("notify_emails").maybeSingle();
@@ -27,11 +27,6 @@ export default async function SettingsPage() {
 
       <Card className="flex flex-col gap-gutter-sm lg:p-gutter-lg">
         <h2 className="font-display text-title-lg uppercase">{t.settings.notifyTitle}</h2>
-        {emails.length === 0 && (
-          <p role="alert" className="rounded border border-warning bg-warning-container p-3 font-body text-body-md text-on-warning-container">
-            {t.settings.notifyEmpty}
-          </p>
-        )}
         <AjustesForm
           emails={emails}
           t={{

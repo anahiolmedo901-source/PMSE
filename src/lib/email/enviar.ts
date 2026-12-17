@@ -1,5 +1,7 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
+import { listPanelUsers } from "@/lib/admin/usuarios-datos";
+import { mergeRecipients } from "./destinatarios";
 
 /*
  * Envío de correos con Resend (https://resend.com), por su API HTTP.
@@ -59,14 +61,18 @@ export async function sendEmail(email: Email, label: string): Promise<boolean> {
   }
 }
 
-/** Correos que reciben los avisos (Panel → Ajustes). */
+/**
+ * Quién recibe los avisos de cotizaciones y contacto: todos los administradores
+ * y gerentes con acceso, más los correos extra de Panel → Ajustes, sin repetir.
+ */
 export async function getNotifyEmails(): Promise<string[]> {
   const db = createServiceClient();
   if (!db) return [];
-  const { data, error } = await db.from("site_settings").select("notify_emails").maybeSingle();
-  if (error) {
-    console.error(`[correo] no se pudieron leer los destinatarios: ${error.message}`);
-    return [];
-  }
-  return (data?.notify_emails as string[] | undefined) ?? [];
+  const [users, settings] = await Promise.all([
+    listPanelUsers(),
+    db.from("site_settings").select("notify_emails").maybeSingle(),
+  ]);
+  if (settings.error) console.error(`[correo] no se pudieron leer los correos extra: ${settings.error.message}`);
+  const staff = users.filter((u) => u.role !== null).map((u) => u.email);
+  return mergeRecipients(staff, (settings.data?.notify_emails as string[] | undefined) ?? []);
 }

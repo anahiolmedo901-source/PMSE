@@ -117,7 +117,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
               slug={product.slug}
               label={t.product.addQuote}
               inQuoteLabel={t.product.inQuote}
-              addedMessage={t.quote.added}
+             
               variant="full"
             />
           </div>

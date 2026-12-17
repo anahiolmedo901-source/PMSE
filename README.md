@@ -24,6 +24,7 @@ npm run test:e2e    # pruebas en navegador (Playwright); necesita el build
 - `tests/unit/` y `tests/e2e/`: pruebas.
 - `src/i18n/dictionaries.ts`: textos del sitio en español e inglés.
 - `src/app/[lang]/`: páginas (inicio, catálogo, ficha, cotización y contacto).
+- `src/components/Cart.tsx`: carrito (botón del encabezado y panel lateral). Los equipos elegidos se guardan en el navegador del visitante (`src/lib/quote-store.ts`); «Solicitar cotización» lleva al formulario de `/cotizacion`.
 - `src/app/api/`: rutas que reciben la cotización y el mensaje de contacto (validadas con Zod).
 - `src/app/admin/`: panel de administración (`/admin`); sus acciones están en `src/app/admin/acciones/`.
 - `src/lib/admin/textos.ts`: textos del panel en español e inglés.
@@ -61,27 +62,30 @@ Si cambias el catálogo en `src/data/catalog.ts`, regenera los datos semilla con
 - **Carrusel:** textos ES/EN, imagen, orden y activo/pausado.
 - **Secciones:** mostrar u ocultar las secciones de la página de inicio.
 - **Cotizaciones:** bandeja con filtro por estado, detalle, estado y notas internas.
+- **Usuarios** (solo administrador): dar acceso, cambiar perfil y quitar acceso.
 
 Los cambios se ven en el sitio al momento (caché con la etiqueta `catalogo`).
 
-Roles (columna `role` de `profiles`): `admin` (todo), `editor` (productos, carrusel y secciones), `sales` (cotizaciones) y `viewer` (sin acceso; valor por defecto). La base de datos aplica los mismos permisos con RLS.
+Perfiles (columna `role` de `profiles`): `admin` (administrador: todo) y `manager` (gerente: cotizaciones, productos, carrusel y secciones; sin Usuarios ni Ajustes). `null` = sin acceso (lo que recibe una cuenta nueva). La base de datos aplica los mismos permisos con RLS.
 
 ### Dar acceso a alguien
 
+Lo normal es hacerlo desde **Panel → Usuarios**. Desde la terminal (por ejemplo, para el primer administrador):
+
 ```bash
-npm run admin:acceso -- correo@empresa.com            # admin
-npm run admin:acceso -- correo@empresa.com sales      # ventas
-npm run admin:acceso -- correo@empresa.com editor https://tu-dominio.com
+npm run admin:acceso -- correo@empresa.com            # administrador
+npm run admin:acceso -- correo@empresa.com manager    # gerente
+npm run admin:acceso -- correo@empresa.com manager https://tu-dominio.com
 ```
 
-Crea el usuario si no existe, le pone el rol e imprime un enlace de un solo uso (vence en 1 hora) para poner su contraseña. La URL por defecto es `http://localhost:3000`, así que `npm run dev` debe estar corriendo. Usa las claves de `.env.local`.
+Crea el usuario si no existe, le pone el perfil e imprime un enlace de un solo uso (vence en 1 hora) para poner su contraseña. La URL por defecto es `http://localhost:3000`, así que `npm run dev` debe estar corriendo. Usa las claves de `.env.local`.
 
 ## Correos y anti-spam
 
 **Correos (Resend).** Con `RESEND_API_KEY` en `.env.local`:
 
-- Cada cotización manda un aviso a los correos de **Panel → Ajustes** (con botón para abrirla en el panel) y una confirmación al cliente en su idioma con su folio. Salen después de responder al cliente: si el correo falla, la cotización ya está guardada.
-- El formulario de contacto manda el mensaje a esos mismos correos. Como no se guarda en la base, si el correo no sale el visitante ve un aviso para llamar.
+- Cada cotización manda un aviso a todos los administradores y gerentes, más los correos adicionales de **Panel → Ajustes** (con botón para abrirla en el panel), y una confirmación al cliente en su idioma con su folio. Salen después de responder al cliente: si el correo falla, la cotización ya está guardada.
+- El formulario de contacto manda el mensaje a esos mismos destinatarios. Como no se guarda en la base, si el correo no sale el visitante ve un aviso para llamar.
 - En **Ajustes** está el botón «Enviar correo de prueba».
 
 Sin dominio verificado en Resend se usa `EMAIL_FROM=PMSE <onboarding@resend.dev>`, que **solo entrega al correo con el que se abrió la cuenta de Resend**: sirve para recibir los avisos, pero las confirmaciones a clientes no salen. Al comprar el dominio: verifícalo en Resend (registros DNS) y cambia `EMAIL_FROM`, por ejemplo `PMSE <cotizaciones@tu-dominio.com>`.

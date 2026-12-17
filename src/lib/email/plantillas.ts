@@ -195,3 +195,26 @@ export function contactToStaff(c: ContactEmailData) {
   const text = [`Mensaje desde el sitio`, "", `Nombre: ${c.name}`, `Correo: ${c.email}`, `Idioma: ${c.locale.toUpperCase()}`, "", c.message].join("\n");
   return { subject, html, text };
 }
+
+export interface InviteEmailData {
+  link: string;
+  roleLabel: string;
+  invitedBy: string;
+}
+
+/** Invitación al panel (en español: el equipo de PMSE). El enlace vence en 1 hora. */
+export function inviteToPanel(d: InviteEmailData) {
+  const subject = "Acceso al panel de PMSE";
+  const html = layout(
+    "es",
+    subject,
+    h1("Te dieron acceso al panel") +
+      p(`${esc(d.invitedBy)} te dio acceso al panel de administración de PMSE como <strong>${esc(d.roleLabel)}</strong>.`) +
+      p("Abre el botón para crear tu contraseña. El enlace es de un solo uso y vence en 1 hora; si vence, pide uno nuevo.") +
+      button(d.link, "Crear mi contraseña"),
+  );
+  const text = `${d.invitedBy} te dio acceso al panel de PMSE como ${d.roleLabel}.
+Crea tu contraseña con este enlace (un solo uso, vence en 1 hora):
+${d.link}`;
+  return { subject, html, text };
+}

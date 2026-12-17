@@ -10,11 +10,3 @@ export function useQuoteItems() {
     quoteStore.getServerSnapshot,
   );
 }
-
-export function useQuoteCount() {
-  return useQuoteItems().reduce((sum, item) => sum + item.qty, 0);
-}
-
-export function showToast(message: string) {
-  window.dispatchEvent(new CustomEvent("pmse:toast", { detail: message }));
-}
