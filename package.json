@@ -12,7 +12,8 @@
     "admin:acceso": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/enlace-acceso.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "respaldo": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/respaldo.ts"
+    "respaldo": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/respaldo.ts",
+    "lanzamiento:verificar": "node --experimental-strip-types --no-warnings scripts/verificar-lanzamiento.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

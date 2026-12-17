@@ -1,5 +1,28 @@
 # Publicar el sitio (Vercel)
 
+## Día del lanzamiento: lista en orden
+
+1. Comprar el dominio (por ejemplo en Vercel → Domains, Cloudflare o Namecheap).
+2. Unir las ramas de las fases en `main` (el sitio de producción sale de `main`).
+3. Crear el proyecto en Vercel y poner las variables (pasos 1 y 2). Desplegar.
+4. Conectar el dominio en Vercel y crear sus registros DNS (paso 4).
+5. Resend: agregar y verificar el dominio; crear la clave y poner `EMAIL_FROM` (pasos 2 y 4).
+6. Supabase: Site URL, Redirect URLs y correo SMTP con Resend (pasos 3 y 3b).
+7. Turnstile: agregar el dominio a los Hostnames del widget.
+8. Volver a desplegar en Vercel (las variables `NEXT_PUBLIC_*` se leen al compilar).
+9. Revisar todo con el verificador, usando un archivo con los mismos valores que Vercel
+   (por ejemplo `.env.produccion`, que no se sube a git):
+
+   ```bash
+   npm run lanzamiento:verificar -- .env.produccion             # configuración
+   npm run lanzamiento:verificar -- .env.produccion --en-linea  # además, el sitio publicado
+   ```
+
+10. Prueba real: enviar una cotización desde el carrito, confirmar que llega el aviso a
+    administradores y gerentes y la confirmación al cliente; marcarla como «Perdida».
+11. Google Search Console: verificar el dominio y enviar el sitemap (paso 4.6).
+12. Hacer la primera copia de seguridad: `npm run respaldo`.
+
 El sitio se publica en Vercel desde este repositorio de GitHub. Cada push a `main`
 actualiza el sitio; cada pull request recibe una dirección de vista previa.
 
@@ -24,6 +47,7 @@ En **Settings → Environment Variables** (Production y Preview):
 | `EMAIL_FROM` | `PMSE <cotizaciones@tu-dominio.com>` cuando el dominio esté verificado en Resend | no |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare → Turnstile | no |
 | `TURNSTILE_SECRET_KEY` | Cloudflare → Turnstile | **sí** |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | opcional: código «Etiqueta HTML» de Google Search Console | no |
 
 Marca las secretas como *Sensitive*. Nunca les pongas el prefijo `NEXT_PUBLIC_`.
 Las variables `NEXT_PUBLIC_*` se leen al compilar: si cambias una, vuelve a desplegar.
@@ -43,6 +67,24 @@ Supabase → **Authentication → URL Configuration**:
 
 Sin esto, los enlaces de «¿Olvidaste tu contraseña?» y los de `npm run admin:acceso` no funcionan.
 
+## 3b. Correos de Supabase con tu dominio (recomendado)
+
+El correo de «¿Olvidaste tu contraseña?» lo manda Supabase, que por defecto tiene un límite
+muy bajo de envíos. Con el dominio ya verificado en Resend:
+
+Supabase → **Authentication → Emails → SMTP Settings** → *Enable custom SMTP*:
+
+| Campo | Valor |
+| --- | --- |
+| Sender email | `no-responder@tu-dominio.com` |
+| Sender name | `PMSE` |
+| Host | `smtp.resend.com` |
+| Port | `465` |
+| Username | `resend` |
+| Password | una clave de Resend (puede ser la misma `RESEND_API_KEY`) |
+
+Las invitaciones de **Panel → Usuarios** no dependen de esto: las manda el sitio con Resend.
+
 ## 4. Dominio propio (cuando lo compres)
 
 1. Vercel → **Settings → Domains** → agrega `www.tu-dominio.com` y `tu-dominio.com`
@@ -54,7 +96,8 @@ Sin esto, los enlaces de «¿Olvidaste tu contraseña?» y los de `npm run admin
    Cuando quede verificado, cambia `EMAIL_FROM`. Hasta entonces, Resend solo entrega
    al correo de la cuenta de Resend.
 5. **Cloudflare Turnstile**: agrega el dominio a la lista de *Hostnames* del widget.
-6. **Google Search Console**: agrega el dominio y envía `https://www.tu-dominio.com/sitemap.xml`.
+6. **Google Search Console**: agrega el dominio (por registro DNS, o con el método «Etiqueta HTML»
+   poniendo su código en `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`) y envía `https://www.tu-dominio.com/sitemap.xml`.
 
 ## 5. Después de publicar
 

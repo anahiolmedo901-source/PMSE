@@ -29,6 +29,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     title: { default: t.meta.title, template: `%s · PMSE` },
     description: t.meta.description,
     openGraph: openGraphFor(lang, t.meta.title, t.meta.description, ""),
+    // Google Search Console (opcional): el código del método «etiqueta HTML».
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+      : {}),
   };
 }
 
