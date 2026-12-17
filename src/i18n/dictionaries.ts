@@ -114,6 +114,7 @@ const es = {
     kpiFormat: "Chasis / Formato",
     related: "Equipos relacionados",
     photoPending: "Foto pendiente",
+    referenceImage: "Imagen de referencia",
     photo: "Foto",
   },
   quote: {
@@ -295,6 +296,7 @@ const en: Dictionary = {
     kpiFormat: "Chassis / Format",
     related: "Related equipment",
     photoPending: "Photo coming soon",
+    referenceImage: "Reference image",
     photo: "Photo",
   },
   quote: {

@@ -115,6 +115,16 @@ test.describe("SEO", () => {
   });
 });
 
+test.describe("imágenes de referencia", () => {
+  test("se marcan como referencia; las fotos propias no", async ({ page }) => {
+    await page.goto("/es/catalogo/vac-con-v311hna");
+    await expect(page.getByRole("main").getByText("Imagen de referencia").first()).toBeVisible();
+    await page.goto("/es/catalogo/sierras-para-raices");
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("Imagen de referencia")).toHaveCount(0);
+  });
+});
+
 test.describe("horario", () => {
   test("se muestra en contacto, en el pie y en los datos para buscadores", async ({ page }) => {
     await page.goto("/es/contacto");

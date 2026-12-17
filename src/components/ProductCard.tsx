@@ -3,7 +3,7 @@ import type { Product } from "@/data/catalog";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { AddToQuoteButton } from "./AddToQuoteButton";
-import { Photo } from "./Photo";
+import { isReferenceImage, Photo } from "./Photo";
 
 interface Props {
   product: Product;
@@ -24,6 +24,7 @@ export function ProductCard({ product: p, lang, t, headingLevel: Heading = "h3" 
           src={p.images[0]}
           alt={d.name}
           pendingLabel={t.product.photoPending}
+          note={isReferenceImage(p.images[0]) ? t.product.referenceImage : undefined}
           sizes="(min-width: 768px) 33vw, 100vw"
           className="h-48 w-full"
         />

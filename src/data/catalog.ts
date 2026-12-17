@@ -124,7 +124,8 @@ export const products: Product[] = [
       capacity: both("11 YD³"),
       format: both("Freightliner 114SD"),
     },
-    images: [],
+    // Imagen de referencia (Wikimedia Commons, libre de derechos) hasta tener fotos del equipo real.
+    images: ["productos/referencia/vac-con-v311hna-1.webp"],
     es: {
       name: "Vac-Con V311HNA Combinado",
       summary:
@@ -236,7 +237,8 @@ export const products: Product[] = [
       capacity: both("HD 1080p"),
       format: { es: "Portátil", en: "Portable" },
     },
-    images: [],
+    // Imagen de referencia (Wikimedia Commons, libre de derechos) hasta tener fotos del equipo real.
+    images: ["productos/referencia/camara-cctv-autonivelante-200-ft-1.webp"],
     es: {
       name: "Cámara CCTV Autonivelante 200 ft",
       summary:
@@ -282,7 +284,8 @@ export const products: Product[] = [
       capacity: both("8 YD³"),
       format: both("Isuzu NPR-HD"),
     },
-    images: [],
+    // Imagen de referencia (Wikimedia Commons, libre de derechos) hasta tener fotos del equipo real.
+    images: ["productos/referencia/sistema-succion-bajo-cono-3200-cfm-1.webp"],
     es: {
       name: "Sistema Succión Bajo Cono 3200 CFM",
       summary: "Unidad ágil de vacío cónico para pozos de visita estrechos y zonas urbanas.",
@@ -314,7 +317,8 @@ export const products: Product[] = [
       capacity: both('3/4"'),
       format: { es: "Carro de acero", en: "Steel cart" },
     },
-    images: [],
+    // Imagen de referencia (Wikimedia Commons, libre de derechos) hasta tener fotos del equipo real.
+    images: ["productos/referencia/destapadora-electrica-residencial-1.webp"],
     es: {
       name: "Destapadora Eléctrica Residencial",
       summary: "Tambor cerrado con cable de núcleo sólido ideal para plomeros residenciales.",

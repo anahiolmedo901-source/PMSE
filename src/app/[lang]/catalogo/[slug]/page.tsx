@@ -89,7 +89,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
 
         <div className="grid items-start gap-gutter-lg lg:grid-cols-12 lg:gap-gutter-xl">
           <div className="lg:col-span-7">
-            <ProductGallery images={product.images} name={d.name} pendingLabel={t.product.photoPending} photoLabel={t.product.photo} />
+            <ProductGallery images={product.images} name={d.name} pendingLabel={t.product.photoPending} photoLabel={t.product.photo} referenceLabel={t.product.referenceImage} />
           </div>
 
           <div className="flex flex-col gap-gutter-md rounded border border-outline-variant bg-surface-container-low p-gutter-md md:p-gutter-lg lg:col-span-5">
