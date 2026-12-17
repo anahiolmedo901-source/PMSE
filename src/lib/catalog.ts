@@ -77,7 +77,8 @@ export async function listCategories(): Promise<Category[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
-  if (!isSupabaseConfigured) return [...local.categories].sort((a, b) => a.order - b.order);
+  if (!isSupabaseConfigured)
+    return [...local.categories].sort((a, b) => a.order - b.order).map((c) => ({ ...c, image: storageUrl(c.image) }));
 
   const { data, error } = await createPublicClient()
     .from("categories")
@@ -97,7 +98,8 @@ export async function listProducts(): Promise<Product[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
-  if (!isSupabaseConfigured) return local.products;
+  if (!isSupabaseConfigured)
+    return local.products.map((p) => ({ ...p, images: p.images.map(storageUrl).filter((url): url is string => url !== null) }));
 
   const { data, error } = await createPublicClient()
     .from("products")
@@ -130,7 +132,7 @@ export async function listHeroSlides(): Promise<HeroSlide[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
-  if (!isSupabaseConfigured) return local.heroSlides;
+  if (!isSupabaseConfigured) return local.heroSlides.map((s) => ({ ...s, image: storageUrl(s.image) }));
 
   // RLS ya filtra los inactivos y los que están fuera de sus fechas.
   const { data, error } = await createPublicClient()

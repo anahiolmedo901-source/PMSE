@@ -11,5 +11,7 @@ export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 export function storageUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   if (path.startsWith("/") || path.startsWith("http")) return path;
+  // Sin Supabase no hay de dónde servir el bucket: mejor «Foto pendiente» que una imagen rota.
+  if (!supabaseUrl) return null;
   return `${supabaseUrl}/storage/v1/object/public/catalogo/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
