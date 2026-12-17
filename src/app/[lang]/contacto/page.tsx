@@ -85,7 +85,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
 
         <section className="flex flex-col gap-gutter-md rounded border border-outline-variant bg-surface-container-low p-gutter-md md:p-gutter-lg lg:col-span-7">
           <h2 className="font-display text-headline-md uppercase">{t.formTitle}</h2>
-          <ContactForm t={t} />
+          <ContactForm t={t} lang={lang} />
         </section>
       </div>
     </main>

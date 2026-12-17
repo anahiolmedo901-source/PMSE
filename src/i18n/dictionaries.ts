@@ -117,6 +117,8 @@ const es = {
     folio: "Folio",
     newRequest: "Nueva solicitud",
     error: "No se pudo enviar. Revisa los campos marcados o llámanos al 310-400-7911.",
+    captcha: "Confirma la casilla de verificación y vuelve a enviar.",
+    unavailable: "El envío en línea no está disponible ahora. Llámanos al 310-400-7911.",
   },
   contact: {
     kicker: "Atención directa en patio",
@@ -134,6 +136,8 @@ const es = {
     send: "Enviar mensaje",
     sent: "Mensaje recibido. Nuestro taller responderá a la brevedad.",
     error: "No se pudo enviar. Revisa los campos o llámanos.",
+    captcha: "Confirma la casilla de verificación y vuelve a enviar.",
+    unavailable: "El envío en línea no está disponible ahora. Llámanos al 310-400-7911.",
   },
   footer: {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
@@ -266,6 +270,8 @@ const en: Dictionary = {
     folio: "Reference",
     newRequest: "New request",
     error: "We could not send it. Check the highlighted fields or call us at 310-400-7911.",
+    captcha: "Complete the verification checkbox and send again.",
+    unavailable: "Online sending is not available right now. Call us at 310-400-7911.",
   },
   contact: {
     kicker: "Direct yard support",
@@ -283,6 +289,8 @@ const en: Dictionary = {
     send: "Send message",
     sent: "Message received. Our shop team will respond shortly.",
     error: "We could not send it. Check the fields or call us.",
+    captcha: "Complete the verification checkbox and send again.",
+    unavailable: "Online sending is not available right now. Call us at 310-400-7911.",
   },
   footer: {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",

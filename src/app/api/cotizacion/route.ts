@@ -1,7 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { listProducts } from "@/lib/catalog";
+import { getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
+import { quoteToClient, quoteToStaff, type QuoteEmailData } from "@/lib/email/plantillas";
 import { clientKey, isRateLimited } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/server";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { quoteRequestSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -22,6 +25,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid", fields }, { status: 422 });
   }
   const data = parsed.data;
+
+  if (!(await verifyTurnstile(data.turnstileToken, clientKey(request)))) {
+    return NextResponse.json({ error: "captcha" }, { status: 403 });
+  }
 
   // Solo equipos que existen en el catálogo publicado.
   const catalog = await listProducts();
@@ -84,6 +91,35 @@ export async function POST(request: Request) {
     }
   }
 
-  // Pendiente (fase de cotizaciones): correo al cliente y aviso al equipo con Resend.
+  // Los correos salen después de responder: el cliente no espera y un fallo
+  // de correo no pierde la cotización (ya está guardada en el panel).
+  if (isEmailConfigured()) {
+    const email: QuoteEmailData = {
+      folio: quote.folio,
+      name: data.name,
+      company: data.company,
+      clientType: data.clientType,
+      email: data.email,
+      phone: data.phone,
+      notes: data.notes,
+      locale: data.locale,
+      items: items.map((i) => ({ name: { es: i.product!.es.name, en: i.product!.en.name }, sku: i.product!.sku, qty: i.qty })),
+      adminUrl: `${new URL(request.url).origin}/admin/cotizaciones/${quote.id}`,
+    };
+    after(() => sendQuoteEmails(email));
+  }
+
   return NextResponse.json({ folio: quote.folio }, { status: 201 });
+}
+
+async function sendQuoteEmails(q: QuoteEmailData) {
+  const staff = await getNotifyEmails();
+  if (staff.length === 0) console.warn("[cotizacion] no hay correos de aviso en Panel → Ajustes");
+  await Promise.all([
+    sendEmail({ ...quoteToStaff(q), to: staff, replyTo: q.email, idempotencyKey: `cotizacion-${q.folio}-equipo` }, `aviso ${q.folio}`),
+    sendEmail(
+      { ...quoteToClient(q), to: [q.email], replyTo: staff[0], idempotencyKey: `cotizacion-${q.folio}-cliente` },
+      `confirmación ${q.folio}`,
+    ),
+  ]);
 }
