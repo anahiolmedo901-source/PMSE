@@ -8,11 +8,12 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { ProductTabs } from "@/components/ProductTabs";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getProduct, listRelatedProducts, productSlugs } from "@/lib/catalog";
+import { getProduct, listProductSlugs, listRelatedProducts } from "@/lib/catalog";
 import { site } from "@/lib/site";
 
-export function generateStaticParams() {
-  return locales.flatMap((lang) => productSlugs.map((slug) => ({ lang, slug })));
+export async function generateStaticParams() {
+  const slugs = await listProductSlugs();
+  return locales.flatMap((lang) => slugs.map((slug) => ({ lang, slug })));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo/[slug]">): Promise<Metadata> {

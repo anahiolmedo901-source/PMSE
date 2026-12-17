@@ -31,3 +31,25 @@ Todavía no hay fotos reales. Para agregarlas:
 3. Las categorías y el carrusel usan el campo `image` de la misma forma.
 
 Mientras falte una foto, el sitio muestra un recuadro gris con el logo y la leyenda «Foto pendiente».
+
+## Base de datos (Supabase)
+
+Mientras no exista `.env.local`, el sitio usa los datos locales de `src/data/catalog.ts`.
+
+Para conectarlo:
+
+1. Crea un proyecto en supabase.com.
+2. En el SQL Editor ejecuta, en este orden:
+   `supabase/migrations/20261216000001_esquema.sql`, `supabase/migrations/20261216000002_seguridad.sql` y `supabase/seed.sql`.
+3. Copia `.env.example` como `.env.local` y llena la URL y las dos claves (Project Settings → API).
+4. Reinicia `npm run dev`.
+
+Si cambias el catálogo en `src/data/catalog.ts`, regenera los datos semilla con `npm run db:seed-sql`.
+
+Roles del panel (columna `role` de `profiles`): `admin` (todo), `editor` (contenido y productos), `sales` (cotizaciones) y `viewer` (sin acceso, valor por defecto al registrarse). El primer admin se asigna a mano en el SQL Editor:
+
+```sql
+update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'TU-CORREO');
+```
+
+Sin Supabase, en producción el formulario de cotización responde con error en lugar de fingir que se envió.
