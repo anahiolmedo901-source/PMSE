@@ -59,7 +59,7 @@ test.describe("catálogo y cotización", () => {
     await expect(page.getByText("PMSE-2026-9999")).toBeVisible();
     expect(sent).toMatchObject({ company: "Ciudad de Prueba", locale: "es", items: [{ slug: "vac-con-v311hna", qty: 2 }] });
     // La lista se vacía después de enviar.
-    await expect(page.getByRole("button", { name: "Carrito 0 equipos" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("button", { name: "Carrito 0 equipos" })).toBeVisible();
   });
 
   test("si el servidor rechaza un campo, se marca", async ({ page }) => {
@@ -121,7 +121,7 @@ test.describe("no encontrado", () => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(404);
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Página no encontrada");
-      await expect(page.getByRole("button", { name: /^(Carrito|Cart)/ })).toBeVisible();
+      await expect(page.getByRole("banner").getByRole("button", { name: /^(Carrito|Cart)/ })).toBeVisible();
     });
   }
 });

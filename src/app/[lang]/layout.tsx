@@ -61,7 +61,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           {children}
         </div>
         <Footer lang={lang} t={t} />
-        <FloatingActions lang={lang} t={t} />
+        <FloatingActions t={{ floating: t.floating, cart: t.cart }} cartProducts={cartProducts} />
       </body>
     </html>
   );

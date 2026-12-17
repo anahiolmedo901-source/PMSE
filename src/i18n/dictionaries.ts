@@ -158,7 +158,6 @@ const es = {
   },
   floating: {
     call: "Llamar",
-    quote: "Cotizar",
   },
 };
 
@@ -322,7 +321,6 @@ const en: Dictionary = {
   },
   floating: {
     call: "Call",
-    quote: "Quote",
   },
 };
 

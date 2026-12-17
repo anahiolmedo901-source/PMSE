@@ -24,20 +24,23 @@ interface Props {
   t: Pick<Dictionary, "cart" | "quote">;
 }
 
-/** Botón del carrito en el encabezado y panel lateral con los equipos elegidos. */
-export function Cart({ lang, products, t }: Props) {
+/** Equipos del carrito que siguen publicados y la cantidad total. */
+export function useCart(products: CartProduct[]) {
   const items = useQuoteItems();
-  const [open, setOpen] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
-
-  // Solo cuenta equipos que siguen publicados.
   const known = items.flatMap((item) => {
     const product = products.find((p) => p.slug === item.slug);
     return product ? [{ ...item, product }] : [];
   });
-  const count = known.reduce((sum, i) => sum + i.qty, 0);
+  return { known, count: known.reduce((sum, i) => sum + i.qty, 0) };
+}
+
+/** Botón del carrito en el encabezado y panel lateral con los equipos elegidos. */
+export function Cart({ lang, products, t }: Props) {
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const { known, count } = useCart(products);
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -47,7 +50,9 @@ export function Cart({ lang, products, t }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    const button = buttonRef.current;
+    // Al cerrar, el foco vuelve al botón que abrió el carrito (encabezado, barra móvil, botón flotante…).
+    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    const button = opener ?? buttonRef.current;
     closeRef.current?.focus();
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
