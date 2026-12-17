@@ -116,3 +116,9 @@ Sin Supabase, en producción el formulario de cotización responde con error en 
 - Cada página pública tiene canonical y versiones `es`, `en` y `x-default` (español).
 - `/sitemap.xml` lista las páginas y fichas en los dos idiomas. `/robots.txt` excluye el panel, la API y la lista de cotización.
 - Las fichas llevan datos estructurados `Product` y la página de contacto `LocalBusiness`.
+
+## Publicación y mantenimiento
+
+- [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md): publicar en Vercel, variables, dominio, Resend y Turnstile.
+- [docs/RESPALDOS.md](docs/RESPALDOS.md): copias de seguridad (`npm run respaldo`) y cómo restaurarlas.
+- [docs/GUIA-PANEL.md](docs/GUIA-PANEL.md): guía corta del panel para el equipo de PMSE.

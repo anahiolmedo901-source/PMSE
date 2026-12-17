@@ -1,10 +1,11 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCurrentUser, PANEL_ROLES, type ActionResult } from "@/lib/admin/auth";
 import { ADMIN_LANG_COOKIE, getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
+import { site } from "@/lib/site";
 import { createSessionClient } from "@/lib/supabase/session";
 
 const credentials = z.object({
@@ -41,11 +42,10 @@ export async function requestPasswordReset(email: string): Promise<ActionResult>
   const parsed = z.email().max(200).safeParse(email);
   if (!parsed.success) return { ok: false, error: t.login.forgotNeedEmail };
 
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  // La dirección sale de la configuración, no del encabezado Host de la petición.
   const supabase = await createSessionClient();
   await supabase.auth.resetPasswordForEmail(parsed.data, {
-    redirectTo: `${origin}/admin/auth/confirm?next=/admin/cuenta`,
+    redirectTo: `${site.url}/admin/auth/confirm?next=/admin/cuenta`,
   });
   return { ok: true, message: t.login.forgotSent };
 }

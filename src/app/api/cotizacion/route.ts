@@ -3,6 +3,7 @@ import { listProducts } from "@/lib/catalog";
 import { getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
 import { quoteToClient, quoteToStaff, type QuoteEmailData } from "@/lib/email/plantillas";
 import { clientKey, isRateLimited } from "@/lib/rate-limit";
+import { site } from "@/lib/site";
 import { createServiceClient } from "@/lib/supabase/server";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { quoteRequestSchema } from "@/lib/validation";
@@ -104,7 +105,7 @@ export async function POST(request: Request) {
       notes: data.notes,
       locale: data.locale,
       items: items.map((i) => ({ name: { es: i.product!.es.name, en: i.product!.en.name }, sku: i.product!.sku, qty: i.qty })),
-      adminUrl: `${new URL(request.url).origin}/admin/cotizaciones/${quote.id}`,
+      adminUrl: `${site.url}/admin/cotizaciones/${quote.id}`,
     };
     after(() => sendQuoteEmails(email));
   }

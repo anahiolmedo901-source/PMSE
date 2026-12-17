@@ -11,7 +11,8 @@
     "db:seed-sql": "node --experimental-strip-types --no-warnings scripts/generar-seed.ts",
     "admin:acceso": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/enlace-acceso.ts",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "respaldo": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/respaldo.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
