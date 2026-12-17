@@ -1,13 +1,37 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, locales } from "@/i18n/config";
+import { products as localProducts } from "@/data/catalog";
+import { createSlugChecker } from "@/lib/slugs-publicados";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/config";
+
+/** Equipos publicados (con la clave pública, RLS solo deja ver los publicados). */
+const isPublished = createSlugChecker(async () => {
+  if (!isSupabaseConfigured) return localProducts.map((p) => p.slug);
+  const res = await fetch(`${supabaseUrl}/rest/v1/products?select=slug`, {
+    headers: { apikey: supabaseAnonKey },
+    signal: AbortSignal.timeout(3_000),
+  });
+  if (!res.ok) throw new Error(`catálogo ${res.status}`);
+  return ((await res.json()) as { slug: string }[]).map((p) => p.slug);
+});
+
+const PRODUCT_PATH = /^\/(es|en)\/catalogo\/([^/]+)\/?$/;
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminProxy(request);
 
   // Si la URL no trae idioma (/catalogo), manda a /es/... o /en/... según el navegador.
+  // Ficha de un equipo que no existe: 404 real. La ficha se envía en partes y, una vez
+  // empezada, ya no podría cambiar el código de respuesta.
+  const product = PRODUCT_PATH.exec(pathname);
+  if (product && !(await isPublished(decodeURIComponent(product[2])))) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${product[1]}/no-encontrado`;
+    return NextResponse.rewrite(url, { status: 404 });
+  }
+
   const hasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
   if (hasLocale) return;
 
