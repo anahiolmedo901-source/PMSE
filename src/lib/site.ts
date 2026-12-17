@@ -25,8 +25,13 @@ export const site = {
     region: "CA",
     postalCode: "90248",
   },
-  /** Horario de atención. Pendiente de confirmar: mientras sea null no se muestra. */
-  hours: null as Localized | null,
+  /** Horario de atención a clientes (texto visible). */
+  hours: {
+    es: "Lunes a viernes, 7:00 a.m. a 4:30 p.m.",
+    en: "Monday to Friday, 7:00 a.m. to 4:30 p.m.",
+  } as Localized | null,
+  /** El mismo horario para buscadores (schema.org, hora del Pacífico). */
+  openingHours: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "07:00", closes: "16:30" },
 };
 
 export const addressLine = `${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`;

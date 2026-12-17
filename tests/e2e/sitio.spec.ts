@@ -115,6 +115,18 @@ test.describe("SEO", () => {
   });
 });
 
+test.describe("horario", () => {
+  test("se muestra en contacto, en el pie y en los datos para buscadores", async ({ page }) => {
+    await page.goto("/es/contacto");
+    await expect(page.getByRole("main").getByText("Lunes a viernes, 7:00 a.m. a 4:30 p.m.")).toBeVisible();
+    await expect(page.getByRole("contentinfo").getByText("Lunes a viernes, 7:00 a.m. a 4:30 p.m.")).toBeVisible();
+    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
+    expect(ld.openingHoursSpecification).toMatchObject({ opens: "07:00", closes: "16:30" });
+    await page.goto("/en/contacto");
+    await expect(page.getByRole("main").getByText("Monday to Friday, 7:00 a.m. to 4:30 p.m.")).toBeVisible();
+  });
+});
+
 test.describe("no encontrado", () => {
   for (const path of ["/es/catalogo/no-existe", "/en/catalogo/no-existe", "/es/pagina-inexistente"]) {
     test(`404 real con la página del sitio: ${path}`, async ({ page }) => {

@@ -32,6 +32,7 @@ export async function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
           <span>{addressLine}</span>
           <a href={telHref(site.phoneOffice)} className="font-mono tabular-nums hover:text-secondary">{site.phoneOffice}</a>
           <a href={`mailto:${site.email}`} className="hover:text-secondary">{site.email}</a>
+          {site.hours && <span>{site.hours[lang]}</span>}
         </address>
       </div>
       <p className="mx-auto mt-gutter-lg max-w-7xl border-t border-graphite px-gutter-md pt-gutter-md font-body text-body-md text-on-carbony/60 md:px-page-margin">

@@ -41,6 +41,12 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
       postalCode: site.address.postalCode,
       addressCountry: "US",
     },
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: site.openingHours.days,
+      opens: site.openingHours.opens,
+      closes: site.openingHours.closes,
+    },
   };
 
   const rows = [

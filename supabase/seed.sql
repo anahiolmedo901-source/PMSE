@@ -1,7 +1,7 @@
 -- Generado por scripts/generar-seed.ts. No editar a mano: cambia src/data/catalog.ts y vuelve a generarlo.
 
 insert into public.site_settings (company, phone_office, phone_mobile, email, street, city, region, postal_code, hours)
-values ('Plumber Municipal Sewer Equipment, Inc.', '310-400-7911', '310-266-2904', 'beto@pmsewerequipment.com', '330 W. Gardena Blvd', 'Gardena', 'CA', '90248', null)
+values ('Plumber Municipal Sewer Equipment, Inc.', '310-400-7911', '310-266-2904', 'beto@pmsewerequipment.com', '330 W. Gardena Blvd', 'Gardena', 'CA', '90248', '{"es":"Lunes a viernes, 7:00 a.m. a 4:30 p.m.","en":"Monday to Friday, 7:00 a.m. to 4:30 p.m."}'::jsonb)
 on conflict (id) do nothing;
 
 insert into public.categories (id, name_es, name_en, tag_es, tag_en, image_path, sort_order)
