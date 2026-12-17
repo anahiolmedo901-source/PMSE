@@ -21,6 +21,8 @@ const PRODUCT_PATH = /^\/(es|en)\/catalogo\/([^/]+)\/?$/;
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminProxy(request);
+  // Catálogo para PDF: ya trae el idioma al final (/imprimir/es).
+  if (pathname.startsWith("/imprimir/")) return;
 
   // Si la URL no trae idioma (/catalogo), manda a /es/... o /en/... según el navegador.
   // Ficha de un equipo que no existe: 404 real. La ficha se envía en partes y, una vez

@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "respaldo": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/respaldo.ts",
+    "catalogo:pdf": "node --experimental-strip-types --no-warnings scripts/catalogo-pdf.ts",
     "lanzamiento:verificar": "node --experimental-strip-types --no-warnings scripts/verificar-lanzamiento.ts"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

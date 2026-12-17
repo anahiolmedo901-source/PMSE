@@ -50,6 +50,9 @@ CLAUDE.md
 # supabase cli
 supabase/.temp/
 
+# catálogo en PDF generado (npm run catalogo:pdf)
+/catalogo-pdf/
+
 # pruebas
 /test-results/
 /playwright-report/
