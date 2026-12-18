@@ -6,7 +6,7 @@ import { CATALOG_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth"
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { deleteSlideRow, saveSlideRow, setSlideImageRow, toggleSlideRow } from "@/lib/admin/datos";
 import { CATALOG_TAG } from "@/lib/catalog";
-import { deleteStoredImage } from "@/lib/fotos";
+import { deleteStoredImage, ImageError, saveUploadedImage } from "@/lib/fotos";
 
 const optional = (max: number) =>
   z
@@ -64,17 +64,26 @@ export async function deleteSlide(id: string) {
   updateTag(CATALOG_TAG);
 }
 
-/** Guarda la imagen que ya se subió y borra la anterior. */
-export async function setSlideImage(id: string, path: string): Promise<ActionResult> {
+/** Sube la imagen de una diapositiva (campo "file") y borra la anterior. */
+export async function uploadSlideImage(id: string, form: FormData): Promise<ActionResult> {
   const t = getAdminDictionary(await getAdminLang());
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return { ok: false, error: t.common.noPermission };
-  if (!z.uuid().safeParse(id).success || !path.startsWith("carrusel/") || path.includes("..")) {
+  const file = form.get("file");
+  if (!z.uuid().safeParse(id).success || !(file instanceof File)) return { ok: false, error: t.prod.uploadError };
+
+  let path: string;
+  try {
+    path = await saveUploadedImage(file, "carrusel");
+  } catch (err) {
+    if (!(err instanceof ImageError)) console.error("[fotos]", err instanceof Error ? err.message : err);
     return { ok: false, error: t.prod.uploadError };
   }
-
-  const previous = await setSlideImageRow(id, path, ctx.user.id);
-  if (previous === undefined) return { ok: false, error: t.prod.uploadError };
+  const previous = await setSlideImageRow(id, path, ctx.user.id).catch(() => undefined);
+  if (previous === undefined) {
+    await deleteStoredImage(path);
+    return { ok: false, error: t.prod.uploadError };
+  }
   if (previous?.startsWith("carrusel/") && previous !== path) await deleteStoredImage(previous);
   updateTag(CATALOG_TAG);
   return { ok: true };

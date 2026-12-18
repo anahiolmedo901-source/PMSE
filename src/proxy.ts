@@ -72,5 +72,5 @@ function redirectTo(request: NextRequest, pathname: string) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|brand|catalogo-fotos|icon|favicon|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api|_next|brand|catalogo-fotos|fotos/|icon|favicon|robots.txt|sitemap.xml).*)"],
 };

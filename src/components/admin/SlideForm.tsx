@@ -3,10 +3,10 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
-import { deleteSlide, saveSlide, setSlideImage, toggleSlide } from "@/app/admin/acciones/carrusel";
+import { deleteSlide, saveSlide, toggleSlide, uploadSlideImage } from "@/app/admin/acciones/carrusel";
 import { ManholeMark } from "@/components/Brand";
 import type { AdminDictionary } from "@/lib/admin/textos";
-import { uploadCatalogImage } from "@/lib/supabase/browser";
+import { checkImageFile } from "./subir-foto";
 import { ghostButton, inputClass, labelClass, primaryButton } from "./ui";
 
 export interface SlideValues {
@@ -50,8 +50,7 @@ export function SlideForm({ values, t }: SlideFormProps) {
     setUploading(true);
     setUploadError(false);
     try {
-      const path = await uploadCatalogImage(file, "carrusel");
-      const res = await setSlideImage(values.id, path);
+      const res = await uploadSlideImage(values.id, checkImageFile(file));
       if (!res.ok) throw new Error(res.error);
     } catch {
       setUploadError(true);

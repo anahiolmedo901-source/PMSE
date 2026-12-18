@@ -60,3 +60,6 @@ supabase/.temp/
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Fotos subidas desde el panel (versión Hostinger)
+/uploads/

@@ -31,7 +31,18 @@ npm run test:e2e    # pruebas en navegador (Playwright); necesita el build
 
 ## Fotos de los equipos
 
-Con Supabase conectado, las fotos se suben desde el panel: **Productos → (producto) → Subir fotos**, y las del carrusel en **Carrusel → Cambiar imagen**. Se guardan en el bucket `catalogo` de Supabase Storage.
+Las fotos se suben desde el panel: **Productos → (producto) → Subir fotos**, y las del carrusel en **Carrusel → Cambiar imagen**. Se aceptan JPG, PNG, WebP y AVIF de hasta 10 MB. Al guardarlas se enderezan según la cámara, se reducen a 2400 px como máximo y se pasan a WebP.
+
+**Versión MySQL / Hostinger:** se guardan en la carpeta `UPLOADS_DIR` del servidor y se ven en `/fotos/...`. Esa carpeta debe estar **fuera** de la carpeta de la app (por ejemplo `/home/usuario/pmse-fotos`) para que no se borre al volver a publicar. Sin `UPLOADS_DIR` se usa `./uploads` (para trabajar en local; no se sube a GitHub).
+
+Para pasar las fotos que ya están en Supabase a esa carpeta (se puede repetir; salta las que ya están):
+
+```bash
+npm run fotos:copiar                 # a UPLOADS_DIR o ./uploads
+npm run fotos:copiar -- C:/otra/ruta
+```
+
+Las rutas quedan iguales que en la base, así que los datos de `npm run mysql:exportar` ya apuntan a esos archivos. Usa las claves de Supabase de `.env.local`.
 
 Sin Supabase también se pueden poner a mano:
 

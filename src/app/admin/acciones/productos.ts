@@ -7,7 +7,7 @@ import { CATALOG_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth"
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { addProductImageRow, archiveProductRow, deleteProductImageRow, saveProductRow, setMainImageRow } from "@/lib/admin/datos";
 import { CATALOG_TAG } from "@/lib/catalog";
-import { deleteStoredImage } from "@/lib/fotos";
+import { deleteStoredImage, ImageError, saveUploadedImage } from "@/lib/fotos";
 
 const line = z.string().trim().max(240);
 /** Textarea con un elemento por línea → lista sin vacíos. */
@@ -122,18 +122,26 @@ export async function archiveProduct(id: string) {
   redirect("/admin/productos");
 }
 
-/** Registra una foto que ya se subió. */
-export async function addProductImage(productId: string, path: string): Promise<ActionResult> {
+/** Sube una foto (campo "file") a la carpeta del producto y la agrega al final. */
+export async function uploadProductImage(productId: string, form: FormData): Promise<ActionResult> {
   const t = getAdminDictionary(await getAdminLang());
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return { ok: false, error: t.common.noPermission };
-  if (!z.uuid().safeParse(productId).success || !path.startsWith(`productos/${productId}/`) || path.includes("..")) {
+  const file = form.get("file");
+  if (!z.uuid().safeParse(productId).success || !(file instanceof File)) return { ok: false, error: t.prod.uploadError };
+
+  let path: string;
+  try {
+    path = await saveUploadedImage(file, `productos/${productId}`);
+  } catch (err) {
+    if (!(err instanceof ImageError)) console.error("[fotos]", err instanceof Error ? err.message : err);
     return { ok: false, error: t.prod.uploadError };
   }
-
   try {
     await addProductImageRow(productId, path, ctx.user.id);
   } catch {
+    // Producto inexistente u otro problema: no dejar el archivo suelto.
+    await deleteStoredImage(path);
     return { ok: false, error: t.prod.uploadError };
   }
   updateTag(CATALOG_TAG);
