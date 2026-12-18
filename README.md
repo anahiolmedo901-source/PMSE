@@ -148,3 +148,4 @@ Sin Supabase, en producción el formulario de cotización responde con error en 
 - [docs/RESPALDOS.md](docs/RESPALDOS.md): copias de seguridad (`npm run respaldo`) y cómo restaurarlas.
 - [docs/GUIA-PANEL.md](docs/GUIA-PANEL.md): guía corta del panel para el equipo de PMSE.
 - [docs/XAMPP.md](docs/XAMPP.md): probar la versión MySQL (la de Hostinger) en tu computadora con XAMPP y phpMyAdmin.
+- [docs/HOSTINGER.md](docs/HOSTINGER.md): publicar la versión MySQL en Hostinger, paso a paso, y cambiar el dominio sin dejar el sitio caído.

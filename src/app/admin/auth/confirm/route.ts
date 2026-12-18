@@ -10,17 +10,10 @@ export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token") ?? "";
   const userId = token.length >= 20 && token.length <= 100 ? await consumePasswordToken(token) : null;
 
-  const url = request.nextUrl.clone();
-  url.search = "";
-  if (!userId) {
-    url.pathname = "/admin/login";
-    url.searchParams.set("error", "enlace");
-    return NextResponse.redirect(url);
-  }
+  if (!userId) return redirect("/admin/login?error=enlace");
 
   const session = await createSession(userId);
-  url.pathname = "/admin/cuenta";
-  const res = NextResponse.redirect(url);
+  const res = redirect("/admin/cuenta");
   res.cookies.set(SESSION_COOKIE, session.token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -29,4 +22,13 @@ export async function GET(request: NextRequest) {
     expires: session.expires,
   });
   return res;
+}
+
+/**
+ * Redirección relativa: detrás del proxy del hosting (Hostinger) la URL que ve el
+ * servidor es la interna (localhost:puerto), no la del dominio. Con una ruta relativa
+ * el navegador se queda en el dominio por el que entró.
+ */
+function redirect(path: string) {
+  return new NextResponse(null, { status: 303, headers: { Location: path, "Cache-Control": "no-store" } });
 }
