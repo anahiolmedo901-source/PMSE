@@ -2,11 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, locales } from "@/i18n/config";
 import { products as localProducts } from "@/data/catalog";
+import { mysqlPublishedSlugs } from "@/lib/db/catalogo-mysql";
+import { isMysqlConfigured } from "@/lib/db/mysql";
 import { createSlugChecker } from "@/lib/slugs-publicados";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/config";
 
 /** Equipos publicados (con la clave pública, RLS solo deja ver los publicados). */
 const isPublished = createSlugChecker(async () => {
+  if (isMysqlConfigured) return mysqlPublishedSlugs();
   if (!isSupabaseConfigured) return localProducts.map((p) => p.slug);
   const res = await fetch(`${supabaseUrl}/rest/v1/products?select=slug`, {
     headers: { apikey: supabaseAnonKey },

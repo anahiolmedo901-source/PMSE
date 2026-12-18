@@ -1,12 +1,15 @@
 import { after, NextResponse } from "next/server";
+import type { Product } from "@/data/catalog";
 import { listProducts } from "@/lib/catalog";
+import { saveQuoteMysql } from "@/lib/db/cotizaciones-mysql";
+import { isMysqlConfigured } from "@/lib/db/mysql";
 import { getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
 import { quoteToClient, quoteToStaff, type QuoteEmailData } from "@/lib/email/plantillas";
 import { clientKey, isRateLimited } from "@/lib/rate-limit";
 import { site } from "@/lib/site";
 import { createServiceClient } from "@/lib/supabase/server";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { quoteRequestSchema } from "@/lib/validation";
+import { quoteRequestSchema, type QuoteRequest } from "@/lib/validation";
 
 export async function POST(request: Request) {
   if (isRateLimited(`quote:${clientKey(request)}`)) {
@@ -38,6 +41,61 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid", fields: ["items"] }, { status: 422 });
   }
 
+  const quote = isMysqlConfigured
+    ? await saveQuoteMysql({
+        name: data.name,
+        company: data.company,
+        clientType: data.clientType,
+        email: data.email,
+        phone: data.phone,
+        notes: data.notes || null,
+        locale: data.locale,
+        items: items.map((i) => ({ slug: i.slug, name: i.product!.es.name, sku: i.product!.sku, qty: i.qty })),
+      }).catch((err: unknown) => {
+        console.error("[cotizacion] no se pudo guardar en MySQL", err instanceof Error ? err.message : err);
+        return NextResponse.json({ error: "server" }, { status: 500 });
+      })
+    : await saveInSupabase(data, items);
+  if (quote instanceof NextResponse) return quote;
+
+  // Los correos salen después de responder: el cliente no espera y un fallo
+  // de correo no pierde la cotización (ya está guardada en el panel).
+  if (isEmailConfigured()) {
+    const email: QuoteEmailData = {
+      folio: quote.folio,
+      name: data.name,
+      company: data.company,
+      clientType: data.clientType,
+      email: data.email,
+      phone: data.phone,
+      notes: data.notes,
+      locale: data.locale,
+      items: items.map((i) => ({ name: { es: i.product!.es.name, en: i.product!.en.name }, sku: i.product!.sku, qty: i.qty })),
+      adminUrl: `${site.url}/admin/cotizaciones/${quote.id}`,
+    };
+    after(() => sendQuoteEmails(email));
+  }
+
+  return NextResponse.json({ folio: quote.folio }, { status: 201 });
+}
+
+async function sendQuoteEmails(q: QuoteEmailData) {
+  const staff = await getNotifyEmails();
+  if (staff.length === 0) console.warn("[cotizacion] no hay correos de aviso en Panel → Ajustes");
+  await Promise.all([
+    sendEmail({ ...quoteToStaff(q), to: staff, replyTo: q.email, idempotencyKey: `cotizacion-${q.folio}-equipo` }, `aviso ${q.folio}`),
+    sendEmail(
+      { ...quoteToClient(q), to: [q.email], replyTo: staff[0], idempotencyKey: `cotizacion-${q.folio}-cliente` },
+      `confirmación ${q.folio}`,
+    ),
+  ]);
+}
+
+/** Versión Supabase (Vercel): guarda la cotización y sus equipos con la service role key. */
+async function saveInSupabase(
+  data: QuoteRequest,
+  items: { slug: string; qty: number; product?: Product }[],
+): Promise<{ id: string; folio: string } | NextResponse> {
   const db = createServiceClient();
   if (!db) {
     // Sin base de datos no se puede guardar. En desarrollo se simula el folio
@@ -92,35 +150,5 @@ export async function POST(request: Request) {
     }
   }
 
-  // Los correos salen después de responder: el cliente no espera y un fallo
-  // de correo no pierde la cotización (ya está guardada en el panel).
-  if (isEmailConfigured()) {
-    const email: QuoteEmailData = {
-      folio: quote.folio,
-      name: data.name,
-      company: data.company,
-      clientType: data.clientType,
-      email: data.email,
-      phone: data.phone,
-      notes: data.notes,
-      locale: data.locale,
-      items: items.map((i) => ({ name: { es: i.product!.es.name, en: i.product!.en.name }, sku: i.product!.sku, qty: i.qty })),
-      adminUrl: `${site.url}/admin/cotizaciones/${quote.id}`,
-    };
-    after(() => sendQuoteEmails(email));
-  }
-
-  return NextResponse.json({ folio: quote.folio }, { status: 201 });
-}
-
-async function sendQuoteEmails(q: QuoteEmailData) {
-  const staff = await getNotifyEmails();
-  if (staff.length === 0) console.warn("[cotizacion] no hay correos de aviso en Panel → Ajustes");
-  await Promise.all([
-    sendEmail({ ...quoteToStaff(q), to: staff, replyTo: q.email, idempotencyKey: `cotizacion-${q.folio}-equipo` }, `aviso ${q.folio}`),
-    sendEmail(
-      { ...quoteToClient(q), to: [q.email], replyTo: staff[0], idempotencyKey: `cotizacion-${q.folio}-cliente` },
-      `confirmación ${q.folio}`,
-    ),
-  ]);
+  return quote;
 }

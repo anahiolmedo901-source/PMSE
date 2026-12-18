@@ -13,12 +13,14 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "respaldo": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/respaldo.ts",
+    "mysql:exportar": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/mysql-exportar.ts",
     "catalogo:pdf": "node --experimental-strip-types --no-warnings scripts/catalogo-pdf.ts",
     "lanzamiento:verificar": "node --experimental-strip-types --no-warnings scripts/verificar-lanzamiento.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
+    "mysql2": "^3.27.0",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
