@@ -32,10 +32,10 @@ export async function POST(request: Request) {
   // para que llame, en lugar de decirle que se envió.
   if (!isEmailConfigured()) {
     if (process.env.NODE_ENV === "production") {
-      console.error("[contacto] RESEND_API_KEY no está configurada");
+      console.error("[contacto] el envío de correos no está configurado (SMTP_HOST o RESEND_API_KEY)");
       return NextResponse.json({ error: "not_configured" }, { status: 503 });
     }
-    console.info("[contacto] mensaje válido (sin Resend en desarrollo, no se envió)");
+    console.info("[contacto] mensaje válido (sin correo configurado en desarrollo, no se envió)");
     return NextResponse.json({ ok: true }, { status: 201 });
   }
 
