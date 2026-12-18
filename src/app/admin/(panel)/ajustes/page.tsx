@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { AjustesForm } from "@/components/admin/AjustesForm";
 import { Badge, Card, PageHeader } from "@/components/admin/ui";
 import { ADMIN_ROLES, requireRole } from "@/lib/admin/auth";
+import { getNotifyEmailsSetting } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { isEmailConfigured } from "@/lib/email/enviar";
-import { createSessionClient } from "@/lib/supabase/session";
+import { getEmailFrom, getEmailMethod } from "@/lib/email/enviar";
 import { isTurnstileConfigured } from "@/lib/turnstile";
 
 export const metadata: Metadata = { title: "Ajustes" };
@@ -12,12 +12,11 @@ export const metadata: Metadata = { title: "Ajustes" };
 export default async function SettingsPage() {
   await requireRole(ADMIN_ROLES);
   const t = getAdminDictionary(await getAdminLang());
-  const supabase = await createSessionClient();
-  const { data } = await supabase.from("site_settings").select("notify_emails").maybeSingle();
-  const emails = (data?.notify_emails as string[] | undefined) ?? [];
+  const emails = await getNotifyEmailsSetting();
 
-  const from = process.env.EMAIL_FROM || "PMSE <onboarding@resend.dev>";
-  const sandbox = from.includes("@resend.dev");
+  const method = getEmailMethod();
+  const from = getEmailFrom();
+  const sandbox = method === "resend" && from.includes("@resend.dev");
   const turnstileReady = isTurnstileConfigured() && Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   const status = (ok: boolean) => <Badge tone={ok ? "ok" : "warn"}>{ok ? t.settings.on : t.settings.off}</Badge>;
 
@@ -45,7 +44,10 @@ export default async function SettingsPage() {
         <dl className="divide-y divide-outline-variant font-body text-body-md">
           <div className="flex flex-wrap items-center justify-between gap-2 py-2">
             <dt>{t.settings.resend}</dt>
-            <dd>{status(isEmailConfigured())}</dd>
+            <dd className="flex items-center gap-2">
+              {method && <span className="font-mono text-mono-md">{method === "smtp" ? "SMTP" : "Resend"}</span>}
+              {status(method !== null)}
+            </dd>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 py-2">
             <dt>{t.settings.from}</dt>

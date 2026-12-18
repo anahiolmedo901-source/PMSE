@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { ADMIN_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
+import { saveNotifyEmailsSetting } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
 import { contactToStaff } from "@/lib/email/plantillas";
@@ -21,8 +22,11 @@ export async function saveNotifyEmails(_prev: ActionResult | null, form: FormDat
   const parsed = emails.safeParse(String(form.get("notify_emails") ?? ""));
   if (!parsed.success) return { ok: false, error: t.settings.invalidEmails };
 
-  const { error } = await ctx.supabase.from("site_settings").update({ notify_emails: parsed.data }).eq("id", true);
-  if (error) return { ok: false, error: t.common.error };
+  try {
+    await saveNotifyEmailsSetting(parsed.data, ctx.user.id);
+  } catch {
+    return { ok: false, error: t.common.error };
+  }
   refresh();
   return { ok: true, message: t.common.saved };
 }

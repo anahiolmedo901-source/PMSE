@@ -3,7 +3,7 @@ import { InviteForm, UserRoleForm } from "@/components/admin/UsuariosForm";
 import { Badge, Card, PageHeader, formatDate } from "@/components/admin/ui";
 import { ADMIN_ROLES, requireRole } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { listPanelUsers } from "@/lib/admin/usuarios-datos";
+import { listUsers } from "@/lib/admin/datos";
 
 export const metadata: Metadata = { title: "Usuarios" };
 
@@ -11,7 +11,7 @@ export default async function UsersPage() {
   const me = await requireRole(ADMIN_ROLES);
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const users = await listPanelUsers();
+  const users = await listUsers();
   const roleOptions = [
     { value: "admin", label: t.roles.admin },
     { value: "manager", label: t.roles.manager },
@@ -38,7 +38,7 @@ export default async function UsersPage() {
         />
       </Card>
 
-      <Card className="overflow-x-auto p-0">
+      <Card className="relative overflow-x-auto p-0">
         <table className="w-full min-w-[640px] text-left font-body text-body-md">
           <caption className="sr-only">{t.users.title}</caption>
           <thead className="border-b border-outline-variant bg-surface-container font-body text-label-sm uppercase text-on-surface-variant">

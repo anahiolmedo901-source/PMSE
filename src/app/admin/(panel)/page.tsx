@@ -2,56 +2,35 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink, Card, PageHeader, QuoteStatusBadge, formatDate, type QuoteStatus } from "@/components/admin/ui";
 import { CATALOG_ROLES, QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
+import { dashboardData } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { createSessionClient } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const DAY = 24 * 60 * 60 * 1000;
 const laDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 
 export default async function DashboardPage() {
   const user = await requireRole();
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const supabase = await createSessionClient();
   const canQuotes = QUOTE_ROLES.includes(user.role);
   const canCatalog = CATALOG_ROLES.includes(user.role);
 
   const now = new Date();
-  const since = new Date(now.getTime() - 30 * DAY).toISOString();
+  const data = await dashboardData(canQuotes);
 
-  const [productsRes, slidesRes, quotesRes, recentRes] = await Promise.all([
-    supabase.from("products").select("name_en, summary_en").eq("status", "published").is("deleted_at", null),
-    supabase.from("hero_slides").select("id", { count: "exact", head: true }).eq("is_active", true),
-    canQuotes
-      ? supabase.from("quote_requests").select("status, created_at").gte("created_at", since)
-      : Promise.resolve({ data: [] as { status: QuoteStatus; created_at: string }[] }),
-    canQuotes
-      ? supabase
-          .from("quote_requests")
-          .select("id, folio, name, company, status, created_at, quote_items(product_name)")
-          .order("created_at", { ascending: false })
-          .limit(5)
-      : Promise.resolve({ data: [] }),
-  ]);
-
-  const products = productsRes.data ?? [];
+  const products = data.products;
   const missingEn = products.filter((p) => !p.name_en || !p.summary_en).length;
-  const quotes30 = quotesRes.data ?? [];
+  const quotes30 = data.quotes30;
   const today = laDate(now);
   const todayCount = quotes30.filter((q) => laDate(new Date(q.created_at)) === today).length;
 
   // Nuevas: en total, no solo las de 30 días.
-  let newCount = 0;
-  if (canQuotes) {
-    const { count } = await supabase.from("quote_requests").select("id", { count: "exact", head: true }).eq("status", "new");
-    newCount = count ?? 0;
-  }
+  const newCount = data.newCount;
   const won = quotes30.filter((q) => q.status === "won").length;
   const closeRate = quotes30.length > 0 ? `${Math.round((won / quotes30.length) * 100)}%` : "—";
 
-  const recent = (recentRes.data ?? []) as {
+  const recent = data.recent as {
     id: string;
     folio: string;
     name: string;
@@ -70,7 +49,7 @@ export default async function DashboardPage() {
       sub: missingEn > 0 ? t.dash.kpiMissingEn.replace("{n}", String(missingEn)) : t.dash.kpiAllEn,
       tone: missingEn > 0 ? "text-warning" : "text-success",
     },
-    { label: t.dash.kpiSlides, value: pad(slidesRes.count ?? 0), sub: t.dash.kpiSlidesSub, tone: "text-on-surface-variant" },
+    { label: t.dash.kpiSlides, value: pad(data.activeSlides), sub: t.dash.kpiSlidesSub, tone: "text-on-surface-variant" },
     ...(canQuotes ? [{ label: t.dash.kpiClose, value: closeRate, sub: t.dash.kpiCloseSub, tone: "text-on-surface-variant" }] : []),
   ];
 

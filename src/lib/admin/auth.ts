@@ -1,11 +1,12 @@
 import "server-only";
+import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { createSessionClient } from "@/lib/supabase/session";
+import { userForSession } from "./datos";
+import { PANEL_ROLES, SESSION_COOKIE, type Role } from "./roles";
 
-/** admin: todo el panel. manager (gerente): catálogo, carrusel, secciones y cotizaciones. */
-export type Role = "admin" | "manager";
-export const ROLES: Role[] = ["admin", "manager"];
+export { ADMIN_ROLES, CATALOG_ROLES, PANEL_ROLES, QUOTE_ROLES, ROLES, SESSION_COOKIE, isRole, type Role } from "./roles";
 
 export interface AdminUser {
   id: string;
@@ -18,38 +19,15 @@ export interface AdminUser {
 /** Usuario que ya pasó requireRole: siempre tiene perfil. */
 export type PanelUser = AdminUser & { role: Role };
 
-/** Roles que pueden editar catálogo, carrusel y secciones (igual que is_staff() en la base). */
-export const CATALOG_ROLES: Role[] = ["admin", "manager"];
-/** Roles que pueden ver y atender cotizaciones (igual que can_manage_quotes()). */
-export const QUOTE_ROLES: Role[] = ["admin", "manager"];
-/** Roles con acceso al panel. */
-export const PANEL_ROLES: Role[] = ["admin", "manager"];
-/** Solo administración: usuarios y ajustes. */
-export const ADMIN_ROLES: Role[] = ["admin"];
-
-export function isRole(value: unknown): value is Role {
-  return ROLES.includes(value as Role);
-}
-
 /** Usuario con sesión y su rol. Una sola consulta por petición. */
 export const getCurrentUser = cache(async (): Promise<AdminUser | null> => {
-  const supabase = await createSessionClient();
-  // getUser() valida el token con Supabase; no se confía solo en la cookie.
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return null;
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, role")
-    .eq("id", data.user.id)
-    .maybeSingle();
-
-  return {
-    id: data.user.id,
-    email: data.user.email ?? "",
-    name: profile?.full_name || data.user.email || "",
-    role: isRole(profile?.role) ? profile.role : null,
-  };
+  // El panel siempre se arma en cada petición (lee la base con datos al día).
+  await connection();
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const user = await userForSession(token);
+  if (!user) return null;
+  return { id: user.id, email: user.email, name: user.name, role: user.role };
 });
 
 /** Para páginas: sin sesión → login; sin el rol → al resumen. */
@@ -64,12 +42,9 @@ export async function requireRole(allowed: Role[] = PANEL_ROLES): Promise<PanelU
 
 export type ActionResult = { ok: true; message?: string; id?: string } | { ok: false; error: string };
 
-/**
- * Para acciones del servidor: devuelve el cliente con sesión si el rol alcanza.
- * La base vuelve a comprobar el rol con RLS; esto solo da un error claro antes.
- */
-export async function guardAction(allowed: Role[]) {
+/** Para acciones del servidor: devuelve quién hace el cambio si su rol alcanza. */
+export async function guardAction(allowed: Role[]): Promise<{ user: PanelUser } | null> {
   const user = await getCurrentUser();
   if (!user?.role || !allowed.includes(user.role)) return null;
-  return { user, supabase: await createSessionClient() };
+  return { user: { ...user, role: user.role } };
 }

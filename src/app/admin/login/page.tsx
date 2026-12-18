@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LangSwitch } from "@/components/admin/LangSwitch";
 import { LoginForm } from "@/components/admin/LoginForm";
+import { getCurrentUser } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 
 export const metadata: Metadata = { title: "Login" };
@@ -42,6 +44,8 @@ async function LoginWithError({
   formTexts: Parameters<typeof LoginForm>[0]["t"];
 }) {
   const { error } = await searchParams;
+  // Con sesión vigente no tiene caso volver a entrar.
+  if (!error && (await getCurrentUser())?.role) redirect("/admin");
   const initialError = error === "enlace" ? t.login.linkError : error === "sin-acceso" ? t.login.noAccess : undefined;
   return <LoginForm t={formTexts} initialError={initialError} />;
 }

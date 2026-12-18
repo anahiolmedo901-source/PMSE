@@ -5,9 +5,9 @@ import { z } from "zod";
 import { QuoteStatusForm } from "@/components/admin/QuoteStatusForm";
 import { Card, PageHeader, QuoteStatusBadge, formatDate, ghostButton, type QuoteStatus } from "@/components/admin/ui";
 import { QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
+import { getQuoteAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { telHref } from "@/lib/site";
-import { createSessionClient } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Cotización" };
 
@@ -17,17 +17,11 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
   if (!z.uuid().safeParse(id).success) notFound();
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const supabase = await createSessionClient();
-
-  const { data: q } = await supabase
-    .from("quote_requests")
-    .select("*, quote_items(id, product_name, sku, qty, products(id, slug))")
-    .eq("id", id)
-    .maybeSingle();
+  const q = await getQuoteAdmin(id);
   if (!q) notFound();
 
   const status = q.status as QuoteStatus;
-  const items = q.quote_items as { id: string; product_name: string; sku: string | null; qty: number; products: { id: string; slug: string } | null }[];
+  const items = q.quote_items;
   const rows: [string, React.ReactNode][] = [
     [t.quotes.company, q.company],
     [t.quotes.client, q.name],

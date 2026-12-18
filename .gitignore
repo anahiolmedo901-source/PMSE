@@ -50,13 +50,16 @@ CLAUDE.md
 # supabase cli
 supabase/.temp/
 
+# datos exportados para MySQL: llevan datos de clientes (npm run mysql:exportar)
+/mysql/datos*.sql
+
+# catálogo en PDF generado (npm run catalogo:pdf)
+/catalogo-pdf/
+
 # pruebas
 /test-results/
 /playwright-report/
 /blob-report/
-
-# Datos exportados para MySQL: llevan datos de clientes (npm run mysql:exportar)
-/mysql/datos*.sql
 
 # Fotos subidas desde el panel (versión Hostinger)
 /uploads/

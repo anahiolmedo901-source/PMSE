@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { addProductImage, deleteProductImage, setMainImage } from "@/app/admin/acciones/productos";
-import { uploadCatalogImage } from "@/lib/supabase/browser";
+import { deleteProductImage, setMainImage, uploadProductImage } from "@/app/admin/acciones/productos";
+import { checkImageFile } from "./subir-foto";
 import { ghostButton } from "./ui";
 
 export interface AdminImage {
@@ -31,8 +31,7 @@ export function ImageUploader({ productId, images, t }: ImageUploaderProps) {
     setError(null);
     try {
       for (const file of Array.from(files)) {
-        const path = await uploadCatalogImage(file, `productos/${productId}`);
-        const res = await addProductImage(productId, path);
+        const res = await uploadProductImage(productId, checkImageFile(file));
         if (!res.ok) throw new Error(res.error);
       }
     } catch {
