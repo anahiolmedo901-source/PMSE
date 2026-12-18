@@ -147,3 +147,4 @@ Sin Supabase, en producción el formulario de cotización responde con error en 
 - [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md): lista del día del lanzamiento, Vercel, variables, dominio, Resend, Turnstile y Search Console. `npm run lanzamiento:verificar` revisa la configuración y el sitio publicado.
 - [docs/RESPALDOS.md](docs/RESPALDOS.md): copias de seguridad (`npm run respaldo`) y cómo restaurarlas.
 - [docs/GUIA-PANEL.md](docs/GUIA-PANEL.md): guía corta del panel para el equipo de PMSE.
+- [docs/XAMPP.md](docs/XAMPP.md): probar la versión MySQL (la de Hostinger) en tu computadora con XAMPP y phpMyAdmin.

@@ -38,7 +38,7 @@ export default async function UsersPage() {
         />
       </Card>
 
-      <Card className="overflow-x-auto p-0">
+      <Card className="relative overflow-x-auto p-0">
         <table className="w-full min-w-[640px] text-left font-body text-body-md">
           <caption className="sr-only">{t.users.title}</caption>
           <thead className="border-b border-outline-variant bg-surface-container font-body text-label-sm uppercase text-on-surface-variant">

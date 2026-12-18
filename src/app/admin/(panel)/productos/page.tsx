@@ -18,7 +18,7 @@ export default async function ProductsPage() {
   return (
     <section className="flex flex-col gap-gutter-md">
       <PageHeader title={t.prod.title} action={<ButtonLink href="/admin/productos/nuevo">{t.prod.newBtn}</ButtonLink>} />
-      <Card className="overflow-x-auto p-0">
+      <Card className="relative overflow-x-auto p-0">
         <table className="w-full min-w-[40rem] text-left">
           <thead className="border-b border-outline-variant font-body text-label-sm uppercase text-on-surface-variant">
             <tr>
