@@ -15,7 +15,14 @@ function subscribeHash(callback: () => void) {
   window.addEventListener("hashchange", callback);
   return () => window.removeEventListener("hashchange", callback);
 }
-const getHash = () => decodeURIComponent(window.location.hash.slice(1));
+const getHash = () => {
+  // Un #hash mal escrito (por ejemplo #%E0) no debe romper la página.
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return "";
+  }
+};
 const getServerHash = () => "";
 
 interface Props {

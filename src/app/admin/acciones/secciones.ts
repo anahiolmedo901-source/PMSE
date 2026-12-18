@@ -9,7 +9,7 @@ export async function setSectionVisible(key: string, visible: boolean): Promise<
   const t = getAdminDictionary(await getAdminLang());
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return { ok: false, error: t.common.noPermission };
-  if (!(HOME_SECTIONS as readonly string[]).includes(key)) return { ok: false, error: t.common.error };
+  if (!(HOME_SECTIONS as readonly string[]).includes(key) || typeof visible !== "boolean") return { ok: false, error: t.common.error };
 
   const { error } = await ctx.supabase.from("page_sections").update({ is_visible: visible }).eq("key", key);
   if (error) return { ok: false, error: t.common.error };

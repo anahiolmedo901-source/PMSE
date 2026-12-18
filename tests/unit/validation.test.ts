@@ -28,6 +28,7 @@ describe("quoteRequestSchema", () => {
     ["tipo de cliente desconocido", { clientType: "empresa" }],
     ["cantidad 0", { items: [{ slug: "x", qty: 0 }] }],
     ["cantidad 100", { items: [{ slug: "x", qty: 100 }] }],
+    ["equipo repetido", { items: [{ slug: "x", qty: 1 }, { slug: "x", qty: 2 }] }],
     ["más de 50 equipos", { items: Array.from({ length: 51 }, (_, i) => ({ slug: `p${i}`, qty: 1 })) }],
     ["idioma no soportado", { locale: "fr" }],
     ["empresa de 1 letra", { company: "X" }],
