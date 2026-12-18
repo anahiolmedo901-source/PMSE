@@ -6,9 +6,14 @@
  *   npm run lanzamiento:verificar -- .env.produccion    → revisa otro archivo
  *   npm run lanzamiento:verificar -- --en-linea         → además revisa el sitio ya publicado
  *
+ * Con DATABASE_URL revisa la versión Hostinger (MySQL, SMTP, fotos en el servidor);
+ * sin ella, la versión Vercel (Supabase, Resend).
+ *
  * Sale con código 1 si algo falla (✗). Los avisos (!) no bloquean.
  */
 import { existsSync } from "node:fs";
+import mysql from "mysql2/promise";
+import nodemailer from "nodemailer";
 
 const args = process.argv.slice(2);
 const online = args.includes("--en-linea");
@@ -57,6 +62,41 @@ else {
 }
 const siteDomain = siteUrl?.hostname.replace(/^www\./, "") ?? "";
 
+const hostinger = Boolean(env.DATABASE_URL);
+let samplePhoto = "";
+
+if (hostinger) {
+  // 2. MySQL (Hostinger)
+  console.log("\nBase de datos (MySQL)");
+  try {
+    const db = await mysql.createConnection({ uri: env.DATABASE_URL, connectTimeout: 8_000 });
+    try {
+      const [[products]] = await db.query<mysql.RowDataPacket[]>("SELECT COUNT(*) AS n FROM products WHERE status = 'published' AND deleted_at IS NULL");
+      ok(`Conecta: ${products.n} equipos publicados.`);
+      const [[admins]] = await db.query<mysql.RowDataPacket[]>("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND password_hash IS NOT NULL");
+      if (admins.n > 0) ok(`${admins.n} administrador(es) con contraseña.`);
+      else fail("Ningún administrador tiene contraseña: corre npm run admin:crear -- tu-correo.");
+      const [tables] = await db.query<mysql.RowDataPacket[]>("SHOW TABLES LIKE 'password_tokens'");
+      if (tables.length === 0) fail("Falta la tabla password_tokens: importa el esquema.sql actual.");
+      const [[img]] = await db.query<mysql.RowDataPacket[]>("SELECT path FROM product_images WHERE path NOT LIKE '/%' LIMIT 1");
+      samplePhoto = (img?.path as string | undefined) ?? "";
+    } finally {
+      await db.end();
+    }
+  } catch (err) {
+    warn(
+      `No se pudo conectar (${(err as { code?: string }).code ?? "error"}). Si es la base de Hostinger, normalmente solo acepta conexiones desde el propio servidor: revísalo con --en-linea o activa «MySQL remoto» para tu IP.`,
+    );
+  }
+  for (const [name, value] of Object.entries(env)) {
+    if (name.startsWith("NEXT_PUBLIC_") && /SECRET|SERVICE_ROLE|RESEND|DATABASE|SMTP/.test(name) && value) {
+      fail(`${name}: una clave secreta nunca lleva el prefijo NEXT_PUBLIC_.`);
+    }
+  }
+  if (!env.UPLOADS_DIR) fail("Falta UPLOADS_DIR: sin ella las fotos se guardan dentro de la app y se borran al volver a publicar.");
+  else if (/hbuilds|public_html|nodejs/.test(env.UPLOADS_DIR)) fail("UPLOADS_DIR está dentro de la carpeta de la app: Hostinger la reemplaza en cada publicación.");
+  else ok(`Fotos en ${env.UPLOADS_DIR}`);
+} else {
 // 2. Supabase
 console.log("\nBase de datos (Supabase)");
 const sbUrl = env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -82,10 +122,31 @@ for (const [name, value] of Object.entries(env)) {
   }
 }
 
+}
+
 // 3. Correos
-console.log("\nCorreos (Resend)");
+const smtpHost = env.SMTP_HOST ?? "";
+console.log(smtpHost ? "\nCorreos (SMTP)" : "\nCorreos (Resend)");
 const resendKey = env.RESEND_API_KEY ?? "";
-if (!resendKey) fail("Falta RESEND_API_KEY: no saldrían avisos ni confirmaciones.");
+if (smtpHost) {
+  if (!env.SMTP_USER || !env.SMTP_PASS) fail("Faltan SMTP_USER o SMTP_PASS.");
+  else {
+    const port = Number(env.SMTP_PORT) || 465;
+    const transport = nodemailer.createTransport({
+      host: smtpHost,
+      port,
+      secure: env.SMTP_SECURE ? env.SMTP_SECURE === "true" : port === 465,
+      auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
+      connectionTimeout: 10_000,
+    });
+    try {
+      await transport.verify();
+      ok(`SMTP: entra con ${env.SMTP_USER}.`);
+    } catch (err) {
+      fail(`SMTP rechazó la conexión o la contraseña (${(err as { code?: string }).code ?? "error"}).`);
+    }
+  }
+} else if (!resendKey) fail("Falta RESEND_API_KEY: no saldrían avisos ni confirmaciones.");
 else if (!resendKey.startsWith("re_")) fail("RESEND_API_KEY no parece una clave de Resend (empiezan con re_).");
 else {
   const r = await request("https://api.resend.com/domains", { headers: { Authorization: `Bearer ${resendKey}` } });
@@ -105,11 +166,13 @@ else {
     ok("Clave de Resend: válida (solo envío; la verificación del dominio se revisa en resend.com → Domains).");
   } else fail(`Clave de Resend: rechazada (${r?.status ?? "sin conexión"}).`);
 }
-const from = env.EMAIL_FROM ?? "";
+const from = env.EMAIL_FROM || (smtpHost && env.SMTP_USER ? `PMSE <${env.SMTP_USER}>` : "");
 const fromAddress = from.match(/<([^>]+)>/)?.[1] ?? from;
 const fromDomain = fromAddress.split("@")[1]?.toLowerCase() ?? "";
 if (!from) fail("Falta EMAIL_FROM (por ejemplo PMSE <cotizaciones@tu-dominio.com>).");
-else if (fromDomain === "resend.dev") fail("EMAIL_FROM usa resend.dev: solo llegaría al correo de la cuenta de Resend. Usa tu dominio.");
+else if (smtpHost && fromAddress.toLowerCase() !== (env.SMTP_USER ?? "").toLowerCase()) {
+  warn(`EMAIL_FROM (${fromAddress}) no es el buzón de SMTP_USER: Hostinger solo lo acepta si es un alias de ese buzón.`);
+} else if (fromDomain === "resend.dev") fail("EMAIL_FROM usa resend.dev: solo llegaría al correo de la cuenta de Resend. Usa tu dominio.");
 else if (siteDomain && fromDomain !== siteDomain && !fromDomain.endsWith(`.${siteDomain}`)) {
   warn(`EMAIL_FROM (${fromDomain}) no es del dominio del sitio (${siteDomain}). Está bien si ese dominio también está verificado en Resend.`);
 } else ok(`Remitente: ${from}`);
@@ -154,12 +217,12 @@ if (online && siteUrl) {
   const other = await request(`https://${otherHost}/es`);
   if (other && other.status >= 300 && other.status < 400 && (other.headers.get("location") ?? "").includes(siteUrl.hostname)) {
     ok(`${otherHost} redirige a ${siteUrl.hostname}.`);
-  } else warn(`${otherHost} no redirige a ${siteUrl.hostname} (agrégalo en Vercel → Domains).`);
+  } else warn(`${otherHost} no redirige a ${siteUrl.hostname} (configúralo en ${hostinger ? "hPanel → Dominios" : "Vercel → Domains"}).`);
 
   const robots = await request(`${siteUrl.origin}/robots.txt`);
   const robotsText = robots?.ok ? await robots.text() : "";
   if (robotsText.includes(`${siteUrl.origin}/sitemap.xml`)) ok("robots.txt apunta al sitemap del dominio.");
-  else fail("robots.txt no apunta a este dominio: revisa NEXT_PUBLIC_SITE_URL en Vercel y vuelve a desplegar.");
+  else fail(`robots.txt no apunta a este dominio: revisa NEXT_PUBLIC_SITE_URL en ${hostinger ? "hPanel" : "Vercel"} y vuelve a publicar.`);
 
   const sitemap = await request(`${siteUrl.origin}/sitemap.xml`);
   const sitemapText = sitemap?.ok ? await sitemap.text() : "";
@@ -169,6 +232,13 @@ if (online && siteUrl) {
   const canonical = home?.ok ? (await home.text()).match(/<link rel="canonical" href="([^"]+)"/)?.[1] ?? "" : "";
   if (canonical.startsWith(siteUrl.origin)) ok("Canonical con el dominio.");
   else fail(`Canonical incorrecto: ${canonical || "no encontrado"}.`);
+
+  if (hostinger) {
+    const photo = samplePhoto ? `/fotos/${samplePhoto.split("/").map(encodeURIComponent).join("/")}` : "/fotos/sitio/taller.webp";
+    const r = await request(`${siteUrl.origin}${photo}`);
+    if (r?.status === 200 && (r.headers.get("content-type") ?? "").startsWith("image/")) ok("Las fotos se sirven desde la carpeta del servidor.");
+    else fail(`${photo} respondió ${r?.status ?? "sin conexión"}: copia las fotos a UPLOADS_DIR (npm run fotos:copiar).`);
+  }
 
   const admin = await request(`${siteUrl.origin}/admin/login`);
   if (admin?.headers.get("x-robots-tag")?.includes("noindex")) ok("El panel no se indexa.");

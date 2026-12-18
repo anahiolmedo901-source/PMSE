@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { QUOTE_STATUSES } from "@/components/admin/ui";
 import { QUOTE_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
+import { updateQuoteRow } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 
 const quoteUpdate = z.object({
@@ -29,9 +30,12 @@ export async function updateQuote(_prev: ActionResult | null, form: FormData): P
   });
   if (!parsed.success) return { ok: false, error: t.common.error };
 
-  const { id, ...changes } = parsed.data;
-  const { error } = await ctx.supabase.from("quote_requests").update(changes).eq("id", id);
-  if (error) return { ok: false, error: t.common.error };
+  const { id, status, internal_notes } = parsed.data;
+  try {
+    await updateQuoteRow(id, status, internal_notes, ctx.user.id);
+  } catch {
+    return { ok: false, error: t.common.error };
+  }
   refresh();
   return { ok: true, message: t.common.saved };
 }

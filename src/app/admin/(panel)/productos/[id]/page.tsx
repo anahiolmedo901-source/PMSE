@@ -8,9 +8,9 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ProductForm, type ProductFormValues } from "@/components/admin/ProductForm";
 import { Card, PageHeader, ghostButton } from "@/components/admin/ui";
 import { CATALOG_ROLES, requireRole } from "@/lib/admin/auth";
+import { getProductAdmin, listCategoriesAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { storageUrl } from "@/lib/supabase/config";
-import { createSessionClient } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Editar producto" };
 
@@ -23,20 +23,10 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   const { creado } = await searchParams;
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const supabase = await createSessionClient();
-
-  const [{ data: p }, { data: categories }] = await Promise.all([
-    supabase
-      .from("products")
-      .select("*, product_images(id, path, sort_order)")
-      .eq("id", id)
-      .is("deleted_at", null)
-      .maybeSingle(),
-    supabase.from("categories").select("id, name_es, name_en").order("sort_order"),
-  ]);
+  const [p, categories] = await Promise.all([getProductAdmin(id), listCategoriesAdmin()]);
   if (!p) notFound();
 
-  const rawKpis = (p.kpis ?? {}) as Record<string, { es?: string; en?: string } | undefined>;
+  const rawKpis = p.kpis as Record<string, { es?: string; en?: string } | undefined>;
   const kpis = Object.fromEntries(
     kpiKeys.map((k) => {
       const v = rawKpis[k];
@@ -67,7 +57,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
     incl_en: p.incl_en,
     kpis,
   };
-  const images = [...(p.product_images as { id: string; path: string; sort_order: number }[])]
+  const images = [...p.product_images]
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((img) => ({ id: img.id, url: storageUrl(img.path) ?? "" }))
     .filter((img) => img.url);

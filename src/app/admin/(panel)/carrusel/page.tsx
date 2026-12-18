@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { SlideForm } from "@/components/admin/SlideForm";
 import { PageHeader } from "@/components/admin/ui";
 import { CATALOG_ROLES, requireRole } from "@/lib/admin/auth";
+import { listSlidesAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { storageUrl } from "@/lib/supabase/config";
-import { createSessionClient } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Carrusel" };
 
@@ -12,11 +12,7 @@ export default async function CarouselPage() {
   await requireRole(CATALOG_ROLES);
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const supabase = await createSessionClient();
-  const { data: slides } = await supabase
-    .from("hero_slides")
-    .select("id, title_es, title_en, desc_es, desc_en, image_desktop, sort_order, is_active")
-    .order("sort_order");
+  const slides = await listSlidesAdmin();
   const nextOrder = Math.max(0, ...(slides ?? []).map((s) => s.sort_order)) + 1;
 
   return (

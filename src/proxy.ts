@@ -1,12 +1,15 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, locales } from "@/i18n/config";
 import { products as localProducts } from "@/data/catalog";
+import { SESSION_COOKIE } from "@/lib/admin/roles";
+import { mysqlPublishedSlugs } from "@/lib/db/catalogo-mysql";
+import { isMysqlConfigured } from "@/lib/db/mysql";
 import { createSlugChecker } from "@/lib/slugs-publicados";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/config";
 
 /** Equipos publicados (con la clave pública, RLS solo deja ver los publicados). */
 const isPublished = createSlugChecker(async () => {
+  if (isMysqlConfigured) return mysqlPublishedSlugs();
   if (!isSupabaseConfigured) return localProducts.map((p) => p.slug);
   const res = await fetch(`${supabaseUrl}/rest/v1/products?select=slug`, {
     headers: { apikey: supabaseAnonKey },
@@ -18,7 +21,7 @@ const isPublished = createSlugChecker(async () => {
 
 const PRODUCT_PATH = /^\/(es|en)\/catalogo\/([^/]+)\/?$/;
 
-/** Una dirección mal escrita (por ejemplo %E0) cuenta como inexistente: 404, no error 500. */
+/** Una dirección mal escrita (por ejemplo %E0) cuenta como equipo inexistente: 404, no error 500. */
 function safeDecode(segment: string): string {
   try {
     return decodeURIComponent(segment);
@@ -29,9 +32,12 @@ function safeDecode(segment: string): string {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  // Dirección con caracteres mal codificados (%E0…): no existe.
+  // Dirección con caracteres mal codificados (%E0…): no existe. Sin esto, el servidor
+  // de Node responde error 500 al intentar leerla.
   if (!safeDecode(pathname)) return new NextResponse("No encontrada", { status: 404 });
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminProxy(request);
+  // Catálogo para PDF: ya trae el idioma al final (/imprimir/es).
+  if (pathname.startsWith("/imprimir/")) return;
 
   // Si la URL no trae idioma (/catalogo), manda a /es/... o /en/... según el navegador.
   // Ficha de un equipo que no existe: 404 real. La ficha se envía en partes y, una vez
@@ -55,31 +61,17 @@ export async function proxy(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-/** Panel: renueva la sesión de Supabase y manda al login a quien no la tiene. */
-async function adminProxy(request: NextRequest) {
+/**
+ * Panel: sin cookie de sesión → al login. Si la cookie existe, cada página revisa
+ * en la base que la sesión siga vigente y que el rol alcance (requireRole).
+ */
+function adminProxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublic = pathname === "/admin/login" || pathname.startsWith("/admin/auth/");
-  if (!isSupabaseConfigured) return isPublic ? NextResponse.next() : redirectTo(request, "/admin/login");
+  const hasSession = isMysqlConfigured && Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+  if (!hasSession && !isPublic) return redirectTo(request, "/admin/login");
 
-  let response = NextResponse.next({ request });
-  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
-        for (const { name, value } of list) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
-        for (const { name, value, options } of list) response.cookies.set(name, value, options);
-      },
-    },
-  });
-
-  const { data } = await supabase.auth.getUser();
-  if (!data.user && !isPublic) return redirectTo(request, "/admin/login");
-  if (data.user && pathname === "/admin/login" && !request.nextUrl.searchParams.has("error")) {
-    const to = redirectTo(request, "/admin");
-    for (const cookie of response.cookies.getAll()) to.cookies.set(cookie);
-    return to;
-  }
+  const response = NextResponse.next();
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
@@ -92,5 +84,5 @@ function redirectTo(request: NextRequest, pathname: string) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|brand|catalogo-fotos|icon|favicon|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api|_next|brand|catalogo-fotos|fotos/|icon|favicon|robots.txt|sitemap.xml).*)"],
 };

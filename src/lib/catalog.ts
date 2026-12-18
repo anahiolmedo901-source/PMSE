@@ -3,11 +3,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import * as local from "@/data/catalog";
 import type { Category, CategoryId, Condition, HeroSlide, Product } from "@/data/catalog";
 import type { Localized } from "@/i18n/config";
+import { mysqlCategories, mysqlHeroSlides, mysqlProducts, mysqlVisibleSectionKeys } from "./db/catalogo-mysql";
+import { isMysqlConfigured } from "./db/mysql";
 import { isSupabaseConfigured, storageUrl } from "./supabase/config";
 import { createPublicClient } from "./supabase/server";
 
 /*
  * Acceso al catálogo.
+ * - Con MySQL configurado (DATABASE_URL, Hostinger): lee de MySQL, solo lo publicado.
  * - Con Supabase configurado (.env.local): lee de la base, solo lo publicado (RLS).
  * - Sin configurar: usa los datos locales de src/data/catalog.ts.
  * Las páginas no notan la diferencia.
@@ -77,13 +80,19 @@ export async function listCategories(): Promise<Category[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
-  if (!isSupabaseConfigured) return [...local.categories].sort((a, b) => a.order - b.order);
+  if (!isMysqlConfigured && !isSupabaseConfigured)
+    return [...local.categories].sort((a, b) => a.order - b.order).map((c) => ({ ...c, image: storageUrl(c.image) }));
 
-  const { data, error } = await createPublicClient()
-    .from("categories")
-    .select("id, name_es, name_en, tag_es, tag_en, image_path, sort_order")
-    .order("sort_order");
-  if (error) throw new Error(`categorías: ${error.message}`);
+  let data;
+  if (isMysqlConfigured) data = await mysqlCategories();
+  else {
+    const res = await createPublicClient()
+      .from("categories")
+      .select("id, name_es, name_en, tag_es, tag_en, image_path, sort_order")
+      .order("sort_order");
+    if (res.error) throw new Error(`categorías: ${res.error.message}`);
+    data = res.data;
+  }
   return data.map((c) => ({
     id: c.id as CategoryId,
     order: c.sort_order,
@@ -97,7 +106,9 @@ export async function listProducts(): Promise<Product[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
-  if (!isSupabaseConfigured) return local.products;
+  if (isMysqlConfigured) return (await mysqlProducts()).map(toProduct);
+  if (!isSupabaseConfigured)
+    return local.products.map((p) => ({ ...p, images: p.images.map(storageUrl).filter((url): url is string => url !== null) }));
 
   const { data, error } = await createPublicClient()
     .from("products")
@@ -130,20 +141,36 @@ export async function listHeroSlides(): Promise<HeroSlide[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
-  if (!isSupabaseConfigured) return local.heroSlides;
+  if (!isMysqlConfigured && !isSupabaseConfigured)
+    return local.heroSlides.map((s) => ({ ...s, image: storageUrl(s.image) }));
 
+  if (isMysqlConfigured) return (await mysqlHeroSlides()).map(toSlide);
   // RLS ya filtra los inactivos y los que están fuera de sus fechas.
   const { data, error } = await createPublicClient()
     .from("hero_slides")
     .select("id, key, title_es, title_en, desc_es, desc_en, image_desktop, sort_order")
     .order("sort_order");
   if (error) throw new Error(`carrusel: ${error.message}`);
-  return data.map((s) => ({
+  return data.map(toSlide);
+}
+
+interface SlideRow {
+  id: string;
+  key: string | null;
+  image_desktop: string | null;
+  title_es: string;
+  title_en: string | null;
+  desc_es: string | null;
+  desc_en: string | null;
+}
+
+function toSlide(s: SlideRow): HeroSlide {
+  return {
     id: s.key ?? s.id,
     image: storageUrl(s.image_desktop),
     title: loc(s.title_es, s.title_en),
     desc: loc(s.desc_es, s.desc_en),
-  }));
+  };
 }
 
 /** Secciones de la página de inicio que el panel puede ocultar. */
@@ -155,6 +182,10 @@ export async function listVisibleSections(): Promise<HomeSection[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
+  if (isMysqlConfigured) {
+    const visible = new Set(await mysqlVisibleSectionKeys());
+    return HOME_SECTIONS.filter((k) => visible.has(k));
+  }
   if (!isSupabaseConfigured) return [...HOME_SECTIONS];
 
   // RLS solo deja ver al público las filas visibles.

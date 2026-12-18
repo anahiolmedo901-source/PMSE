@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, PageHeader, QUOTE_STATUSES, QuoteStatusBadge, formatDate, type QuoteStatus } from "@/components/admin/ui";
 import { QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
+import { listQuotesAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { createSessionClient } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Cotizaciones" };
 
@@ -25,15 +25,7 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/cot
   const { estado } = await searchParams;
   const filter = QUOTE_STATUSES.find((s) => s === estado);
 
-  const supabase = await createSessionClient();
-  let query = supabase
-    .from("quote_requests")
-    .select("id, folio, name, company, phone, status, created_at, quote_items(product_name, qty)")
-    .order("created_at", { ascending: false })
-    .limit(200);
-  if (filter) query = query.eq("status", filter);
-  const { data } = await query;
-  const quotes = (data ?? []) as QuoteRow[];
+  const quotes = (await listQuotesAdmin(filter)) as QuoteRow[];
 
   const tabs = [{ key: undefined, label: t.quotes.all }, ...QUOTE_STATUSES.map((s) => ({ key: s, label: t.quoteStatus[s] }))];
 

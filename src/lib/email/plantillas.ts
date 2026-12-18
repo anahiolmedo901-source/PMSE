@@ -202,7 +202,7 @@ export interface InviteEmailData {
   invitedBy: string;
 }
 
-/** Invitación al panel (en español: el equipo de PMSE). El enlace vence en 1 hora. */
+/** Invitación al panel (en español: el equipo de PMSE). El enlace vence en 3 días. */
 export function inviteToPanel(d: InviteEmailData) {
   const subject = "Acceso al panel de PMSE";
   const html = layout(
@@ -210,11 +210,28 @@ export function inviteToPanel(d: InviteEmailData) {
     subject,
     h1("Te dieron acceso al panel") +
       p(`${esc(d.invitedBy)} te dio acceso al panel de administración de PMSE como <strong>${esc(d.roleLabel)}</strong>.`) +
-      p("Abre el botón para crear tu contraseña. El enlace es de un solo uso y vence en 1 hora; si vence, pide uno nuevo.") +
+      p("Abre el botón para crear tu contraseña. El enlace es de un solo uso y vence en 3 días; si vence, pide uno nuevo.") +
       button(d.link, "Crear mi contraseña"),
   );
   const text = `${d.invitedBy} te dio acceso al panel de PMSE como ${d.roleLabel}.
-Crea tu contraseña con este enlace (un solo uso, vence en 1 hora):
+Crea tu contraseña con este enlace (un solo uso, vence en 3 días):
 ${d.link}`;
+  return { subject, html, text };
+}
+
+/** «Olvidé mi contraseña» del panel. El enlace vence en 1 hora. */
+export function passwordReset(d: { link: string }) {
+  const subject = "Cambiar tu contraseña del panel de PMSE";
+  const html = layout(
+    "es",
+    subject,
+    h1("Cambiar tu contraseña") +
+      p("Alguien pidió cambiar la contraseña de tu cuenta del panel de PMSE. Si fuiste tú, abre el botón.") +
+      p("El enlace es de un solo uso y vence en 1 hora. Si no lo pediste, ignora este correo: tu contraseña sigue igual.") +
+      button(d.link, "Poner contraseña nueva"),
+  );
+  const text = `Para cambiar tu contraseña del panel de PMSE abre este enlace (un solo uso, vence en 1 hora):
+${d.link}
+Si no lo pediste, ignora este correo.`;
   return { subject, html, text };
 }

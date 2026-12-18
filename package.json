@@ -2,26 +2,35 @@
   "name": "pmse-web",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/standalone-copiar.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "db:seed-sql": "node --experimental-strip-types --no-warnings scripts/generar-seed.ts",
-    "admin:acceso": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/enlace-acceso.ts",
+    "admin:crear": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/admin-crear.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "respaldo": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/respaldo.ts",
-    "lanzamiento:verificar": "node --experimental-strip-types --no-warnings scripts/verificar-lanzamiento.ts"
+    "mysql:exportar": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/mysql-exportar.ts",
+    "catalogo:pdf": "node --experimental-strip-types --no-warnings scripts/catalogo-pdf.ts",
+    "lanzamiento:verificar": "node --experimental-strip-types --no-warnings scripts/verificar-lanzamiento.ts",
+    "fotos:copiar": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/fotos-copiar.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
+    "mysql2": "^3.27.0",
     "next": "16.5.2",
+    "nodemailer": "^10.6.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -29,6 +38,7 @@
     "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

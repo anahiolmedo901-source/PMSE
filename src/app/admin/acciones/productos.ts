@@ -4,9 +4,10 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CATALOG_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
-import { isImageInUse } from "@/lib/admin/fotos-en-uso";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
+import { addProductImageRow, archiveProductRow, deleteProductImageRow, isImageInUse, saveProductRow, setMainImageRow } from "@/lib/admin/datos";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { deleteStoredImage, ImageError, saveUploadedImage } from "@/lib/fotos";
 
 const line = z.string().trim().max(240);
 /** Textarea con un elemento por línea → lista sin vacíos. */
@@ -98,15 +99,15 @@ export async function saveProduct(_prev: ProductFormResult | null, form: FormDat
   };
 
   const id = String(form.get("id") ?? "");
-  const query = id
-    ? ctx.supabase.from("products").update(row).eq("id", id).select("id").single()
-    : ctx.supabase.from("products").insert(row).select("id").single();
-  const { data, error } = await query;
-
-  if (error) {
-    if (error.code === "23505") return { ok: false, error: t.prod.slugTaken, fields: ["slug", "sku"] };
+  if (id && !z.uuid().safeParse(id).success) return { ok: false, error: t.common.error };
+  let data: { id: string } | "duplicate";
+  try {
+    data = await saveProductRow(id || null, row, ctx.user.id);
+  } catch (err) {
+    console.error("[productos]", err instanceof Error ? err.message : err);
     return { ok: false, error: t.common.error };
   }
+  if (data === "duplicate") return { ok: false, error: t.prod.slugTaken, fields: ["slug", "sku"] };
   updateTag(CATALOG_TAG);
   if (!id) redirect(`/admin/productos/${data.id}?creado=1`);
   return { ok: true, message: t.common.saved, id: data.id };
@@ -115,31 +116,34 @@ export async function saveProduct(_prev: ProductFormResult | null, form: FormDat
 export async function archiveProduct(id: string) {
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return;
-  await ctx.supabase.from("products").update({ status: "archived", featured: false }).eq("id", id);
+  if (!z.uuid().safeParse(id).success) return;
+  await archiveProductRow(id, ctx.user.id);
   updateTag(CATALOG_TAG);
   redirect("/admin/productos");
 }
 
-/** Registra una foto que el navegador ya subió a Storage. */
-export async function addProductImage(productId: string, path: string): Promise<ActionResult> {
+/** Sube una foto (campo "file") a la carpeta del producto y la agrega al final. */
+export async function uploadProductImage(productId: string, form: FormData): Promise<ActionResult> {
   const t = getAdminDictionary(await getAdminLang());
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return { ok: false, error: t.common.noPermission };
-  if (!z.uuid().safeParse(productId).success || !path.startsWith(`productos/${productId}/`) || path.includes("..")) {
+  const file = form.get("file");
+  if (!z.uuid().safeParse(productId).success || !(file instanceof File)) return { ok: false, error: t.prod.uploadError };
+
+  let path: string;
+  try {
+    path = await saveUploadedImage(file, `productos/${productId}`);
+  } catch (err) {
+    if (!(err instanceof ImageError)) console.error("[fotos]", err instanceof Error ? err.message : err);
     return { ok: false, error: t.prod.uploadError };
   }
-
-  const { data: last } = await ctx.supabase
-    .from("product_images")
-    .select("sort_order")
-    .eq("product_id", productId)
-    .order("sort_order", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  const { error } = await ctx.supabase
-    .from("product_images")
-    .insert({ product_id: productId, path, sort_order: (last?.sort_order ?? -1) + 1 });
-  if (error) return { ok: false, error: t.prod.uploadError };
+  try {
+    await addProductImageRow(productId, path, ctx.user.id);
+  } catch {
+    // Producto inexistente u otro problema: no dejar el archivo suelto.
+    await deleteStoredImage(path);
+    return { ok: false, error: t.prod.uploadError };
+  }
   updateTag(CATALOG_TAG);
   return { ok: true };
 }
@@ -149,14 +153,10 @@ export async function deleteProductImage(imageId: string): Promise<ActionResult>
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return { ok: false, error: t.common.noPermission };
 
-  const { data: image } = await ctx.supabase.from("product_images").select("path").eq("id", imageId).maybeSingle();
-  if (!image) return { ok: false, error: t.common.error };
-  const { error } = await ctx.supabase.from("product_images").delete().eq("id", imageId);
-  if (error) return { ok: false, error: t.common.error };
-  // Las rutas que empiezan con "/" son fotos de /public; no están en Storage.
-  if (!image.path.startsWith("/") && !(await isImageInUse(ctx.supabase, image.path))) {
-    await ctx.supabase.storage.from("catalogo").remove([image.path]);
-  }
+  if (!z.uuid().safeParse(imageId).success) return { ok: false, error: t.common.error };
+  const path = await deleteProductImageRow(imageId, ctx.user.id);
+  if (!path) return { ok: false, error: t.common.error };
+  if (!(await isImageInUse(path))) await deleteStoredImage(path);
   updateTag(CATALOG_TAG);
   return { ok: true };
 }
@@ -167,20 +167,9 @@ export async function setMainImage(imageId: string): Promise<ActionResult> {
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return { ok: false, error: t.common.noPermission };
 
-  const { data: image } = await ctx.supabase.from("product_images").select("product_id").eq("id", imageId).maybeSingle();
-  if (!image) return { ok: false, error: t.common.error };
-  const { data: first } = await ctx.supabase
-    .from("product_images")
-    .select("sort_order")
-    .eq("product_id", image.product_id)
-    .order("sort_order")
-    .limit(1)
-    .single();
-  const { error } = await ctx.supabase
-    .from("product_images")
-    .update({ sort_order: (first?.sort_order ?? 0) - 1 })
-    .eq("id", imageId);
-  if (error) return { ok: false, error: t.common.error };
+  if (!z.uuid().safeParse(imageId).success || !(await setMainImageRow(imageId, ctx.user.id))) {
+    return { ok: false, error: t.common.error };
+  }
   updateTag(CATALOG_TAG);
   return { ok: true };
 }

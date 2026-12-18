@@ -31,7 +31,18 @@ npm run test:e2e    # pruebas en navegador (Playwright); necesita el build
 
 ## Fotos de los equipos
 
-Con Supabase conectado, las fotos se suben desde el panel: **Productos → (producto) → Subir fotos**, y las del carrusel en **Carrusel → Cambiar imagen**. Se guardan en el bucket `catalogo` de Supabase Storage.
+Las fotos se suben desde el panel: **Productos → (producto) → Subir fotos**, y las del carrusel en **Carrusel → Cambiar imagen**. Se aceptan JPG, PNG, WebP y AVIF de hasta 10 MB. Al guardarlas se enderezan según la cámara, se reducen a 2400 px como máximo y se pasan a WebP.
+
+**Versión MySQL / Hostinger:** se guardan en la carpeta `UPLOADS_DIR` del servidor y se ven en `/fotos/...`. Esa carpeta debe estar **fuera** de la carpeta de la app (por ejemplo `/home/usuario/pmse-fotos`) para que no se borre al volver a publicar. Sin `UPLOADS_DIR` se usa `./uploads` (para trabajar en local; no se sube a GitHub).
+
+Para pasar las fotos que ya están en Supabase a esa carpeta (se puede repetir; salta las que ya están):
+
+```bash
+npm run fotos:copiar                 # a UPLOADS_DIR o ./uploads
+npm run fotos:copiar -- C:/otra/ruta
+```
+
+Las rutas quedan iguales que en la base, así que los datos de `npm run mysql:exportar` ya apuntan a esos archivos. Usa las claves de Supabase de `.env.local`.
 
 Sin Supabase también se pueden poner a mano:
 
@@ -66,37 +77,47 @@ Si cambias el catálogo en `src/data/catalog.ts`, regenera los datos semilla con
 
 Los cambios se ven en el sitio al momento (caché con la etiqueta `catalogo`).
 
-Perfiles (columna `role` de `profiles`): `admin` (administrador: todo) y `manager` (gerente: cotizaciones, productos, carrusel y secciones; sin Usuarios ni Ajustes). `null` = sin acceso (lo que recibe una cuenta nueva). La base de datos aplica los mismos permisos con RLS.
+Perfiles (columna `role` de la tabla `users` en MySQL): `admin` (administrador: todo) y `manager` (gerente: cotizaciones, productos, carrusel y secciones; sin Usuarios ni Ajustes). `NULL` = sin acceso.
+
+El panel necesita `DATABASE_URL` (MySQL / MariaDB). Las contraseñas se guardan cifradas con scrypt (nunca en texto) y la sesión dura 14 días en una cookie que solo viaja a `/admin`. Al cambiar la contraseña se cierran las demás sesiones de esa persona. Tras 10 intentos fallidos en 15 minutos desde la misma IP, el inicio de sesión se bloquea un rato.
 
 ### Dar acceso a alguien
 
-Lo normal es hacerlo desde **Panel → Usuarios**. Desde la terminal (por ejemplo, para el primer administrador):
+Lo normal es hacerlo desde **Panel → Usuarios**: genera un enlace de un solo uso (vence en 3 días) para que la persona ponga su contraseña. Si el correo está configurado se lo manda; si no, se copia y se le envía.
+
+Desde la terminal, para el primer administrador o si nadie puede entrar:
 
 ```bash
-npm run admin:acceso -- correo@empresa.com            # administrador
-npm run admin:acceso -- correo@empresa.com manager    # gerente
-npm run admin:acceso -- correo@empresa.com manager https://tu-dominio.com
+npm run admin:crear -- correo@empresa.com                       # administrador
+npm run admin:crear -- correo@empresa.com manager "Nombre"      # gerente
 ```
 
-Crea el usuario si no existe, le pone el perfil e imprime un enlace de un solo uso (vence en 1 hora) para poner su contraseña. La URL por defecto es `http://localhost:3000`, así que `npm run dev` debe estar corriendo. Usa las claves de `.env.local`.
+Pide la contraseña dos veces sin mostrarla. Si la cuenta ya existe le cambia la contraseña y el perfil. Usa `DATABASE_URL` de `.env.local`.
+
+«¿Olvidaste tu contraseña?» manda un enlace por correo (vence en 1 hora) cuando el correo está configurado; mientras no lo esté, un administrador da un enlace nuevo desde **Usuarios** (quitar acceso y volver a darlo).
 
 ## Correos y anti-spam
 
-**Correos (Resend).** Con `RESEND_API_KEY` en `.env.local`:
+**Correos.** Salen por SMTP (versión Hostinger) o por Resend (versión Vercel):
+
+- **SMTP con el correo de Hostinger:** crea un buzón en hPanel → Correos (por ejemplo `cotizaciones@tu-dominio.com`) y pon `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER` (el buzón) y `SMTP_PASS` (su contraseña). El remitente es ese mismo buzón (`EMAIL_FROM` opcional, con el mismo correo). Si está `SMTP_HOST`, se usa SMTP aunque también haya clave de Resend.
+- **Resend:** `RESEND_API_KEY` y `EMAIL_FROM`.
+
+Con cualquiera de los dos:
 
 - Cada cotización manda un aviso a todos los administradores y gerentes, más los correos adicionales de **Panel → Ajustes** (con botón para abrirla en el panel), y una confirmación al cliente en su idioma con su folio. Salen después de responder al cliente: si el correo falla, la cotización ya está guardada.
 - El formulario de contacto manda el mensaje a esos mismos destinatarios. Como no se guarda en la base, si el correo no sale el visitante ve un aviso para llamar.
 - En **Ajustes** está el botón «Enviar correo de prueba».
 
-Sin dominio verificado en Resend se usa `EMAIL_FROM=PMSE <onboarding@resend.dev>`, que **solo entrega al correo con el que se abrió la cuenta de Resend**: sirve para recibir los avisos, pero las confirmaciones a clientes no salen. Al comprar el dominio: verifícalo en Resend (registros DNS) y cambia `EMAIL_FROM`, por ejemplo `PMSE <cotizaciones@tu-dominio.com>`.
+Con Resend, sin dominio verificado se usa `EMAIL_FROM=PMSE <onboarding@resend.dev>`, que **solo entrega al correo con el que se abrió la cuenta de Resend**: sirve para recibir los avisos, pero las confirmaciones a clientes no salen. Al comprar el dominio: verifícalo en Resend (registros DNS) y cambia `EMAIL_FROM`, por ejemplo `PMSE <cotizaciones@tu-dominio.com>`.
 
 **Anti-spam (Cloudflare Turnstile).** Con `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`, los formularios de cotización y contacto muestran la verificación y el servidor la comprueba. La clave pública se incluye al compilar: después de ponerla hay que volver a correr `npm run build` (o reiniciar `npm run dev`). Sin claves, los formularios funcionan sin verificación.
 
-Para probar sin cuentas reales: Cloudflare publica claves de prueba (`1x00000000000000000000AA` / `1x0000000000000000000000000000000AA`), y `RESEND_API_URL` permite apuntar a un servidor local que imite a Resend.
+Para probar sin cuentas reales: Cloudflare publica claves de prueba (`1x00000000000000000000AA` / `1x0000000000000000000000000000000AA`). Para el correo, `SMTP_HOST=127.0.0.1`, `SMTP_PORT=2525` y `SMTP_SECURE=false` apuntan a un servidor SMTP local de pruebas; `RESEND_API_URL` hace lo mismo con uno que imite a Resend.
 
 ### «¿Olvidaste tu contraseña?»
 
-El botón del login manda un correo de Supabase. Para que funcione en producción, en Supabase → Authentication → URL Configuration pon la **Site URL** del dominio y agrega `https://tu-dominio.com/admin/auth/confirm` a **Redirect URLs** (y `http://localhost:3000/admin/auth/confirm` para pruebas). El correo integrado de Supabase tiene un límite bajo de envíos por hora; en la fase de correos se conectará un SMTP propio.
+El botón del login manda, con el mismo correo de arriba, un enlace de un solo uso que vence en 1 hora. La dirección del enlace sale de `NEXT_PUBLIC_SITE_URL`, así que debe ser la del dominio público. Siempre responde lo mismo, exista o no la cuenta, para no revelar qué correos tienen acceso. Sin correo configurado, el login pide a la persona que le solicite un enlace nuevo a un administrador.
 
 Sin Supabase, en producción el formulario de cotización responde con error en lugar de fingir que se envió.
 
@@ -126,3 +147,5 @@ Sin Supabase, en producción el formulario de cotización responde con error en 
 - [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md): lista del día del lanzamiento, Vercel, variables, dominio, Resend, Turnstile y Search Console. `npm run lanzamiento:verificar` revisa la configuración y el sitio publicado.
 - [docs/RESPALDOS.md](docs/RESPALDOS.md): copias de seguridad (`npm run respaldo`) y cómo restaurarlas.
 - [docs/GUIA-PANEL.md](docs/GUIA-PANEL.md): guía corta del panel para el equipo de PMSE.
+- [docs/XAMPP.md](docs/XAMPP.md): probar la versión MySQL (la de Hostinger) en tu computadora con XAMPP y phpMyAdmin.
+- [docs/HOSTINGER.md](docs/HOSTINGER.md): publicar la versión MySQL en Hostinger, paso a paso, y cambiar el dominio sin dejar el sitio caído.

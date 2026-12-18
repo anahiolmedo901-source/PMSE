@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],
   },
+  experimental: {
+    // Fotos del panel: hasta 10 MB por archivo (se reducen y pasan a WebP al guardarlas).
+    serverActions: { bodySizeLimit: "11mb" },
+    proxyClientMaxBodySize: "11mb",
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
