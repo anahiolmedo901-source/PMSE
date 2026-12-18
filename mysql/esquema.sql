@@ -31,6 +31,9 @@ CREATE TABLE sessions (
   token_hash CHAR(64) NOT NULL,
   user_id CHAR(36) NOT NULL,
   expires_at DATETIME(3) NOT NULL,
+  -- 1 = se abrió con un enlace de invitación o recuperación: durante 30 minutos puede
+  -- poner contraseña sin escribir la anterior.
+  from_link TINYINT(1) NOT NULL DEFAULT 0,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (token_hash),
   KEY sessions_user_idx (user_id),

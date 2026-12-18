@@ -62,10 +62,15 @@ export async function findUserByEmail(email: string): Promise<UserRecord | null>
   return row ? toUser(row) : null;
 }
 
-export async function createSession(userId: string): Promise<{ token: string; expires: Date }> {
+export async function createSession(userId: string, fromLink = false): Promise<{ token: string; expires: Date }> {
   const token = newToken();
   const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-  await exec("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)", [tokenHash(token), userId, expires]);
+  await exec("INSERT INTO sessions (token_hash, user_id, expires_at, from_link) VALUES (?, ?, ?, ?)", [
+    tokenHash(token),
+    userId,
+    expires,
+    fromLink,
+  ]);
   await exec("UPDATE users SET last_sign_in_at = UTC_TIMESTAMP(3) WHERE id = ?", [userId]);
   // De paso se limpian las sesiones vencidas.
   await exec("DELETE FROM sessions WHERE expires_at < UTC_TIMESTAMP(3)");
@@ -88,8 +93,27 @@ export async function deleteSession(token: string) {
 
 /** Cambia la contraseña y cierra las demás sesiones de esa persona. */
 export async function setPassword(userId: string, passwordHash: string, keepToken?: string) {
+  const keep = keepToken ? tokenHash(keepToken) : "";
   await exec("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, userId]);
-  await exec("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?", [userId, keepToken ? tokenHash(keepToken) : ""]);
+  await exec("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?", [userId, keep]);
+  // El permiso del enlace se usa una vez: el siguiente cambio ya pide la contraseña actual.
+  await exec("UPDATE sessions SET from_link = 0 WHERE token_hash = ?", [keep]);
+}
+
+/**
+ * Para cambiar la contraseña se pide la actual, salvo que la cuenta aún no tenga
+ * (invitación) o que la sesión se haya abierto con un enlace hace menos de 30 minutos.
+ * Así, quien use una sesión olvidada abierta no puede quedarse con la cuenta.
+ */
+export async function passwordChangeCheck(token: string, userId: string): Promise<{ needsCurrent: boolean; currentHash: string | null }> {
+  const [row] = await query(
+    `SELECT u.password_hash, s.from_link = 1 AND s.created_at > UTC_TIMESTAMP(3) - INTERVAL 30 MINUTE AS link_ok
+       FROM sessions s JOIN users u ON u.id = s.user_id
+      WHERE s.token_hash = ? AND s.user_id = ?`,
+    [tokenHash(token), userId],
+  );
+  const currentHash = (row?.password_hash as string | null | undefined) ?? null;
+  return { needsCurrent: Boolean(currentHash) && !row?.link_ok, currentHash };
 }
 
 export async function createPasswordToken(userId: string, purpose: "invite" | "recovery"): Promise<string> {

@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
   if (!userId) return redirect("/admin/login?error=enlace");
 
-  const session = await createSession(userId);
+  const session = await createSession(userId, true);
   const res = redirect("/admin/cuenta");
   res.cookies.set(SESSION_COOKIE, session.token, {
     httpOnly: true,

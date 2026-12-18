@@ -6,16 +6,24 @@ import { inputClass, labelClass, primaryButton } from "./ui";
 
 interface PasswordFormProps {
   email: string;
-  t: { newPass: string; confirm: string; help: string; save: string; saving: string };
+  /** Pedir la contraseña actual (ya tiene una y no entró con un enlace reciente). */
+  needsCurrent: boolean;
+  t: { current: string; newPass: string; confirm: string; help: string; save: string; saving: string };
 }
 
-export function PasswordForm({ email, t }: PasswordFormProps) {
+export function PasswordForm({ email, needsCurrent, t }: PasswordFormProps) {
   const [state, action, pending] = useActionState(updatePassword, null);
 
   return (
     <form action={action} className="flex max-w-md flex-col gap-gutter-sm">
       {/* Para que el gestor de contraseñas sepa a qué cuenta pertenece. */}
       <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
+      {needsCurrent && (
+        <div>
+          <label htmlFor="pw-current" className={labelClass}>{t.current}</label>
+          <input id="pw-current" name="current" type="password" required autoComplete="current-password" className={inputClass} />
+        </div>
+      )}
       <div>
         <label htmlFor="pw-new" className={labelClass}>{t.newPass}</label>
         <input id="pw-new" name="password" type="password" required minLength={10} autoComplete="new-password" aria-describedby="pw-help" className={inputClass} />

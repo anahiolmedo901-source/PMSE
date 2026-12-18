@@ -195,6 +195,9 @@ const es = {
     tooShort: "La contraseña debe tener al menos 10 caracteres.",
     saved: "Contraseña actualizada.",
     setFirst: "Pon una contraseña para tu cuenta.",
+    change: "Para cambiar tu contraseña, escribe primero la actual.",
+    current: "Contraseña actual",
+    wrongCurrent: "La contraseña actual no es correcta.",
   },
   users: {
     title: "Usuarios del panel",
@@ -437,6 +440,9 @@ const en: AdminDictionary = {
     tooShort: "The password must have at least 10 characters.",
     saved: "Password updated.",
     setFirst: "Set a password for your account.",
+    change: "To change your password, first enter the current one.",
+    current: "Current password",
+    wrongCurrent: "The current password is not correct.",
   },
   users: {
     title: "Panel users",

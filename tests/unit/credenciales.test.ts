@@ -57,3 +57,13 @@ describe("límite de intentos del login", () => {
     expect(tooManyFailures(`${key}-otra-ip`, 10, 60_000)).toBe(false);
   });
 });
+
+describe("IP del visitante", () => {
+  it("usa la dirección que agrega el proxy, no la que escribe el visitante", async () => {
+    const { clientIp } = await import("@/lib/rate-limit");
+    expect(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 203.0.113.9" }))).toBe("203.0.113.9");
+    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.9" }))).toBe("203.0.113.9");
+    expect(clientIp(new Headers({ "x-real-ip": "198.51.100.7" }))).toBe("198.51.100.7");
+    expect(clientIp(new Headers())).toBe("local");
+  });
+});
