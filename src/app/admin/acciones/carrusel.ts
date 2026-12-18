@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { CATALOG_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
+import { isImageInUse } from "@/lib/admin/fotos-en-uso";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { CATALOG_TAG } from "@/lib/catalog";
 
@@ -49,6 +50,7 @@ export async function saveSlide(_prev: ActionResult | null, form: FormData): Pro
 export async function toggleSlide(id: string, active: boolean) {
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return;
+  if (!z.uuid().safeParse(id).success || typeof active !== "boolean") return;
   await ctx.supabase.from("hero_slides").update({ is_active: active }).eq("id", id);
   updateTag(CATALOG_TAG);
 }
@@ -56,9 +58,10 @@ export async function toggleSlide(id: string, active: boolean) {
 export async function deleteSlide(id: string) {
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return;
+  if (!z.uuid().safeParse(id).success) return;
   const { data: slide } = await ctx.supabase.from("hero_slides").select("image_desktop").eq("id", id).maybeSingle();
   const { error } = await ctx.supabase.from("hero_slides").delete().eq("id", id);
-  if (!error && slide?.image_desktop?.startsWith("carrusel/")) {
+  if (!error && slide?.image_desktop?.startsWith("carrusel/") && !(await isImageInUse(ctx.supabase, slide.image_desktop))) {
     await ctx.supabase.storage.from("catalogo").remove([slide.image_desktop]);
   }
   updateTag(CATALOG_TAG);
@@ -76,7 +79,7 @@ export async function setSlideImage(id: string, path: string): Promise<ActionRes
   const { data: slide } = await ctx.supabase.from("hero_slides").select("image_desktop").eq("id", id).maybeSingle();
   const { error } = await ctx.supabase.from("hero_slides").update({ image_desktop: path, image_mobile: path }).eq("id", id);
   if (error) return { ok: false, error: t.prod.uploadError };
-  if (slide?.image_desktop?.startsWith("carrusel/") && slide.image_desktop !== path) {
+  if (slide?.image_desktop?.startsWith("carrusel/") && slide.image_desktop !== path && !(await isImageInUse(ctx.supabase, slide.image_desktop))) {
     await ctx.supabase.storage.from("catalogo").remove([slide.image_desktop]);
   }
   updateTag(CATALOG_TAG);

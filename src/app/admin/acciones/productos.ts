@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CATALOG_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
+import { isImageInUse } from "@/lib/admin/fotos-en-uso";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { CATALOG_TAG } from "@/lib/catalog";
 
@@ -153,7 +154,9 @@ export async function deleteProductImage(imageId: string): Promise<ActionResult>
   const { error } = await ctx.supabase.from("product_images").delete().eq("id", imageId);
   if (error) return { ok: false, error: t.common.error };
   // Las rutas que empiezan con "/" son fotos de /public; no están en Storage.
-  if (!image.path.startsWith("/")) await ctx.supabase.storage.from("catalogo").remove([image.path]);
+  if (!image.path.startsWith("/") && !(await isImageInUse(ctx.supabase, image.path))) {
+    await ctx.supabase.storage.from("catalogo").remove([image.path]);
+  }
   updateTag(CATALOG_TAG);
   return { ok: true };
 }
