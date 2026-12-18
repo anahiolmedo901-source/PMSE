@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CATALOG_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { addProductImageRow, archiveProductRow, deleteProductImageRow, saveProductRow, setMainImageRow } from "@/lib/admin/datos";
+import { addProductImageRow, archiveProductRow, deleteProductImageRow, isImageInUse, saveProductRow, setMainImageRow } from "@/lib/admin/datos";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { deleteStoredImage, ImageError, saveUploadedImage } from "@/lib/fotos";
 
@@ -156,7 +156,7 @@ export async function deleteProductImage(imageId: string): Promise<ActionResult>
   if (!z.uuid().safeParse(imageId).success) return { ok: false, error: t.common.error };
   const path = await deleteProductImageRow(imageId, ctx.user.id);
   if (!path) return { ok: false, error: t.common.error };
-  await deleteStoredImage(path);
+  if (!(await isImageInUse(path))) await deleteStoredImage(path);
   updateTag(CATALOG_TAG);
   return { ok: true };
 }

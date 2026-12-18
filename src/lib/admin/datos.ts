@@ -311,6 +311,21 @@ export async function addProductImageRow(productId: string, path: string, actor:
   await logChange(actor, "insert", "product_images", id, { product_id: productId, path });
 }
 
+/**
+ * ¿Alguna fila sigue usando esta foto? Las categorías reutilizan fotos de los equipos,
+ * así que antes de borrar el archivo hay que comprobar que nadie más lo muestra.
+ */
+export async function isImageInUse(path: string): Promise<boolean> {
+  const [row] = await query(
+    `SELECT 1 AS n FROM product_images WHERE path = ?
+     UNION ALL SELECT 1 FROM categories WHERE image_path = ?
+     UNION ALL SELECT 1 FROM hero_slides WHERE image_desktop = ? OR image_mobile = ?
+     LIMIT 1`,
+    [path, path, path, path],
+  );
+  return Boolean(row);
+}
+
 /** Borra la foto y devuelve su ruta (para borrar también el archivo). */
 export async function deleteProductImageRow(imageId: string, actor: string): Promise<string | null> {
   const [img] = await query("SELECT path FROM product_images WHERE id = ?", [imageId]);

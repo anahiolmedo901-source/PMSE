@@ -20,7 +20,9 @@ export const quoteRequestSchema = z.object({
         qty: z.number().int().min(1).max(99),
       }),
     )
-    .max(50),
+    .max(50)
+    // Un equipo una sola vez (con su cantidad), no repetido en varias líneas.
+    .refine((items) => new Set(items.map((i) => i.slug)).size === items.length),
   locale: z.enum(["es", "en"]),
   turnstileToken,
 });

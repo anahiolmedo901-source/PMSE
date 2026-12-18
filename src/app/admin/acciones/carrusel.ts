@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 import { CATALOG_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { deleteSlideRow, saveSlideRow, setSlideImageRow, toggleSlideRow } from "@/lib/admin/datos";
+import { deleteSlideRow, isImageInUse, saveSlideRow, setSlideImageRow, toggleSlideRow } from "@/lib/admin/datos";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { deleteStoredImage, ImageError, saveUploadedImage } from "@/lib/fotos";
 
@@ -50,7 +50,7 @@ export async function saveSlide(_prev: ActionResult | null, form: FormData): Pro
 export async function toggleSlide(id: string, active: boolean) {
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return;
-  if (!z.uuid().safeParse(id).success) return;
+  if (!z.uuid().safeParse(id).success || typeof active !== "boolean") return;
   await toggleSlideRow(id, active, ctx.user.id);
   updateTag(CATALOG_TAG);
 }
@@ -60,7 +60,7 @@ export async function deleteSlide(id: string) {
   if (!ctx) return;
   if (!z.uuid().safeParse(id).success) return;
   const image = await deleteSlideRow(id, ctx.user.id);
-  if (image?.startsWith("carrusel/")) await deleteStoredImage(image);
+  if (image?.startsWith("carrusel/") && !(await isImageInUse(image))) await deleteStoredImage(image);
   updateTag(CATALOG_TAG);
 }
 
@@ -79,12 +79,15 @@ export async function uploadSlideImage(id: string, form: FormData): Promise<Acti
     if (!(err instanceof ImageError)) console.error("[fotos]", err instanceof Error ? err.message : err);
     return { ok: false, error: t.prod.uploadError };
   }
-  const previous = await setSlideImageRow(id, path, ctx.user.id).catch(() => undefined);
+  const previous = await setSlideImageRow(id, path, ctx.user.id).catch((err: unknown) => {
+    console.error("[carrusel]", err instanceof Error ? err.message : err);
+    return undefined;
+  });
   if (previous === undefined) {
     await deleteStoredImage(path);
     return { ok: false, error: t.prod.uploadError };
   }
-  if (previous?.startsWith("carrusel/") && previous !== path) await deleteStoredImage(previous);
+  if (previous?.startsWith("carrusel/") && previous !== path && !(await isImageInUse(previous))) await deleteStoredImage(previous);
   updateTag(CATALOG_TAG);
   return { ok: true };
 }

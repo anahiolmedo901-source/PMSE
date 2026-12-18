@@ -5,6 +5,7 @@ import { saveQuoteMysql } from "@/lib/db/cotizaciones-mysql";
 import { isMysqlConfigured } from "@/lib/db/mysql";
 import { getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
 import { quoteToClient, quoteToStaff, type QuoteEmailData } from "@/lib/email/plantillas";
+import { readJsonBody } from "@/lib/leer-json";
 import { clientKey, isRateLimited } from "@/lib/rate-limit";
 import { site } from "@/lib/site";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -16,12 +17,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
-  }
+  const read = await readJsonBody(request);
+  if (!read.ok) return NextResponse.json({ error: read.status === 413 ? "too_large" : "invalid_json" }, { status: read.status });
+  const body = read.body;
 
   const parsed = quoteRequestSchema.safeParse(body);
   if (!parsed.success) {

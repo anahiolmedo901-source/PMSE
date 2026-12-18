@@ -21,8 +21,20 @@ const isPublished = createSlugChecker(async () => {
 
 const PRODUCT_PATH = /^\/(es|en)\/catalogo\/([^/]+)\/?$/;
 
+/** Una dirección mal escrita (por ejemplo %E0) cuenta como equipo inexistente: 404, no error 500. */
+function safeDecode(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return "";
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Dirección con caracteres mal codificados (%E0…): no existe. Sin esto, el servidor
+  // de Node responde error 500 al intentar leerla.
+  if (!safeDecode(pathname)) return new NextResponse("No encontrada", { status: 404 });
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminProxy(request);
   // Catálogo para PDF: ya trae el idioma al final (/imprimir/es).
   if (pathname.startsWith("/imprimir/")) return;
@@ -31,7 +43,7 @@ export async function proxy(request: NextRequest) {
   // Ficha de un equipo que no existe: 404 real. La ficha se envía en partes y, una vez
   // empezada, ya no podría cambiar el código de respuesta.
   const product = PRODUCT_PATH.exec(pathname);
-  if (product && !(await isPublished(decodeURIComponent(product[2])))) {
+  if (product && !(await isPublished(safeDecode(product[2])))) {
     const url = request.nextUrl.clone();
     url.pathname = `/${product[1]}/no-encontrado`;
     return NextResponse.rewrite(url, { status: 404 });
