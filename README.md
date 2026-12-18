@@ -66,19 +66,24 @@ Si cambias el catálogo en `src/data/catalog.ts`, regenera los datos semilla con
 
 Los cambios se ven en el sitio al momento (caché con la etiqueta `catalogo`).
 
-Perfiles (columna `role` de `profiles`): `admin` (administrador: todo) y `manager` (gerente: cotizaciones, productos, carrusel y secciones; sin Usuarios ni Ajustes). `null` = sin acceso (lo que recibe una cuenta nueva). La base de datos aplica los mismos permisos con RLS.
+Perfiles (columna `role` de la tabla `users` en MySQL): `admin` (administrador: todo) y `manager` (gerente: cotizaciones, productos, carrusel y secciones; sin Usuarios ni Ajustes). `NULL` = sin acceso.
+
+El panel necesita `DATABASE_URL` (MySQL / MariaDB). Las contraseñas se guardan cifradas con scrypt (nunca en texto) y la sesión dura 14 días en una cookie que solo viaja a `/admin`. Al cambiar la contraseña se cierran las demás sesiones de esa persona. Tras 10 intentos fallidos en 15 minutos desde la misma IP, el inicio de sesión se bloquea un rato.
 
 ### Dar acceso a alguien
 
-Lo normal es hacerlo desde **Panel → Usuarios**. Desde la terminal (por ejemplo, para el primer administrador):
+Lo normal es hacerlo desde **Panel → Usuarios**: genera un enlace de un solo uso (vence en 3 días) para que la persona ponga su contraseña. Si el correo está configurado se lo manda; si no, se copia y se le envía.
+
+Desde la terminal, para el primer administrador o si nadie puede entrar:
 
 ```bash
-npm run admin:acceso -- correo@empresa.com            # administrador
-npm run admin:acceso -- correo@empresa.com manager    # gerente
-npm run admin:acceso -- correo@empresa.com manager https://tu-dominio.com
+npm run admin:crear -- correo@empresa.com                       # administrador
+npm run admin:crear -- correo@empresa.com manager "Nombre"      # gerente
 ```
 
-Crea el usuario si no existe, le pone el perfil e imprime un enlace de un solo uso (vence en 1 hora) para poner su contraseña. La URL por defecto es `http://localhost:3000`, así que `npm run dev` debe estar corriendo. Usa las claves de `.env.local`.
+Pide la contraseña dos veces sin mostrarla. Si la cuenta ya existe le cambia la contraseña y el perfil. Usa `DATABASE_URL` de `.env.local`.
+
+«¿Olvidaste tu contraseña?» manda un enlace por correo (vence en 1 hora) cuando el correo está configurado; mientras no lo esté, un administrador da un enlace nuevo desde **Usuarios** (quitar acceso y volver a darlo).
 
 ## Correos y anti-spam
 

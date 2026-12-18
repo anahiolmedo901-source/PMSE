@@ -1,4 +1,4 @@
-import type { Role } from "./auth";
+import type { Role } from "./roles";
 
 export type RoleChangeError = "self" | "lastAdmin";
 

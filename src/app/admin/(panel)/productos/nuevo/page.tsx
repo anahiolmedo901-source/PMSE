@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ProductForm, type ProductFormValues } from "@/components/admin/ProductForm";
 import { PageHeader } from "@/components/admin/ui";
 import { CATALOG_ROLES, requireRole } from "@/lib/admin/auth";
+import { listCategoriesAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { createSessionClient } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Nuevo producto" };
 
@@ -14,9 +14,7 @@ export default async function NewProductPage() {
   await requireRole(CATALOG_ROLES);
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const supabase = await createSessionClient();
-  const { data: categories } = await supabase.from("categories").select("id, name_es, name_en").order("sort_order");
-  const cats = (categories ?? []).map((c) => ({ id: c.id, name: (lang === "en" && c.name_en) || c.name_es }));
+  const cats = (await listCategoriesAdmin()).map((c) => ({ id: c.id, name: (lang === "en" && c.name_en) || c.name_es }));
 
   const values: ProductFormValues = {
     slug: "",

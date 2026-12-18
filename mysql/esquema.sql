@@ -18,10 +18,36 @@ CREATE TABLE users (
   password_hash VARCHAR(255) NULL,
   full_name VARCHAR(160) NULL,
   role ENUM('admin', 'manager') NULL,
+  last_sign_in_at DATETIME(3) NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   PRIMARY KEY (id),
   UNIQUE KEY users_email_uq (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Sesiones abiertas del panel. La cookie lleva un código al azar; aquí solo se guarda
+-- su huella (SHA-256), así que quien vea la tabla no puede entrar con ella.
+CREATE TABLE sessions (
+  token_hash CHAR(64) NOT NULL,
+  user_id CHAR(36) NOT NULL,
+  expires_at DATETIME(3) NOT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (token_hash),
+  KEY sessions_user_idx (user_id),
+  CONSTRAINT sessions_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Enlaces de un solo uso para poner contraseña (invitación o «olvidé mi contraseña»).
+CREATE TABLE password_tokens (
+  token_hash CHAR(64) NOT NULL,
+  user_id CHAR(36) NOT NULL,
+  purpose ENUM('invite', 'recovery') NOT NULL,
+  expires_at DATETIME(3) NOT NULL,
+  used_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (token_hash),
+  KEY password_tokens_user_idx (user_id),
+  CONSTRAINT password_tokens_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------

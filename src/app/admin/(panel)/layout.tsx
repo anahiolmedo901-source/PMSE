@@ -1,8 +1,8 @@
 import { LangSwitch } from "@/components/admin/LangSwitch";
 import { Sidebar, type NavItem } from "@/components/admin/Sidebar";
 import { CATALOG_ROLES, QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
+import { countNewQuotes } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { createSessionClient } from "@/lib/supabase/session";
 
 export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
   const user = await requireRole();
@@ -12,15 +12,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
   const canCatalog = CATALOG_ROLES.includes(user.role);
   const canQuotes = QUOTE_ROLES.includes(user.role);
 
-  let newQuotes = 0;
-  if (canQuotes) {
-    const supabase = await createSessionClient();
-    const { count } = await supabase
-      .from("quote_requests")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "new");
-    newQuotes = count ?? 0;
-  }
+  const newQuotes = canQuotes ? await countNewQuotes() : 0;
 
   const items: NavItem[] = [
     { href: "/admin", label: t.nav.dash },

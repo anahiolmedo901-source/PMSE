@@ -3,7 +3,7 @@ import { InviteForm, UserRoleForm } from "@/components/admin/UsuariosForm";
 import { Badge, Card, PageHeader, formatDate } from "@/components/admin/ui";
 import { ADMIN_ROLES, requireRole } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { listPanelUsers } from "@/lib/admin/usuarios-datos";
+import { listUsers } from "@/lib/admin/datos";
 
 export const metadata: Metadata = { title: "Usuarios" };
 
@@ -11,7 +11,7 @@ export default async function UsersPage() {
   const me = await requireRole(ADMIN_ROLES);
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const users = await listPanelUsers();
+  const users = await listUsers();
   const roleOptions = [
     { value: "admin", label: t.roles.admin },
     { value: "manager", label: t.roles.manager },

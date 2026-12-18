@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, ButtonLink, Card, PageHeader } from "@/components/admin/ui";
 import { CATALOG_ROLES, requireRole } from "@/lib/admin/auth";
+import { listCategoriesAdmin, listProductsAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { createSessionClient } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Productos" };
 
@@ -11,17 +11,7 @@ export default async function ProductsPage() {
   await requireRole(CATALOG_ROLES);
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const supabase = await createSessionClient();
-
-  const [{ data: products }, { data: categories }] = await Promise.all([
-    supabase
-      .from("products")
-      .select("id, slug, sku, name_es, name_en, summary_en, status, featured, category_id, sort_order")
-      .is("deleted_at", null)
-      .order("status", { ascending: false })
-      .order("sort_order"),
-    supabase.from("categories").select("id, name_es, name_en"),
-  ]);
+  const [products, categories] = await Promise.all([listProductsAdmin(), listCategoriesAdmin()]);
   const catName = new Map((categories ?? []).map((c) => [c.id, (lang === "en" && c.name_en) || c.name_es]));
   const statusTone = { published: "ok", draft: "warn", archived: "muted" } as const;
 

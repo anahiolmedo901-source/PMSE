@@ -1,7 +1,7 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, locales } from "@/i18n/config";
 import { products as localProducts } from "@/data/catalog";
+import { SESSION_COOKIE } from "@/lib/admin/roles";
 import { mysqlPublishedSlugs } from "@/lib/db/catalogo-mysql";
 import { isMysqlConfigured } from "@/lib/db/mysql";
 import { createSlugChecker } from "@/lib/slugs-publicados";
@@ -49,31 +49,17 @@ export async function proxy(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-/** Panel: renueva la sesión de Supabase y manda al login a quien no la tiene. */
-async function adminProxy(request: NextRequest) {
+/**
+ * Panel: sin cookie de sesión → al login. Si la cookie existe, cada página revisa
+ * en la base que la sesión siga vigente y que el rol alcance (requireRole).
+ */
+function adminProxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublic = pathname === "/admin/login" || pathname.startsWith("/admin/auth/");
-  if (!isSupabaseConfigured) return isPublic ? NextResponse.next() : redirectTo(request, "/admin/login");
+  const hasSession = isMysqlConfigured && Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+  if (!hasSession && !isPublic) return redirectTo(request, "/admin/login");
 
-  let response = NextResponse.next({ request });
-  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
-        for (const { name, value } of list) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
-        for (const { name, value, options } of list) response.cookies.set(name, value, options);
-      },
-    },
-  });
-
-  const { data } = await supabase.auth.getUser();
-  if (!data.user && !isPublic) return redirectTo(request, "/admin/login");
-  if (data.user && pathname === "/admin/login" && !request.nextUrl.searchParams.has("error")) {
-    const to = redirectTo(request, "/admin");
-    for (const cookie of response.cookies.getAll()) to.cookies.set(cookie);
-    return to;
-  }
+  const response = NextResponse.next();
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }

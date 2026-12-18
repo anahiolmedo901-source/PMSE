@@ -20,3 +20,15 @@ export function isRateLimited(key: string, max = 5, windowMs = 10 * 60 * 1000) {
 export function clientKey(request: Request) {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 }
+
+/** Para el inicio de sesión: solo cuentan los intentos fallidos. */
+export function tooManyFailures(key: string, max: number, windowMs: number) {
+  const now = Date.now();
+  const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+  hits.set(key, recent);
+  return recent.length >= max;
+}
+
+export function recordFailure(key: string) {
+  hits.set(key, [...(hits.get(key) ?? []), Date.now()]);
+}

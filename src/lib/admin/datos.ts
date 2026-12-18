@@ -1,0 +1,499 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { getPool, json, query, transaction } from "@/lib/db/mysql";
+import { INVITE_HOURS, LINK_HOURS, newToken, SESSION_DAYS, tokenHash } from "./credenciales";
+import type { Role } from "./roles";
+
+/*
+ * Todo lo que el panel lee y escribe en MySQL / MariaDB.
+ * Los permisos se revisan antes (requireRole / guardAction); aquí solo van las consultas.
+ * Las fechas salen como texto ISO, igual que las entregaba Supabase.
+ */
+
+const iso = (d: Date | string | null) => (d === null ? null : new Date(d).toISOString());
+const isRole = (v: unknown): v is Role => v === "admin" || v === "manager";
+
+async function exec(sql: string, params: unknown[] = []) {
+  const [res] = await getPool().query<ResultSetHeader>(sql, params);
+  return res;
+}
+
+/** Historial de cambios del panel (lo que antes hacían los triggers de Supabase). */
+export async function logChange(actor: string | null, action: "insert" | "update" | "delete", table: string, rowId: string, data?: unknown) {
+  try {
+    await exec("INSERT INTO audit_log (actor, action, table_name, row_id, new_data) VALUES (?, ?, ?, ?, ?)", [
+      actor,
+      action,
+      table,
+      rowId,
+      data === undefined ? null : JSON.stringify(data),
+    ]);
+  } catch (err) {
+    // El historial nunca debe impedir guardar el cambio.
+    console.error("[historial]", err instanceof Error ? err.message : err);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Usuarios, sesiones y enlaces de un solo uso
+// ---------------------------------------------------------------------------
+
+export interface UserRecord {
+  id: string;
+  email: string;
+  name: string;
+  role: Role | null;
+  passwordHash: string | null;
+}
+
+function toUser(r: RowDataPacket): UserRecord {
+  return {
+    id: r.id,
+    email: r.email,
+    name: r.full_name || r.email,
+    role: isRole(r.role) ? r.role : null,
+    passwordHash: r.password_hash ?? null,
+  };
+}
+
+export async function findUserByEmail(email: string): Promise<UserRecord | null> {
+  const [row] = await query("SELECT id, email, full_name, role, password_hash FROM users WHERE email = ?", [email.toLowerCase()]);
+  return row ? toUser(row) : null;
+}
+
+export async function createSession(userId: string): Promise<{ token: string; expires: Date }> {
+  const token = newToken();
+  const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  await exec("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)", [tokenHash(token), userId, expires]);
+  await exec("UPDATE users SET last_sign_in_at = UTC_TIMESTAMP(3) WHERE id = ?", [userId]);
+  // De paso se limpian las sesiones vencidas.
+  await exec("DELETE FROM sessions WHERE expires_at < UTC_TIMESTAMP(3)");
+  return { token, expires };
+}
+
+export async function userForSession(token: string): Promise<UserRecord | null> {
+  const [row] = await query(
+    `SELECT u.id, u.email, u.full_name, u.role, NULL AS password_hash
+       FROM sessions s JOIN users u ON u.id = s.user_id
+      WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP(3)`,
+    [tokenHash(token)],
+  );
+  return row ? toUser(row) : null;
+}
+
+export async function deleteSession(token: string) {
+  await exec("DELETE FROM sessions WHERE token_hash = ?", [tokenHash(token)]);
+}
+
+/** Cambia la contraseña y cierra las demás sesiones de esa persona. */
+export async function setPassword(userId: string, passwordHash: string, keepToken?: string) {
+  await exec("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, userId]);
+  await exec("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?", [userId, keepToken ? tokenHash(keepToken) : ""]);
+}
+
+export async function createPasswordToken(userId: string, purpose: "invite" | "recovery"): Promise<string> {
+  const token = newToken();
+  const hours = purpose === "invite" ? INVITE_HOURS : LINK_HOURS;
+  await exec("UPDATE password_tokens SET used_at = UTC_TIMESTAMP(3) WHERE user_id = ? AND used_at IS NULL", [userId]);
+  await exec("INSERT INTO password_tokens (token_hash, user_id, purpose, expires_at) VALUES (?, ?, ?, ?)", [
+    tokenHash(token),
+    userId,
+    purpose,
+    new Date(Date.now() + hours * 60 * 60 * 1000),
+  ]);
+  return token;
+}
+
+/** Usa el enlace (una sola vez). Devuelve a quién pertenece, o null si venció o ya se usó. */
+export async function consumePasswordToken(token: string): Promise<string | null> {
+  return transaction(async (conn) => {
+    const [rows] = await conn.query<RowDataPacket[]>(
+      `SELECT user_id FROM password_tokens
+        WHERE token_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP(3) FOR UPDATE`,
+      [tokenHash(token)],
+    );
+    if (rows.length === 0) return null;
+    await conn.query("UPDATE password_tokens SET used_at = UTC_TIMESTAMP(3) WHERE token_hash = ?", [tokenHash(token)]);
+    return rows[0].user_id as string;
+  });
+}
+
+export interface PanelUserRow {
+  id: string;
+  email: string;
+  name: string;
+  role: Role | null;
+  lastSignIn: string | null;
+  createdAt: string;
+}
+
+export async function listUsers(): Promise<PanelUserRow[]> {
+  const rows = await query("SELECT id, email, full_name, role, last_sign_in_at, created_at FROM users");
+  return rows
+    .map((r) => ({
+      id: r.id as string,
+      email: (r.email as string).toLowerCase(),
+      name: (r.full_name as string | null) || "",
+      role: isRole(r.role) ? r.role : null,
+      lastSignIn: iso(r.last_sign_in_at),
+      createdAt: iso(r.created_at)!,
+    }))
+    .sort((a, b) => Number(b.role !== null) - Number(a.role !== null) || a.email.localeCompare(b.email));
+}
+
+/** Crea la cuenta (sin contraseña) o devuelve la que ya existe con ese correo. */
+export async function ensureUser(email: string): Promise<string> {
+  const existing = await findUserByEmail(email);
+  if (existing) return existing.id;
+  const id = randomUUID();
+  await exec("INSERT INTO users (id, email) VALUES (?, ?)", [id, email.toLowerCase()]);
+  return id;
+}
+
+export async function setUserRole(id: string, role: Role | null, actor: string) {
+  await exec("UPDATE users SET role = ? WHERE id = ?", [role, id]);
+  // Sin acceso: se cierran sus sesiones al momento.
+  if (!role) await exec("DELETE FROM sessions WHERE user_id = ?", [id]);
+  await logChange(actor, "update", "users", id, { role });
+}
+
+// ---------------------------------------------------------------------------
+// Catálogo
+// ---------------------------------------------------------------------------
+
+export async function listCategoriesAdmin() {
+  return (await query("SELECT id, name_es, name_en FROM categories ORDER BY sort_order, id")).map((c) => ({
+    id: c.id as string,
+    name_es: c.name_es as string,
+    name_en: c.name_en as string | null,
+  }));
+}
+
+export async function listProductsAdmin() {
+  return (
+    await query(
+      `SELECT id, slug, sku, name_es, name_en, summary_en, status, featured, category_id, sort_order
+         FROM products WHERE deleted_at IS NULL
+        ORDER BY FIELD(status, 'published', 'draft', 'archived'), sort_order, slug`,
+    )
+  ).map((p) => ({ ...p }) as {
+    id: string;
+    slug: string;
+    sku: string;
+    name_es: string;
+    name_en: string | null;
+    summary_en: string | null;
+    status: string;
+    featured: boolean;
+    category_id: string;
+  });
+}
+
+export async function getProductAdmin(id: string) {
+  const [p] = await query("SELECT * FROM products WHERE id = ? AND deleted_at IS NULL", [id]);
+  if (!p) return null;
+  const images = await query("SELECT id, path, sort_order FROM product_images WHERE product_id = ? ORDER BY sort_order", [id]);
+  return {
+    id: p.id as string,
+    slug: p.slug as string,
+    sku: p.sku as string,
+    category_id: p.category_id as string,
+    condition: p.condition as "new" | "refurbished" | "used",
+    availability: p.availability as "available" | "on_order" | "sold",
+    status: p.status as "draft" | "published" | "archived",
+    featured: Boolean(p.featured),
+    sort_order: p.sort_order as number,
+    name_es: p.name_es as string,
+    name_en: p.name_en as string | null,
+    summary_es: p.summary_es as string | null,
+    summary_en: p.summary_en as string | null,
+    specs_es: json<string[]>(p.specs_es, []),
+    specs_en: json<string[]>(p.specs_en, []),
+    apps_es: json<string[]>(p.apps_es, []),
+    apps_en: json<string[]>(p.apps_en, []),
+    incl_es: json<string[]>(p.incl_es, []),
+    incl_en: json<string[]>(p.incl_en, []),
+    kpis: json<Record<string, { es?: string; en?: string }>>(p.kpis, {}),
+    product_images: images.map((i) => ({ id: i.id as string, path: i.path as string, sort_order: i.sort_order as number })),
+  };
+}
+
+export interface ProductRow {
+  slug: string;
+  sku: string;
+  category_id: string;
+  condition: string;
+  availability: string;
+  status: string;
+  featured: boolean;
+  sort_order: number;
+  name_es: string;
+  name_en: string | null;
+  summary_es: string | null;
+  summary_en: string | null;
+  specs_es: string[];
+  specs_en: string[];
+  apps_es: string[];
+  apps_en: string[];
+  incl_es: string[];
+  incl_en: string[];
+  kpis: unknown;
+}
+
+const JSON_COLUMNS = new Set(["specs_es", "specs_en", "apps_es", "apps_en", "incl_es", "incl_en", "kpis"]);
+
+/** Guarda un producto. "duplicate" = ya hay otro con ese slug o SKU. */
+export async function saveProductRow(id: string | null, row: ProductRow, actor: string): Promise<{ id: string } | "duplicate"> {
+  const cols = Object.keys(row) as (keyof ProductRow)[];
+  const values = cols.map((c) => (JSON_COLUMNS.has(c) ? JSON.stringify(row[c]) : row[c]));
+  const isNew = !id;
+  try {
+    if (id) {
+      const res = await exec(`UPDATE products SET ${cols.map((c) => `\`${c}\` = ?`).join(", ")} WHERE id = ? AND deleted_at IS NULL`, [
+        ...values,
+        id,
+      ]);
+      if (res.affectedRows === 0) throw new Error("producto no encontrado");
+    } else {
+      id = randomUUID();
+      await exec(`INSERT INTO products (id, ${cols.map((c) => `\`${c}\``).join(", ")}) VALUES (?, ${cols.map(() => "?").join(", ")})`, [
+        id,
+        ...values,
+      ]);
+    }
+  } catch (err) {
+    if ((err as { errno?: number }).errno === 1062) return "duplicate";
+    throw err;
+  }
+  await logChange(actor, isNew ? "insert" : "update", "products", id, row);
+  return { id };
+}
+
+export async function archiveProductRow(id: string, actor: string) {
+  await exec("UPDATE products SET status = 'archived', featured = 0 WHERE id = ?", [id]);
+  await logChange(actor, "update", "products", id, { status: "archived" });
+}
+
+export async function addProductImageRow(productId: string, path: string, actor: string) {
+  const [last] = await query("SELECT MAX(sort_order) AS m FROM product_images WHERE product_id = ?", [productId]);
+  const id = randomUUID();
+  await exec("INSERT INTO product_images (id, product_id, path, sort_order) VALUES (?, ?, ?, ?)", [
+    id,
+    productId,
+    path,
+    ((last?.m as number | null) ?? -1) + 1,
+  ]);
+  await logChange(actor, "insert", "product_images", id, { product_id: productId, path });
+}
+
+/** Borra la foto y devuelve su ruta (para borrar también el archivo). */
+export async function deleteProductImageRow(imageId: string, actor: string): Promise<string | null> {
+  const [img] = await query("SELECT path FROM product_images WHERE id = ?", [imageId]);
+  if (!img) return null;
+  await exec("DELETE FROM product_images WHERE id = ?", [imageId]);
+  await logChange(actor, "delete", "product_images", imageId, { path: img.path });
+  return img.path as string;
+}
+
+/** Pone una foto como principal (la primera del orden). */
+export async function setMainImageRow(imageId: string, actor: string): Promise<boolean> {
+  const [img] = await query("SELECT product_id FROM product_images WHERE id = ?", [imageId]);
+  if (!img) return false;
+  const [first] = await query("SELECT MIN(sort_order) AS m FROM product_images WHERE product_id = ?", [img.product_id]);
+  await exec("UPDATE product_images SET sort_order = ? WHERE id = ?", [((first?.m as number | null) ?? 0) - 1, imageId]);
+  await logChange(actor, "update", "product_images", imageId, { main: true });
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Carrusel y secciones
+// ---------------------------------------------------------------------------
+
+export async function listSlidesAdmin() {
+  return (
+    await query("SELECT id, title_es, title_en, desc_es, desc_en, image_desktop, sort_order, is_active FROM hero_slides ORDER BY sort_order")
+  ).map((s) => ({ ...s, is_active: Boolean(s.is_active) }) as {
+    id: string;
+    title_es: string;
+    title_en: string | null;
+    desc_es: string | null;
+    desc_en: string | null;
+    image_desktop: string | null;
+    sort_order: number;
+    is_active: boolean;
+  });
+}
+
+export interface SlideRow {
+  title_es: string;
+  title_en: string | null;
+  desc_es: string | null;
+  desc_en: string | null;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export async function saveSlideRow(id: string | null, row: SlideRow, actor: string): Promise<string | null> {
+  const cols = Object.keys(row) as (keyof SlideRow)[];
+  const values = cols.map((c) => row[c]);
+  const isNew = !id;
+  if (id) {
+    const [exists] = await query("SELECT id FROM hero_slides WHERE id = ?", [id]);
+    if (!exists) return null;
+    await exec(`UPDATE hero_slides SET ${cols.map((c) => `\`${c}\` = ?`).join(", ")} WHERE id = ?`, [...values, id]);
+  } else {
+    id = randomUUID();
+    await exec(`INSERT INTO hero_slides (id, ${cols.map((c) => `\`${c}\``).join(", ")}) VALUES (?, ${cols.map(() => "?").join(", ")})`, [
+      id,
+      ...values,
+    ]);
+  }
+  await logChange(actor, isNew ? "insert" : "update", "hero_slides", id, row);
+  return id;
+}
+
+export async function toggleSlideRow(id: string, active: boolean, actor: string) {
+  await exec("UPDATE hero_slides SET is_active = ? WHERE id = ?", [active, id]);
+  await logChange(actor, "update", "hero_slides", id, { is_active: active });
+}
+
+/** Borra la diapositiva y devuelve la ruta de su imagen. */
+export async function deleteSlideRow(id: string, actor: string): Promise<string | null> {
+  const [slide] = await query("SELECT image_desktop FROM hero_slides WHERE id = ?", [id]);
+  await exec("DELETE FROM hero_slides WHERE id = ?", [id]);
+  await logChange(actor, "delete", "hero_slides", id);
+  return (slide?.image_desktop as string | null) ?? null;
+}
+
+/** Cambia la imagen y devuelve la anterior. undefined = la diapositiva no existe. */
+export async function setSlideImageRow(id: string, path: string, actor: string): Promise<string | null | undefined> {
+  const [slide] = await query("SELECT image_desktop FROM hero_slides WHERE id = ?", [id]);
+  if (!slide) return undefined;
+  await exec("UPDATE hero_slides SET image_desktop = ?, image_mobile = ? WHERE id = ?", [path, path, id]);
+  await logChange(actor, "update", "hero_slides", id, { image_desktop: path });
+  return (slide.image_desktop as string | null) ?? null;
+}
+
+export async function listSectionsAdmin() {
+  return (await query("SELECT `key`, is_visible, sort_order FROM page_sections ORDER BY sort_order")).map((r) => ({
+    key: r.key as string,
+    is_visible: Boolean(r.is_visible),
+  }));
+}
+
+export async function setSectionVisibleRow(key: string, visible: boolean, actor: string) {
+  await exec("UPDATE page_sections SET is_visible = ? WHERE `key` = ?", [visible, key]);
+  await logChange(actor, "update", "page_sections", key, { is_visible: visible });
+}
+
+// ---------------------------------------------------------------------------
+// Cotizaciones
+// ---------------------------------------------------------------------------
+
+async function itemsFor(quoteIds: string[]) {
+  if (quoteIds.length === 0) return new Map<string, RowDataPacket[]>();
+  const rows = await query(
+    `SELECT i.id, i.quote_id, i.product_name, i.sku, i.qty, p.id AS product_id, p.slug AS product_slug
+       FROM quote_items i LEFT JOIN products p ON p.id = i.product_id
+      WHERE i.quote_id IN (?) ORDER BY i.product_name`,
+    [quoteIds],
+  );
+  const map = new Map<string, RowDataPacket[]>();
+  for (const r of rows) map.set(r.quote_id, [...(map.get(r.quote_id) ?? []), r]);
+  return map;
+}
+
+export async function listQuotesAdmin(status?: string, limit = 200) {
+  const rows = await query(
+    `SELECT id, folio, name, company, phone, status, created_at FROM quote_requests
+      ${status ? "WHERE status = ?" : ""} ORDER BY created_at DESC LIMIT ?`,
+    status ? [status, limit] : [limit],
+  );
+  const items = await itemsFor(rows.map((r) => r.id));
+  return rows.map((r) => ({
+    id: r.id as string,
+    folio: r.folio as string,
+    name: r.name as string,
+    company: r.company as string,
+    phone: r.phone as string,
+    status: r.status as string,
+    created_at: iso(r.created_at)!,
+    quote_items: (items.get(r.id) ?? []).map((i) => ({ product_name: i.product_name as string, qty: i.qty as number })),
+  }));
+}
+
+export async function getQuoteAdmin(id: string) {
+  const [q] = await query("SELECT * FROM quote_requests WHERE id = ?", [id]);
+  if (!q) return null;
+  const items = (await itemsFor([id])).get(id) ?? [];
+  return {
+    ...(q as Record<string, unknown>),
+    created_at: iso(q.created_at)!,
+    updated_at: iso(q.updated_at)!,
+    quote_items: items.map((i) => ({
+      id: i.id as string,
+      product_name: i.product_name as string,
+      sku: i.sku as string | null,
+      qty: i.qty as number,
+      products: i.product_id ? { id: i.product_id as string, slug: i.product_slug as string } : null,
+    })),
+  } as unknown as {
+    id: string;
+    folio: string;
+    name: string;
+    company: string;
+    client_type: string;
+    email: string;
+    phone: string;
+    notes: string | null;
+    locale: string;
+    status: string;
+    internal_notes: string | null;
+    created_at: string;
+    quote_items: { id: string; product_name: string; sku: string | null; qty: number; products: { id: string; slug: string } | null }[];
+  };
+}
+
+export async function updateQuoteRow(id: string, status: string, internalNotes: string | null, actor: string) {
+  await exec("UPDATE quote_requests SET status = ?, internal_notes = ? WHERE id = ?", [status, internalNotes, id]);
+  await logChange(actor, "update", "quote_requests", id, { status });
+}
+
+export async function countNewQuotes(): Promise<number> {
+  const [r] = await query("SELECT COUNT(*) AS n FROM quote_requests WHERE status = 'new'");
+  return Number(r?.n ?? 0);
+}
+
+/** Datos del resumen (dashboard). */
+export async function dashboardData(withQuotes: boolean) {
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const [products, [slides], quotes30, recent, newCount] = await Promise.all([
+    query("SELECT name_en, summary_en FROM products WHERE status = 'published' AND deleted_at IS NULL"),
+    query("SELECT COUNT(*) AS n FROM hero_slides WHERE is_active = 1"),
+    withQuotes ? query("SELECT status, created_at FROM quote_requests WHERE created_at >= ?", [since]) : Promise.resolve([]),
+    withQuotes ? listQuotesAdmin(undefined, 5) : Promise.resolve([]),
+    withQuotes ? countNewQuotes() : Promise.resolve(0),
+  ]);
+  return {
+    products: products.map((p) => ({ name_en: p.name_en as string | null, summary_en: p.summary_en as string | null })),
+    activeSlides: Number(slides?.n ?? 0),
+    quotes30: quotes30.map((q) => ({ status: q.status as string, created_at: iso(q.created_at)! })),
+    recent,
+    newCount,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Ajustes
+// ---------------------------------------------------------------------------
+
+export async function getNotifyEmailsSetting(): Promise<string[]> {
+  const [row] = await query("SELECT notify_emails FROM site_settings WHERE id = 1");
+  return json<string[]>(row?.notify_emails, []);
+}
+
+export async function saveNotifyEmailsSetting(emails: string[], actor: string) {
+  await exec("UPDATE site_settings SET notify_emails = ? WHERE id = 1", [JSON.stringify(emails)]);
+  await logChange(actor, "update", "site_settings", "1", { notify_emails: emails });
+}

@@ -4,7 +4,9 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 import { CATALOG_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
+import { deleteSlideRow, saveSlideRow, setSlideImageRow, toggleSlideRow } from "@/lib/admin/datos";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { deleteStoredImage } from "@/lib/fotos";
 
 const optional = (max: number) =>
   z
@@ -38,33 +40,31 @@ export async function saveSlide(_prev: ActionResult | null, form: FormData): Pro
   if (!parsed.success) return { ok: false, error: t.common.error };
 
   const id = String(form.get("id") ?? "");
-  const { data, error } = id
-    ? await ctx.supabase.from("hero_slides").update(parsed.data).eq("id", id).select("id").single()
-    : await ctx.supabase.from("hero_slides").insert(parsed.data).select("id").single();
-  if (error) return { ok: false, error: t.common.error };
+  if (id && !z.uuid().safeParse(id).success) return { ok: false, error: t.common.error };
+  const saved = await saveSlideRow(id || null, parsed.data, ctx.user.id).catch(() => null);
+  if (!saved) return { ok: false, error: t.common.error };
   updateTag(CATALOG_TAG);
-  return { ok: true, message: t.common.saved, id: data.id };
+  return { ok: true, message: t.common.saved, id: saved };
 }
 
 export async function toggleSlide(id: string, active: boolean) {
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return;
-  await ctx.supabase.from("hero_slides").update({ is_active: active }).eq("id", id);
+  if (!z.uuid().safeParse(id).success) return;
+  await toggleSlideRow(id, active, ctx.user.id);
   updateTag(CATALOG_TAG);
 }
 
 export async function deleteSlide(id: string) {
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return;
-  const { data: slide } = await ctx.supabase.from("hero_slides").select("image_desktop").eq("id", id).maybeSingle();
-  const { error } = await ctx.supabase.from("hero_slides").delete().eq("id", id);
-  if (!error && slide?.image_desktop?.startsWith("carrusel/")) {
-    await ctx.supabase.storage.from("catalogo").remove([slide.image_desktop]);
-  }
+  if (!z.uuid().safeParse(id).success) return;
+  const image = await deleteSlideRow(id, ctx.user.id);
+  if (image?.startsWith("carrusel/")) await deleteStoredImage(image);
   updateTag(CATALOG_TAG);
 }
 
-/** Guarda la imagen que el navegador ya subió a Storage y borra la anterior. */
+/** Guarda la imagen que ya se subió y borra la anterior. */
 export async function setSlideImage(id: string, path: string): Promise<ActionResult> {
   const t = getAdminDictionary(await getAdminLang());
   const ctx = await guardAction(CATALOG_ROLES);
@@ -73,12 +73,9 @@ export async function setSlideImage(id: string, path: string): Promise<ActionRes
     return { ok: false, error: t.prod.uploadError };
   }
 
-  const { data: slide } = await ctx.supabase.from("hero_slides").select("image_desktop").eq("id", id).maybeSingle();
-  const { error } = await ctx.supabase.from("hero_slides").update({ image_desktop: path, image_mobile: path }).eq("id", id);
-  if (error) return { ok: false, error: t.prod.uploadError };
-  if (slide?.image_desktop?.startsWith("carrusel/") && slide.image_desktop !== path) {
-    await ctx.supabase.storage.from("catalogo").remove([slide.image_desktop]);
-  }
+  const previous = await setSlideImageRow(id, path, ctx.user.id);
+  if (previous === undefined) return { ok: false, error: t.prod.uploadError };
+  if (previous?.startsWith("carrusel/") && previous !== path) await deleteStoredImage(previous);
   updateTag(CATALOG_TAG);
   return { ok: true };
 }

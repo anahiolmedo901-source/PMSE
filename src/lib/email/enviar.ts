@@ -1,6 +1,6 @@
 import "server-only";
-import { createServiceClient } from "@/lib/supabase/server";
-import { listPanelUsers } from "@/lib/admin/usuarios-datos";
+import { getNotifyEmailsSetting, listUsers } from "@/lib/admin/datos";
+import { isMysqlConfigured } from "@/lib/db/mysql";
 import { mergeRecipients } from "./destinatarios";
 
 /*
@@ -66,13 +66,13 @@ export async function sendEmail(email: Email, label: string): Promise<boolean> {
  * y gerentes con acceso, más los correos extra de Panel → Ajustes, sin repetir.
  */
 export async function getNotifyEmails(): Promise<string[]> {
-  const db = createServiceClient();
-  if (!db) return [];
-  const [users, settings] = await Promise.all([
-    listPanelUsers(),
-    db.from("site_settings").select("notify_emails").maybeSingle(),
-  ]);
-  if (settings.error) console.error(`[correo] no se pudieron leer los correos extra: ${settings.error.message}`);
-  const staff = users.filter((u) => u.role !== null).map((u) => u.email);
-  return mergeRecipients(staff, (settings.data?.notify_emails as string[] | undefined) ?? []);
+  if (!isMysqlConfigured) return [];
+  try {
+    const [users, extra] = await Promise.all([listUsers(), getNotifyEmailsSetting()]);
+    const staff = users.filter((u) => u.role !== null).map((u) => u.email);
+    return mergeRecipients(staff, extra);
+  } catch (err) {
+    console.error("[correo] no se pudieron leer los destinatarios", err instanceof Error ? err.message : err);
+    return [];
+  }
 }

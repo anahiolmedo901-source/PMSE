@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { SectionToggle } from "@/components/admin/SectionToggle";
 import { PageHeader } from "@/components/admin/ui";
 import { CATALOG_ROLES, requireRole } from "@/lib/admin/auth";
+import { listSectionsAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { HOME_SECTIONS } from "@/lib/catalog";
-import { createSessionClient } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Secciones" };
 
@@ -12,9 +12,7 @@ export default async function SectionsPage() {
   await requireRole(CATALOG_ROLES);
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const supabase = await createSessionClient();
-  const { data } = await supabase.from("page_sections").select("key, is_visible, sort_order").order("sort_order");
-  const rows = (data ?? []).filter((r) => (HOME_SECTIONS as readonly string[]).includes(r.key));
+  const rows = (await listSectionsAdmin()).filter((r) => (HOME_SECTIONS as readonly string[]).includes(r.key));
 
   return (
     <section className="flex flex-col gap-gutter-md">
