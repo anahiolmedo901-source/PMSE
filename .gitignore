@@ -54,3 +54,9 @@ supabase/.temp/
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Datos exportados para MySQL: llevan datos de clientes (npm run mysql:exportar)
+/mysql/datos*.sql
+
+# Fotos subidas desde el panel (versión Hostinger)
+/uploads/
