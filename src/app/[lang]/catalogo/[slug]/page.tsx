@@ -10,7 +10,6 @@ import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getProduct, listProductSlugs, listRelatedProducts } from "@/lib/catalog";
 import { alternatesFor, openGraphFor } from "@/lib/seo";
-import { site } from "@/lib/site";
 
 /*
  * La ficha entera depende del equipo de la URL y debe responder 404 real si no existe,
@@ -68,7 +67,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
         : product.condition === "refurbished"
           ? "https://schema.org/RefurbishedCondition"
           : "https://schema.org/UsedCondition",
-    brand: { "@type": "Organization", name: site.company },
+    // Sin "brand": PMSE vende equipos de otras marcas y no debe figurar como fabricante.
   };
 
   return (

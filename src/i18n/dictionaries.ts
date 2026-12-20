@@ -73,10 +73,10 @@ const es = {
     more: "Ver productos",
     info: "Solicitar información",
     items: [
-      { id: "max-life", name: "Max-Life", desc: "Herramientas y accesorios para limpieza de drenaje y varillado." },
-      { id: "pipehunter", name: "PipeHunter", desc: "Hidrolavadores, camiones combinados y equipos para servidumbres." },
-      { id: "spider", name: "Spider", desc: "Podadoras de control remoto para taludes y parques solares." },
-      { id: "dig-pig", name: "Dig Pig", desc: "Herramientas para hidroexcavación." },
+      { id: "max-life", name: "Max-Life™", desc: "Herramientas y accesorios para limpieza de drenaje y varillado." },
+      { id: "pipehunter", name: "PipeHunter™", desc: "Hidrolavadores, camiones combinados y equipos para servidumbres." },
+      { id: "spider", name: "Spider™", desc: "Podadoras de control remoto para taludes y parques solares." },
+      { id: "dig-pig", name: "Dig Pig™", desc: "Herramientas para hidroexcavación." },
     ],
   },
   catalog: {
@@ -172,6 +172,8 @@ const es = {
   footer: {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
     tagline: "Venta y servicio de todo equipo de drenaje, limpieza e inspección.",
+    trademarks:
+      "Vactor®, Vac-Con®, Camel®, Aquatech®, Honda®, Freightliner® y las demás marcas y nombres de productos que aparecen en este sitio pertenecen a sus respectivos dueños y se mencionan solo para identificar productos o indicar compatibilidad. PMSE no está afiliada a esos fabricantes ni cuenta con su patrocinio, salvo las marcas que distribuye.",
     links: "Enlaces",
     contact: "Contacto",
   },
@@ -255,10 +257,10 @@ const en: Dictionary = {
     more: "View products",
     info: "Request information",
     items: [
-      { id: "max-life", name: "Max-Life", desc: "Sewer cleaning and rodding tools and accessories." },
-      { id: "pipehunter", name: "PipeHunter", desc: "Sewer jetters, combination trucks and easement units." },
-      { id: "spider", name: "Spider", desc: "Remote-controlled slope and solar field mowers." },
-      { id: "dig-pig", name: "Dig Pig", desc: "Hydro-excavation tools." },
+      { id: "max-life", name: "Max-Life™", desc: "Sewer cleaning and rodding tools and accessories." },
+      { id: "pipehunter", name: "PipeHunter™", desc: "Sewer jetters, combination trucks and easement units." },
+      { id: "spider", name: "Spider™", desc: "Remote-controlled slope and solar field mowers." },
+      { id: "dig-pig", name: "Dig Pig™", desc: "Hydro-excavation tools." },
     ],
   },
   catalog: {
@@ -354,6 +356,8 @@ const en: Dictionary = {
   footer: {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
     tagline: "Sales and services for all sewer, cleaning and inspection equipment.",
+    trademarks:
+      "Vactor®, Vac-Con®, Camel®, Aquatech®, Honda®, Freightliner® and all other trademarks and product names on this site belong to their respective owners and are used only to identify products or indicate compatibility. PMSE is not affiliated with or sponsored by those manufacturers, except for the brands it distributes.",
     links: "Links",
     contact: "Contact",
   },
