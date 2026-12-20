@@ -136,6 +136,7 @@ export default async function CatalogoImprimible({ params }: PageProps<"/imprimi
             ))}
           </div>
           <p className={s.note}>{x.brandsNote}</p>
+          <p className={s.note}>{t.footer.trademarks}</p>
         </div>
         <Pie lang={lang} t={t} pagina={3} />
       </section>
