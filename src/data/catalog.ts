@@ -84,7 +84,7 @@ export const categories: Category[] = [
     id: "vactor",
     order: 3,
     tag: { es: "Categoría 03 · Combinados", en: "Category 03 · Combination" },
-    name: { es: "Equipos tipo Vactor", en: "Vactor-Style Combo Trucks" },
+    name: { es: "Camiones combinados (succión e hidrolavado)", en: "Combination Sewer Trucks" },
     image: "sitio/categoria-vactor.webp",
   },
   {
@@ -122,12 +122,12 @@ export const products: Product[] = [
       pressure: both("3,000 PSI"),
       flow: both("80 GPM"),
       capacity: both("11 YD³"),
-      format: both("Freightliner 114SD"),
+      format: both("Freightliner® 114SD"),
     },
     // Imagen de referencia (Wikimedia Commons, libre de derechos) hasta tener fotos del equipo real.
     images: ["productos/referencia/vac-con-v311hna-1.webp"],
     es: {
-      name: "Vac-Con V311HNA Combinado",
+      name: "Vac-Con® V311HNA Combinado",
       summary:
         "Camión combinado municipal con bomba triplex certificada y pluma telescópica de succión.",
       specs: [
@@ -147,7 +147,7 @@ export const products: Product[] = [
       ],
     },
     en: {
-      name: "Vac-Con V311HNA Combination Truck",
+      name: "Vac-Con® V311HNA Combination Truck",
       summary:
         "Municipal combination truck with certified triplex pump and telescoping vacuum boom.",
       specs: [

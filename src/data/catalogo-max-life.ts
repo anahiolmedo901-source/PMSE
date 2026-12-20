@@ -9,7 +9,7 @@ import type { Category, Product, ProductText } from "./catalog";
  * (la primera es la principal).
  */
 
-const MARCA = { es: "Marca: Max-Life", en: "Brand: Max-Life" };
+const MARCA = { es: "Marca: Max-Life™", en: "Brand: Max-Life™" };
 
 /** Las herramientas no tienen presión, caudal ni capacidad: la ficha y la tarjeta ocultan los datos vacíos. */
 const sinDatos: Product["kpis"] = {
@@ -46,14 +46,14 @@ export const maxLifeCategories: Category[] = [
   {
     id: "herramientas",
     order: 7,
-    tag: { es: "Categoría 07 · Max-Life", en: "Category 07 · Max-Life" },
+    tag: { es: "Categoría 07 · Max-Life™", en: "Category 07 · Max-Life™" },
     name: { es: "Herramientas para pozos y limpieza", en: "Manhole & Cleaning Tools" },
     image: "productos/max-life/canasta-atrapa-escombros-malla-1.webp",
   },
   {
     id: "varillado",
     order: 8,
-    tag: { es: "Categoría 08 · Max-Life", en: "Category 08 · Max-Life" },
+    tag: { es: "Categoría 08 · Max-Life™", en: "Category 08 · Max-Life™" },
     name: { es: "Equipo de varillado y cortadores", en: "Sewer Rodding Equipment" },
     image: "productos/max-life/varilladora-de-gasolina-1.webp",
   },
@@ -681,11 +681,11 @@ export const maxLifeProducts: Product[] = [
     category: "varillado",
     fotos: 2,
     es: {
-      name: "Varilladora de gasolina Max-Life",
+      name: "Varilladora de gasolina Max-Life™",
       summary: "Unidad de varillado con motor a gasolina y Speedi-Chuck para destapar líneas con varilla seccional.",
       specs: [
         "Motor de 3 HP: MPD-3; 6.5 HP: MPD-6.5; 8 HP: MPD-8",
-        "Unidad motriz Honda de 5 HP: HEA-5",
+        "Unidad motriz Honda® de 5 HP: HEA-5",
         "Kit de 4 ruedas: M4W; Speedi-Drive adicional: MFS-1",
         'Ajuste del Speedi-Chuck para varilla de 3/8": MCC-2',
       ],
@@ -693,11 +693,11 @@ export const maxLifeProducts: Product[] = [
       incl: ["Unidad motriz con Speedi-Chuck"],
     },
     en: {
-      name: "Max-Life Gasoline Rodding Machine",
+      name: "Max-Life™ Gasoline Rodding Machine",
       summary: "Gas-powered rodding unit with Speedi-Chuck to clear lines with sectional rods.",
       specs: [
         "3 HP: MPD-3; 6.5 HP: MPD-6.5; 8 HP: MPD-8",
-        "Honda 5 HP engine drive unit: HEA-5",
+        "Honda® 5 HP engine drive unit: HEA-5",
         "4-wheel add-on: M4W; add-on Speedi Drive: MFS-1",
         'Speedi-Chuck adjustment for 3/8" rods: MCC-2',
       ],

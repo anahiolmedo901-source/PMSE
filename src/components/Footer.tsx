@@ -38,6 +38,9 @@ export async function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
       <p className="mx-auto mt-gutter-lg max-w-7xl border-t border-graphite px-gutter-md pt-gutter-md font-body text-body-md text-on-carbony/60 md:px-page-margin">
         © {year} {t.footer.rights}
       </p>
+      <p className="mx-auto mt-2 max-w-7xl px-gutter-md font-body text-xs font-normal leading-relaxed text-on-carbony/55 md:px-page-margin">
+        {t.footer.trademarks}
+      </p>
     </footer>
   );
 }

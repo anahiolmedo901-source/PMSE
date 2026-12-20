@@ -47,7 +47,7 @@ test.describe("catálogo y cotización", () => {
     await cart.getByRole("button", { name: "Aumentar cantidad" }).click();
     await cart.getByRole("link", { name: "Solicitar cotización" }).click();
     await expect(page).toHaveURL(/\/es\/cotizacion$/);
-    await expect(page.getByRole("link", { name: "Vac-Con V311HNA Combinado" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Vac-Con® V311HNA Combinado" })).toBeVisible();
 
     await page.getByLabel(/Nombre completo/).fill("Ana Pérez");
     await page.getByLabel(/Empresa/).fill("Ciudad de Prueba");
