@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 /** /sitemap.xml: páginas públicas en los dos idiomas, con sus versiones hreflang. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await listProductSlugs();
-  const paths = ["", "/catalogo", "/contacto", ...slugs.map((s) => `/catalogo/${s}`)];
+  const paths = ["", "/catalogo", "/contacto", "/privacidad", ...slugs.map((s) => `/catalogo/${s}`)];
 
   return paths.flatMap((path) => {
     const languages = {
