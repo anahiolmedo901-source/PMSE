@@ -149,6 +149,8 @@ const es = {
     error: "No se pudo enviar. Revisa los campos marcados o llámanos al 310-400-7911.",
     captcha: "Confirma la casilla de verificación y vuelve a enviar.",
     unavailable: "El envío en línea no está disponible ahora. Llámanos al 310-400-7911.",
+    privacyNote: "Usamos tus datos solo para responder tu solicitud. Consulta nuestro",
+    privacyLink: "Aviso de privacidad",
   },
   contact: {
     kicker: "Atención directa en patio",
@@ -168,6 +170,8 @@ const es = {
     error: "No se pudo enviar. Revisa los campos o llámanos.",
     captcha: "Confirma la casilla de verificación y vuelve a enviar.",
     unavailable: "El envío en línea no está disponible ahora. Llámanos al 310-400-7911.",
+    privacyNote: "Usamos tus datos solo para responder tu solicitud. Consulta nuestro",
+    privacyLink: "Aviso de privacidad",
   },
   footer: {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
@@ -175,6 +179,7 @@ const es = {
     trademarks:
       "Vactor®, Vac-Con®, Camel®, Aquatech®, Honda®, Freightliner® y las demás marcas y nombres de productos que aparecen en este sitio pertenecen a sus respectivos dueños y se mencionan solo para identificar productos o indicar compatibilidad. PMSE no está afiliada a esos fabricantes ni cuenta con su patrocinio, salvo las marcas que distribuye.",
     links: "Enlaces",
+    privacy: "Aviso de privacidad",
     contact: "Contacto",
   },
   floating: {
@@ -333,6 +338,8 @@ const en: Dictionary = {
     error: "We could not send it. Check the highlighted fields or call us at 310-400-7911.",
     captcha: "Complete the verification checkbox and send again.",
     unavailable: "Online sending is not available right now. Call us at 310-400-7911.",
+    privacyNote: "We only use your information to answer your request. See our",
+    privacyLink: "Privacy Policy",
   },
   contact: {
     kicker: "Direct yard support",
@@ -352,6 +359,8 @@ const en: Dictionary = {
     error: "We could not send it. Check the fields or call us.",
     captcha: "Complete the verification checkbox and send again.",
     unavailable: "Online sending is not available right now. Call us at 310-400-7911.",
+    privacyNote: "We only use your information to answer your request. See our",
+    privacyLink: "Privacy Policy",
   },
   footer: {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
@@ -359,6 +368,7 @@ const en: Dictionary = {
     trademarks:
       "Vactor®, Vac-Con®, Camel®, Aquatech®, Honda®, Freightliner® and all other trademarks and product names on this site belong to their respective owners and are used only to identify products or indicate compatibility. PMSE is not affiliated with or sponsored by those manufacturers, except for the brands it distributes.",
     links: "Links",
+    privacy: "Privacy Policy",
     contact: "Contact",
   },
   floating: {

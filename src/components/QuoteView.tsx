@@ -205,6 +205,13 @@ export function QuoteView({ lang, products, t }: Props) {
             {status.reason === "captcha" ? t.quote.captcha : status.reason === "unavailable" ? t.quote.unavailable : t.quote.error}
           </p>
         )}
+        <p className="font-body text-body-md text-on-surface-variant sm:col-span-2">
+          {t.quote.privacyNote}{" "}
+          <Link href={`/${lang}/privacidad`} className="text-primary underline hover:no-underline">
+            {t.quote.privacyLink}
+          </Link>
+          .
+        </p>
         <div className="flex justify-end sm:col-span-2">
           <button
             type="submit"
