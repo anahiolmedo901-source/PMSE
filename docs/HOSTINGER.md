@@ -1,6 +1,6 @@
 # Publicar PMSE en Hostinger
 
-Guía para subir la versión MySQL del sitio (rama `feat/pmse-mysql-hostinger`) a un plan de Hostinger con Node.js (Business o superior). Antes, conviene haberla probado en tu computadora con [XAMPP.md](XAMPP.md).
+Guía para subir la versión MySQL del sitio (rama `main`) a un plan de Hostinger con Node.js (Business o superior). Antes, conviene haberla probado en tu computadora con [XAMPP.md](XAMPP.md).
 
 Plan de cambio, sin dejar el sitio caído:
 
@@ -50,12 +50,12 @@ Si phpMyAdmin dice que el archivo es muy grande, comprímelo en `.zip` y súbelo
 
 ## 3. Crear la app en Hostinger
 
-En hPanel → **Sitios web** → **Agregar sitio web** → **Node.js Web App** → importar desde **GitHub**:
+En hPanel → **Sitios web** → **Agregar sitio web** → **Node.js Web App** → importar desde **GitHub**. Tiene que ser «Node.js Web App»: el despliegue Git de un sitio normal (PHP) solo copia los archivos a `public_html` y no tiene variables de entorno.
 
 | Ajuste | Valor |
 | --- | --- |
 | Repositorio | `anahiolmedo901-source/PMSE` |
-| Rama | `feat/pmse-mysql-hostinger` (más adelante, `main`) |
+| Rama | `main` |
 | Tipo de app / framework | Next.js |
 | Versión de Node | 22 (el proyecto la pide en `package.json`) |
 | Script de compilación | `build` |
@@ -172,6 +172,7 @@ Los registros están en el panel del sitio: **Despliegues** (la compilación) y 
 | --- | --- |
 | La compilación falla con `ECONNREFUSED` o «Access denied» | `DATABASE_URL`: usuario, contraseña, nombre de la base, `127.0.0.1` y puerto `3306`. La base tiene que estar importada antes de publicar. |
 | La compilación falla con «Failed to collect page data» | Lo mismo: la compilación no pudo leer la base. |
+| La compilación falla con «Node.js worker processes could not connect to Turbopack» (`ECONNREFUSED 127.0.0.1`) | Ya resuelto en `next.config.ts` con `turbopackPluginRuntimeStrategy: "workerThreads"`; si vuelve a salir, revisa que ese ajuste siga ahí. |
 | El sitio no abre o da error 503 | Registros de ejecución. Casi siempre falta una variable o tiene un error. |
 | Faltan fotos | Que estén en `UPLOADS_DIR` con sus carpetas (`productos/…`, `sitio/…`), no dentro de otra carpeta `uploads`. |
 | Las fotos subidas desaparecen al volver a publicar | `UPLOADS_DIR` está dentro de la app. Muévela fuera de `hbuilds/` y `public_html`. |

@@ -60,6 +60,9 @@ const nextConfig: NextConfig = {
     // Fotos del panel: hasta 10 MB por archivo (se reducen y pasan a WebP al guardarlas).
     serverActions: { bodySizeLimit: "11mb" },
     proxyClientMaxBodySize: "11mb",
+    // Hostinger no deja que el compilador hable con sus procesos auxiliares por TCP local
+    // (ECONNREFUSED 127.0.0.1 al procesar globals.css): se usan hilos en su lugar.
+    turbopackPluginRuntimeStrategy: "workerThreads",
   },
   cacheComponents: true,
   partialPrefetching: true,

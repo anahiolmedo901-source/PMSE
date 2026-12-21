@@ -61,7 +61,7 @@ Para conectarlo:
 1. Crea un proyecto en supabase.com.
 2. En el SQL Editor ejecuta, en este orden, los archivos de `supabase/migrations/` y luego `supabase/seed.sql`.
    Con la CLI de Supabase: `supabase link --project-ref <ref>` y `supabase db push --remote --include-seed`.
-3. Copia `.env.example` como `.env.local` y llena la URL y las dos claves (Project Settings → API).
+3. Copia `.env.example` como `.env.local`, quita el `#` de las variables de Supabase y llena la URL y las dos claves (Project Settings → API).
 4. Reinicia `npm run dev`.
 
 Si cambias el catálogo en `src/data/catalog.ts`, regenera los datos semilla con `npm run db:seed-sql`.
