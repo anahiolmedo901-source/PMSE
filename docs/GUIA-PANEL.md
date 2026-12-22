@@ -71,10 +71,18 @@ Los administradores y gerentes reciben por correo cada solicitud de cotización 
 - **Guardar precios**: la primera vez, la cotización pasa a *En revisión*.
 - **Ver PDF / Descargar PDF**: formato de PMSE en el idioma del cliente, con un enlace para
   verlo en el otro idioma. El PDF es opcional.
-- **Responder por correo** abre tu programa de correo con el asunto y el resumen ya escritos.
-  Ahí puedes adjuntar el PDF descargado.
-- **Enviar PDF por correo** lo manda al cliente con copia para ti y marca la cotización como
-  *Cotizada*. Funciona cuando el correo de la empresa está configurado.
+- **Responder por correo** abre tu programa de correo con el asunto, el resumen y copia al
+  buzón de ventas (sales@pmseequipment.com) ya escritos. Ahí puedes adjuntar el PDF descargado.
+  Para que salga *desde* el buzón de ventas, contesta desde mail.hostinger.com con esa cuenta.
+- **Enviar PDF por correo** lo manda al cliente desde el buzón de ventas, con copia a ese buzón
+  y a ti, y marca la cotización como *Cotizada*. Si el cliente contesta, la respuesta llega al
+  buzón de ventas. Funciona cuando el correo de la empresa está configurado.
+
+### Correos que manda el sitio
+- **Nueva cotización o mensaje de contacto**: aviso a los administradores, gerentes y a los
+  correos de Ajustes → «Correos adicionales de aviso». Si contestas ese aviso, la respuesta va
+  directo al cliente.
+- **Confirmación al cliente**: sale del buzón de ventas; si el cliente la contesta, llega ahí.
 
 ## Ajustes (solo administrador)
 

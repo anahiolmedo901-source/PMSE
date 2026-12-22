@@ -79,7 +79,7 @@ En el panel del sitio → **Variables de entorno**. Ponlas **antes** del primer 
 | `SMTP_PORT` | `465` |
 | `SMTP_USER` | El buzón, por ejemplo `cotizaciones@tu-dominio.com`. |
 | `SMTP_PASS` | La contraseña de ese buzón. |
-| `EMAIL_FROM` | `PMSE <cotizaciones@tu-dominio.com>` (el mismo buzón o un alias suyo). |
+| `EMAIL_FROM` | `PMSE <cotizaciones@tu-dominio.com>` (el mismo buzón o un alias suyo). Las respuestas de los clientes llegan a ese buzón. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` | Las mismas de Vercel. En Cloudflare, agrega la dirección temporal y luego el dominio a los Hostnames del widget. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Opcional, la misma de Vercel. |
 

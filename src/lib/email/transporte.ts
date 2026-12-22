@@ -43,6 +43,19 @@ export function emailFrom(env: EmailEnv): string {
   return "PMSE <onboarding@resend.dev>";
 }
 
+/**
+ * Buzón de la empresa (por ejemplo sales@pmseequipment.com): la dirección del remitente.
+ * Las respuestas de los clientes van ahí, para que toda la conversación quede en ese buzón.
+ * Null si no hay correo configurado o si es el remitente de prueba de Resend.
+ */
+export function companyMailbox(env: EmailEnv): string | null {
+  if (!emailMethod(env)) return null;
+  const from = emailFrom(env);
+  const address = (/<([^>]+)>/.exec(from)?.[1] ?? from).trim().toLowerCase();
+  if (!address.includes("@") || address.endsWith("@resend.dev")) return null;
+  return address;
+}
+
 /** Identificador fijo del mensaje a partir de la clave (ayuda a evitar duplicados). */
 export function messageId(key: string, from: string): string {
   const domain = /@([^>\s]+)/.exec(from)?.[1] ?? "pmse.local";

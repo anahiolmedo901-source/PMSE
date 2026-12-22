@@ -3,7 +3,7 @@ import { getNotifyEmailsSetting, listUsers } from "@/lib/admin/datos";
 import { isMysqlConfigured } from "@/lib/db/mysql";
 import nodemailer, { type Transporter } from "nodemailer";
 import { mergeRecipients } from "./destinatarios";
-import { emailFrom, emailMethod, messageId, smtpConfig } from "./transporte";
+import { companyMailbox, emailFrom, emailMethod, messageId, smtpConfig } from "./transporte";
 
 /*
  * Envío de correos:
@@ -17,6 +17,7 @@ import { emailFrom, emailMethod, messageId, smtpConfig } from "./transporte";
 export const isEmailConfigured = () => emailMethod(process.env) !== null;
 export const getEmailMethod = () => emailMethod(process.env);
 export const getEmailFrom = () => emailFrom(process.env);
+export const getCompanyMailbox = () => companyMailbox(process.env);
 
 const g = globalThis as unknown as { __pmseSmtp?: Transporter };
 
