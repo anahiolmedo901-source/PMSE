@@ -63,6 +63,7 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
             <div className="mt-gutter-md flex flex-wrap gap-gutter-sm">
               <a href={telHref(q.phone)} className={ghostButton}>{t.quotes.call}</a>
               <a href={replyHref} className={ghostButton}>{t.pricing.reply}</a>
+              <Link href={`/admin/correo?cotizacion=${q.id}`} className={ghostButton}>{t.mail.writeToClient}</Link>
             </div>
           </Card>
           <Card>

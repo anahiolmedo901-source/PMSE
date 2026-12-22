@@ -23,7 +23,12 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
           { href: "/admin/secciones", label: t.nav.sec },
         ]
       : []),
-    ...(canQuotes ? [{ href: "/admin/cotizaciones", label: t.nav.quotes, badge: newQuotes }] : []),
+    ...(canQuotes
+      ? [
+          { href: "/admin/cotizaciones", label: t.nav.quotes, badge: newQuotes },
+          { href: "/admin/correo", label: t.nav.mail },
+        ]
+      : []),
     ...(user.role === "admin"
       ? [
           { href: "/admin/usuarios", label: t.nav.users },

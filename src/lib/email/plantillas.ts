@@ -1,6 +1,7 @@
 import "server-only";
 import type { Locale } from "@/i18n/config";
 import { site } from "@/lib/site";
+import { companyMailbox } from "./transporte";
 
 /*
  * Correos de PMSE en HTML sencillo (tablas y estilos en línea, como piden los
@@ -27,7 +28,7 @@ function layout(lang: Locale, title: string, body: string) {
 <tr><td style="padding:24px">${body}</td></tr>
 <tr><td style="padding:16px 24px;border-top:1px solid #d4cdd2;font-size:12px;color:#58585a">
 ${esc(site.company)} · ${esc(site.address.street)}, ${esc(site.address.city)}, ${esc(site.address.region)} ${esc(site.address.postalCode)}<br>
-${esc(site.phoneOffice)} · ${esc(site.email)}
+${esc(site.phoneOffice)} · ${esc(companyMailbox(process.env) ?? site.email)}
 </td></tr>
 </table>
 </td></tr>
@@ -193,6 +194,27 @@ export function contactToStaff(c: ContactEmailData) {
       p('<span style="color:#58585a;font-size:12px">Responde a este correo para contestarle directamente.</span>'),
   );
   const text = [`Mensaje desde el sitio`, "", `Nombre: ${c.name}`, `Correo: ${c.email}`, `Idioma: ${c.locale.toUpperCase()}`, "", c.message].join("\n");
+  return { subject, html, text };
+}
+
+/**
+ * Mensaje libre escrito en Panel → Correo. El texto lo escribe el equipo; igual se escapa.
+ * Firma: nombre de quien escribe, PMSE y el buzón de ventas.
+ */
+export function customMessageEmail(d: { lang: Locale; subject: string; message: string; senderName: string; team: string; mailbox: string | null }) {
+  const subject = oneLine(d.subject, 200);
+  const signature = [d.senderName, d.team, site.company, d.mailbox ?? site.email, site.phoneOffice].filter(Boolean);
+  const html = layout(
+    d.lang,
+    subject,
+    d.message
+      .trim()
+      .split(/\n{2,}/)
+      .map((block) => p(esc(block).replace(/\n/g, "<br>")))
+      .join("") +
+      `<p style="margin:20px 0 0;font-size:14px;line-height:20px;color:#58585a">${signature.map(esc).join("<br>")}</p>`,
+  );
+  const text = [d.message.trim(), "", "--", ...signature].join("\n");
   return { subject, html, text };
 }
 

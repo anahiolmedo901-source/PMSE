@@ -84,6 +84,20 @@ Los administradores y gerentes reciben por correo cada solicitud de cotización 
   directo al cliente.
 - **Confirmación al cliente**: sale del buzón de ventas; si el cliente la contesta, llega ahí.
 
+## Correo (administrador y gerente)
+
+Para mensajes que no son una cotización: seguimiento, avisos, proveedores o cualquier tema.
+
+- **Para**: uno o varios correos separados por coma (hasta 10). **Copia** es opcional.
+- **Idioma de la firma**: al final se agrega tu nombre, «Equipo de PMSE», el buzón de ventas y
+  el teléfono, en español o inglés.
+- Sale **desde el buzón de ventas** (sales@pmseequipment.com), con copia a ese buzón; si dejas
+  marcado «Enviarme una copia», también te llega a ti. Las respuestas llegan al buzón de ventas.
+- Antes de enviar pide confirmación. Desde una cotización, **Escribir otro mensaje** abre esta
+  página con el correo del cliente y el folio ya escritos.
+- Para adjuntar archivos o escribir a mano, entra a **mail.hostinger.com** con la cuenta de
+  ventas: ahí ves también lo enviado y lo recibido.
+
 ## Ajustes (solo administrador)
 
 - **Correos adicionales de aviso**: otras direcciones que también reciben las cotizaciones y los
