@@ -9,7 +9,7 @@ import type { AdminDictionary } from "@/lib/admin/textos";
 import { checkImageFile } from "./subir-foto";
 import { ghostButton, inputClass, labelClass, primaryButton } from "./ui";
 import { useConfirm } from "./ConfirmDialog";
-import { ResultNotice } from "./Notice";
+import { ResultNotice } from "./Toaster";
 
 export interface SlideValues {
   id?: string;

@@ -7,6 +7,7 @@ import { QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
 import { getQuoteAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { getEmailFrom, isEmailConfigured } from "@/lib/email/enviar";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Correo" };
 
@@ -51,10 +52,14 @@ export default async function MailPage({ searchParams }: PageProps<"/admin/corre
             from={from}
             enabled={isEmailConfigured()}
             initial={initial}
+            quick={[{ label: t.mail.quickBeto, email: site.email }]}
             t={{
               to: t.mail.to,
               toHelp: t.mail.toHelp,
               cc: t.mail.cc,
+              ccHelp: t.mail.ccHelp,
+              add: t.mail.add,
+              other: t.mail.other,
               subject: t.mail.subject,
               message: t.mail.message,
               messageHelp: t.mail.messageHelp,

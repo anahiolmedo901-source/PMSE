@@ -38,32 +38,34 @@ export default async function UsersPage() {
         />
       </Card>
 
-      <Card className="relative overflow-x-auto p-0">
-        <table className="w-full min-w-[640px] text-left font-body text-body-md">
+      {/* En celular cada persona es una tarjeta; desde md, tabla. */}
+      <Card className="relative p-0 md:overflow-x-auto">
+        <table className="block w-full text-left font-body text-body-md md:table md:min-w-[640px]">
           <caption className="sr-only">{t.users.title}</caption>
-          <thead className="border-b border-outline-variant bg-surface-container font-body text-label-sm uppercase text-on-surface-variant">
+          <thead className="hidden border-b border-outline-variant bg-surface-container font-body text-label-sm uppercase text-on-surface-variant md:table-header-group">
             <tr>
               <th scope="col" className="px-4 py-3">{t.users.colUser}</th>
               <th scope="col" className="px-4 py-3">{t.users.colLast}</th>
               <th scope="col" className="px-4 py-3">{t.users.colRole}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-outline-variant">
+          <tbody className="block divide-y divide-outline-variant md:table-row-group">
             {users.length === 0 && (
               <tr>
                 <td colSpan={3} className="px-4 py-6 text-on-surface-variant">{t.users.empty}</td>
               </tr>
             )}
             {users.map((u) => (
-              <tr key={u.id} className={u.role ? "" : "text-on-surface-variant"}>
-                <td className="px-4 py-3">
+              <tr key={u.id} className={`flex flex-col gap-1 py-2 md:table-row md:py-0 ${u.role ? "" : "text-on-surface-variant"}`}>
+                <td className="block px-4 py-1 md:table-cell md:py-3">
                   <span className="block font-mono text-mono-md">{u.email}</span>
                   {u.name && <span className="block text-label-sm text-on-surface-variant">{u.name}</span>}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-label-sm">
+                <td className="block whitespace-nowrap px-4 py-1 text-label-sm md:table-cell md:py-3">
+                  <span className="text-on-surface-variant md:hidden">{t.users.colLast}: </span>
                   {u.lastSignIn ? formatDate(u.lastSignIn, lang) : t.users.never}
                 </td>
-                <td className="px-4 py-3">
+                <td className="block px-4 py-1 md:table-cell md:py-3">
                   {u.id === me.id ? (
                     <span className="flex items-center gap-2">
                       <Badge tone="ok">{t.roles[me.role]}</Badge>

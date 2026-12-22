@@ -4,7 +4,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { saveProduct } from "@/app/admin/acciones/productos";
 import type { AdminDictionary } from "@/lib/admin/textos";
 import { inputClass, labelClass, primaryButton } from "./ui";
-import { Notice } from "./Notice";
+import { FlashToast, ResultNotice } from "./Toaster";
 
 export interface ProductFormValues {
   id?: string;
@@ -41,7 +41,6 @@ export function ProductForm({ values, categories, t, savedNotice }: ProductFormP
   const [tab, setTab] = useState<"es" | "en">("es");
   const bad = new Set(state && !state.ok ? (state.fields ?? []) : []);
   const invalid = (name: string) => (bad.has(name) ? true : undefined);
-  const notice = state?.ok ? state.message : savedNotice;
   // Sin reiniciar el formulario: si hay un error, lo escrito se queda.
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -92,8 +91,8 @@ export function ProductForm({ values, categories, t, savedNotice }: ProductFormP
       {values.id && <input type="hidden" name="id" value={values.id} />}
 
       <div className="flex flex-wrap items-center justify-end gap-gutter-sm">
-        {notice && <Notice tone="ok" className="mr-auto">{notice}</Notice>}
-        {state && !state.ok && <Notice tone="error" className="mr-auto">{state.error}</Notice>}
+        <ResultNotice state={state} />
+        {savedNotice && <FlashToast tone="ok" text={savedNotice} />}
         <button type="submit" disabled={pending} className={primaryButton}>{pending ? t.common.saving : t.common.save}</button>
       </div>
 

@@ -1,5 +1,6 @@
 import { LangSwitch } from "@/components/admin/LangSwitch";
 import { Sidebar, type NavItem } from "@/components/admin/Sidebar";
+import { Toaster } from "@/components/admin/Toaster";
 import { CATALOG_ROLES, QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
 import { countNewQuotes } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
@@ -42,15 +43,16 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
       <Sidebar
         items={items}
         userLabel={`${user.name} · ${t.roles[user.role]}`}
-        t={{ menu: t.nav.menu, logout: t.nav.logout, site: t.nav.site, account: t.nav.account }}
+        t={{ menu: t.nav.menu, open: t.nav.open, close: t.nav.close, logout: t.nav.logout, site: t.nav.site, account: t.nav.account }}
       />
       <main className="flex min-w-0 flex-1 flex-col gap-gutter-lg p-gutter-sm md:p-gutter-xl">
-        <div className="flex h-14 items-center justify-between rounded border border-outline-variant bg-surface px-gutter-md">
-          <span className="font-body text-label-sm uppercase text-on-surface-variant">PMSE · Admin</span>
+        <div className="flex h-11 items-center justify-end rounded border border-outline-variant bg-surface px-gutter-sm md:h-14 md:justify-between md:px-gutter-md">
+          <span className="hidden font-body text-label-sm uppercase text-on-surface-variant md:inline">PMSE · Admin</span>
           <LangSwitch lang={lang} label={t.nav.lang} />
         </div>
         {children}
       </main>
+      <Toaster closeLabel={t.nav.close} />
     </div>
   );
 }

@@ -76,8 +76,10 @@ export function buildQuoteReply(q: QuoteReplyData, lang: Locale, sender: { name:
     "",
     es ? "Saludos," : "Best regards,",
     sender.name,
-    `${site.company}`,
-    `${site.phoneOffice} · ${site.url.replace(/^https?:\/\//, "")}`,
+    // Enviado por el sitio, el pie del correo ya trae empresa, teléfono y contacto: no se repiten.
+    ...(withAttachment
+      ? [es ? "Equipo de PMSE" : "PMSE Team"]
+      : [`${site.company}`, `${site.phoneOffice} · ${site.url.replace(/^https?:\/\//, "")}`]),
   );
 
   return { subject, text: lines.join("\n") };

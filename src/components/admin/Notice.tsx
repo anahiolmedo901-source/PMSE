@@ -36,14 +36,3 @@ export function Notice({ tone, children, className = "" }: { tone: keyof typeof 
     </div>
   );
 }
-
-/** Resultado de una acción del servidor (o nada si todavía no hay). */
-export function ResultNotice({ state, className }: { state: { ok: true; message?: string } | { ok: false; error: string } | null; className?: string }) {
-  if (!state) return null;
-  if (state.ok && !state.message) return null;
-  return (
-    <Notice tone={state.ok ? "ok" : "error"} className={className}>
-      {state.ok ? state.message : state.error}
-    </Notice>
-  );
-}

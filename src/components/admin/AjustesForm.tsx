@@ -4,7 +4,7 @@ import { startTransition, useActionState, useState, useTransition, type FormEven
 import { saveNotifyEmails, sendTestEmail } from "@/app/admin/acciones/ajustes";
 import type { ActionResult } from "@/lib/admin/auth";
 import { ghostButton, inputClass, primaryButton } from "./ui";
-import { Notice } from "./Notice";
+import { useResultToast } from "./Toaster";
 
 interface Props {
   emails: string[];
@@ -12,10 +12,8 @@ interface Props {
 }
 
 function Message({ result }: { result: ActionResult | null }) {
-  if (!result) return null;
-  return (
-    <Notice tone={result.ok ? "ok" : "error"}>{result.ok ? result.message : result.error}</Notice>
-  );
+  useResultToast(result);
+  return null;
 }
 
 /** Correos de aviso y botón de correo de prueba. */

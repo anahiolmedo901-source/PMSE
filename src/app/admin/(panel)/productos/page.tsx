@@ -4,7 +4,7 @@ import { restoreProduct } from "@/app/admin/acciones/productos";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { DeleteForeverForm } from "@/components/admin/DeleteForeverForm";
 import { ProductThumb } from "@/components/admin/ProductThumb";
-import { Notice } from "@/components/admin/Notice";
+import { FlashToast } from "@/components/admin/Toaster";
 import { ProductFilters } from "@/components/admin/ProductFilters";
 import { Badge, ButtonLink, Card, PageHeader, ghostButton } from "@/components/admin/ui";
 import { CATALOG_ROLES, requireRole } from "@/lib/admin/auth";
@@ -93,7 +93,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
 
       {archived && <p className="font-body text-body-md text-on-surface-variant">{t.prod.archivedHint}</p>}
       {deletedNotice && (
-        <Notice tone="ok">{t.prod.deleted}</Notice>
+        <FlashToast tone="ok" text={t.prod.deleted} />
       )}
 
       <Card>
