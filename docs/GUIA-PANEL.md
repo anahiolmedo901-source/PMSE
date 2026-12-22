@@ -32,7 +32,15 @@ Los administradores y gerentes reciben por correo cada solicitud de cotización 
   **Destacado en inicio** lo pone en la sección de destacados.
 - Después de guardar aparece la sección **Fotos**: sube JPG, PNG, WebP o AVIF (hasta 10 MB).
   El botón **Principal** elige la foto que se ve primero.
-- **Archivar producto** lo quita del sitio sin borrarlo.
+- **Buscar**: escribe nombre, SKU o marca; filtra por categoría y estado. La lista va
+  ordenada por categoría; también puedes ordenarla A–Z, por más recientes o en el orden del sitio.
+  Cada fila tiene su botón **Editar**.
+- La **dirección (slug)** se acomoda sola: «Hydro Jetter 4000» queda `hydro-jetter-4000`.
+- **Archivar producto** lo quita del sitio y lo manda a la pestaña **Archivados**.
+- En **Archivados**:
+  - **Recuperar** lo regresa como *Borrador*. Revísalo, cambia el estado a *Publicado* y guarda.
+  - **Eliminar definitivamente** pide escribir el SKU y borra el producto y sus fotos; no se
+    puede deshacer. Las cotizaciones viejas conservan el nombre del producto.
 - Los cambios se ven en el sitio al instante.
 
 ## Carrusel y secciones
@@ -48,6 +56,25 @@ Los administradores y gerentes reciben por correo cada solicitud de cotización 
 - Ábrela para ver los equipos y los datos del cliente. Cambia el estado
   (**Nueva → En revisión → Cotizada → Ganada / Perdida**) y deja **Notas internas**: el cliente no las ve.
 - El filtro de arriba muestra solo un estado.
+
+### Precios, PDF y respuesta
+
+- En **Precios de la cotización** escribe el precio unitario de cada equipo. Elige la moneda:
+  **USD**, **MXN** o **Ambas**. Con *Ambas* puedes escribir los dos precios, o uno y el
+  **tipo de cambio** para calcular el otro.
+- Los **extras** son opcionales; cada botón «+» agrega uno y todo se puede escribir a mano:
+  - **Impuestos**: porcentaje o monto fijo.
+  - **Envío**: opciones rápidas y costo.
+  - **Descuento**, **Vigencia**, **Tiempo de entrega**, **Condiciones de pago** y **Notas**.
+- Impuestos y envío siempre van **aparte**: no se suman dentro del precio. Si no los agregas,
+  el PDF dice que se confirman por separado.
+- **Guardar precios**: la primera vez, la cotización pasa a *En revisión*.
+- **Ver PDF / Descargar PDF**: formato de PMSE en el idioma del cliente, con un enlace para
+  verlo en el otro idioma. El PDF es opcional.
+- **Responder por correo** abre tu programa de correo con el asunto y el resumen ya escritos.
+  Ahí puedes adjuntar el PDF descargado.
+- **Enviar PDF por correo** lo manda al cliente con copia para ti y marca la cotización como
+  *Cotizada*. Funciona cuando el correo de la empresa está configurado.
 
 ## Ajustes (solo administrador)
 

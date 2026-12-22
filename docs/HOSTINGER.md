@@ -164,6 +164,16 @@ Vercel se queda 1 a 2 semanas en su dirección `.vercel.app` como respaldo. Dura
 - Cada cierto tiempo, en phpMyAdmin → **Exportar** → SQL, y guarda el archivo fuera del servidor.
 - La carpeta de fotos (`pmse-fotos`) se descarga comprimida desde el Administrador de archivos.
 
+## 10. Actualizaciones con cambios en la base
+
+Algunas versiones traen un archivo en `mysql/migraciones/`. Antes de **Redistribuir**:
+
+1. Entra a phpMyAdmin y selecciona la base del sitio.
+2. Ve a **Importar** y sube cada archivo nuevo, en orden de fecha. Cada uno se importa una sola vez.
+3. Después, redistribuye la app.
+
+Una base nueva creada con `mysql/esquema.sql` ya incluye todo; ahí no hace falta importarlos.
+
 ## Si algo falla
 
 Los registros están en el panel del sitio: **Despliegues** (la compilación) y **Registros de ejecución** (la app ya publicada).

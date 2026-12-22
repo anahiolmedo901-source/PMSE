@@ -24,7 +24,7 @@ export function ProductTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
 
   return (
     <div>
-      <div role="tablist" aria-label={label} className="flex gap-4 border-b border-outline-variant">
+      <div role="tablist" aria-label={label} className="flex gap-4 overflow-x-auto border-b border-outline-variant">
         {tabs.map((tab, i) => {
           const selected = tab.id === active;
           return (
@@ -41,7 +41,7 @@ export function ProductTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
               tabIndex={selected ? 0 : -1}
               onClick={() => setActive(tab.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`-mb-px border-b-2 pb-2 font-body text-label-sm uppercase ${
+              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-2 font-body text-label-sm uppercase ${
                 selected ? "border-primary text-primary" : "border-transparent text-on-surface-variant hover:text-on-surface"
               }`}
             >

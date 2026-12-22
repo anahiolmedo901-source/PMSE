@@ -86,7 +86,10 @@ export default async function EditProductPage({ params, searchParams }: PageProp
       {recuperado && p.status === "draft" && (
         <p role="status" className="rounded bg-success-container px-3 py-2 font-body text-body-md text-on-success-container">{t.prod.restored}</p>
       )}
+      {/* key: al archivar o recuperar, el formulario se vuelve a armar con el estado nuevo
+          (Next guarda el estado de las páginas ya visitadas y mostraría el anterior). */}
       <ProductForm
+        key={`${p.id}-${p.status}`}
         values={values}
         categories={(categories ?? []).map((c) => ({ id: c.id, name: (lang === "en" && c.name_en) || c.name_es }))}
         t={{ prod: t.prod, conditions: t.conditions, availabilities: t.availabilities, statuses: t.statuses, common: t.common }}
