@@ -104,7 +104,7 @@ export function ProductForm({ values, categories, t, savedNotice }: ProductFormP
         <legend className="px-1 font-display text-title-lg uppercase">{t.prod.general}</legend>
         <div className="sm:col-span-2">
           {field("slug", `${t.prod.slug} *`,
-            <input id="f-slug" name="slug" defaultValue={values.slug} required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={120} aria-invalid={invalid("slug")} className={`${inputClass} font-mono`} />, t.prod.slugHelp)}
+            <input id="f-slug" name="slug" defaultValue={values.slug} required maxLength={120} aria-invalid={invalid("slug")} className={`${inputClass} font-mono`} />, t.prod.slugHelp)}
         </div>
         {field("sku", `${t.prod.sku} *`, <input id="f-sku" name="sku" defaultValue={values.sku} required maxLength={40} aria-invalid={invalid("sku")} className={`${inputClass} font-mono`} />)}
         {field("category_id", t.prod.category,
