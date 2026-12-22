@@ -3,7 +3,7 @@
 import { startTransition, useActionState } from "react";
 import { sendQuotePdf } from "@/app/admin/acciones/cotizaciones";
 import { useConfirm } from "./ConfirmDialog";
-import { ResultNotice } from "./Notice";
+import { ResultNotice } from "./Toaster";
 import { primaryButton } from "./ui";
 
 interface SendQuotePdfButtonProps {

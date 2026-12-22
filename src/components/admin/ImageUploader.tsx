@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { deleteProductImage, setMainImage, uploadProductImage } from "@/app/admin/acciones/productos";
 import { checkImageFile } from "./subir-foto";
 import { ghostButton } from "./ui";
-import { Notice } from "./Notice";
+import { FlashToast } from "./Toaster";
 
 export interface AdminImage {
   id: string;
@@ -72,7 +72,7 @@ export function ImageUploader({ productId, images, t }: ImageUploaderProps) {
           />
         </label>
       </div>
-      {error && <Notice tone="error">{error}</Notice>}
+      {error && <FlashToast key={error} tone="error" text={error} />}
       {images.length > 0 && (
         <ul className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-3 lg:grid-cols-4" aria-busy={pending}>
           {images.map((img, i) => (

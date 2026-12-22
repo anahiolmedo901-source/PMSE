@@ -6,6 +6,7 @@ import { archiveProduct, restoreProduct } from "@/app/admin/acciones/productos";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { DeleteForeverForm } from "@/components/admin/DeleteForeverForm";
 import { Notice } from "@/components/admin/Notice";
+import { FlashToast } from "@/components/admin/Toaster";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ProductThumb } from "@/components/admin/ProductThumb";
 import { ProductForm, type ProductFormValues } from "@/components/admin/ProductForm";
@@ -96,7 +97,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
         </div>
       )}
       {recuperado && p.status === "draft" && (
-        <Notice tone="ok">{t.prod.restored}</Notice>
+        <FlashToast tone="ok" text={t.prod.restored} />
       )}
       {/* key: al archivar o recuperar, el formulario se vuelve a armar con el estado nuevo
           (Next guarda el estado de las páginas ya visitadas y mostraría el anterior). */}

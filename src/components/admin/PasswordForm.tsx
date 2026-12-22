@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { updatePassword } from "@/app/admin/acciones/sesion";
 import { inputClass, labelClass, primaryButton } from "./ui";
-import { ResultNotice } from "./Notice";
+import { ResultNotice } from "./Toaster";
 
 interface PasswordFormProps {
   email: string;

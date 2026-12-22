@@ -32,8 +32,8 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/cot
   return (
     <section className="flex flex-col gap-gutter-md">
       <PageHeader title={t.quotes.title} />
-      <nav aria-label={t.quotes.filter} className="overflow-x-auto">
-        <ul className="flex gap-2">
+      <nav aria-label={t.quotes.filter}>
+        <ul className="flex flex-wrap gap-2">
           {tabs.map((tab) => {
             const active = tab.key === filter;
             return (

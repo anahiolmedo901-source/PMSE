@@ -12,6 +12,12 @@ const esc = (s: string) =>
 /** Para el asunto: sin saltos de línea y corto. */
 const oneLine = (s: string, max = 80) => s.replace(/\s+/g, " ").trim().slice(0, max);
 
+/** Logo del encabezado: imagen publicada en el sitio (los correos no pueden usar archivos locales). */
+function logoUrl() {
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || site.url).replace(/\/$/, "");
+  return `${base}/brand/pmse-logo-correo.png`;
+}
+
 function layout(lang: Locale, title: string, body: string) {
   return `<!doctype html>
 <html lang="${lang}">
@@ -20,14 +26,18 @@ function layout(lang: Locale, title: string, body: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f7;padding:24px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #d4cdd2;border-radius:4px">
-<tr><td style="background:#202020;padding:18px 24px;border-bottom:4px solid #b5b94b">
-<span style="font-size:22px;font-weight:bold;letter-spacing:2px;color:#b5b94b">PMSE</span>
-<span style="font-size:12px;color:#ffffff;padding-left:8px">Plumber Municipal Sewer Equipment, Inc.</span>
+<tr><td style="background:#202020;padding:14px 24px;border-bottom:4px solid #b5b94b">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="vertical-align:middle;padding-right:12px"><img src="${esc(logoUrl())}" width="104" height="45" alt="PMSE" style="display:block;border:0;width:104px;height:45px"></td>
+<td style="vertical-align:middle;font-size:12px;line-height:16px;color:#ffffff">Plumber Municipal<br>Sewer Equipment, Inc.</td>
+</tr></table>
 </td></tr>
 <tr><td style="padding:24px">${body}</td></tr>
 <tr><td style="padding:16px 24px;border-top:1px solid #d4cdd2;font-size:12px;color:#58585a">
-${esc(site.company)} · ${esc(site.address.street)}, ${esc(site.address.city)}, ${esc(site.address.region)} ${esc(site.address.postalCode)}<br>
-${esc(site.phoneOffice)} · ${esc(site.email)}
+<strong style="color:#202020">${esc(site.company)}</strong><br>
+${esc(site.address.street)}, ${esc(site.address.city)}, ${esc(site.address.region)} ${esc(site.address.postalCode)}<br>
+${lang === "es" ? "Oficina" : "Office"}: <a href="tel:+1${site.phoneOffice.replace(/\D/g, "")}" style="color:#58585a;text-decoration:none">${esc(site.phoneOffice)}</a>
+&nbsp;·&nbsp; ${lang === "es" ? "Atención directa" : "Direct contact"}: <a href="mailto:${esc(site.email)}" style="color:#8a5a7e">${esc(site.email)}</a>
 </td></tr>
 </table>
 </td></tr>
@@ -198,11 +208,12 @@ export function contactToStaff(c: ContactEmailData) {
 
 /**
  * Mensaje libre escrito en Panel → Correo. El texto lo escribe el equipo; igual se escapa.
- * Firma: nombre de quien escribe, PMSE y el buzón de ventas.
+ * Firma: nombre de quien escribe, «Equipo de PMSE» y el buzón de ventas (el resto va en el pie).
  */
 export function customMessageEmail(d: { lang: Locale; subject: string; message: string; senderName: string; team: string; mailbox: string | null }) {
   const subject = oneLine(d.subject, 200);
-  const signature = [d.senderName, d.team, site.company, d.mailbox ?? site.email, site.phoneOffice].filter(Boolean);
+  // Firma corta: empresa, teléfono y contacto ya van en el pie del correo.
+  const signature = [d.senderName, d.team, d.mailbox].filter((v): v is string => !!v);
   const html = layout(
     d.lang,
     subject,

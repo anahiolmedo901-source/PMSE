@@ -3,7 +3,7 @@
 import { startTransition, useActionState, type FormEvent } from "react";
 import { updateQuote } from "@/app/admin/acciones/cotizaciones";
 import { QUOTE_STATUSES, inputClass, labelClass, primaryButton, type QuoteStatus } from "./ui";
-import { ResultNotice } from "./Notice";
+import { ResultNotice } from "./Toaster";
 
 interface QuoteStatusFormProps {
   id: string;

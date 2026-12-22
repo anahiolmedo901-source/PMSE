@@ -4,16 +4,14 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import { inviteUser, setUserRole, type InviteResult } from "@/app/admin/acciones/usuarios";
 import type { ActionResult } from "@/lib/admin/auth";
 import { useConfirm } from "./ConfirmDialog";
-import { Notice } from "./Notice";
+import { useResultToast } from "./Toaster";
 import { ghostButton, inputClass, labelClass, primaryButton } from "./ui";
 
 type RoleOption = { value: string; label: string };
 
 function Message({ result }: { result: ActionResult | InviteResult | null }) {
-  if (!result) return null;
-  return (
-    <Notice tone={result.ok ? "ok" : "error"}>{result.ok ? result.message : result.error}</Notice>
-  );
+  useResultToast(result);
+  return null;
 }
 
 /** Dar acceso: correo + perfil. Muestra el enlace para copiarlo. */
