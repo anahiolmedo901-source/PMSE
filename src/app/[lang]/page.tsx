@@ -11,6 +11,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { listCategories, listFeaturedProducts, listHeroSlides, listVisibleSections } from "@/lib/catalog";
 import { storageUrl } from "@/lib/supabase/config";
 import { alternatesFor } from "@/lib/seo";
+import { localePath } from "@/i18n/rutas";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -60,7 +61,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 <h2 className="font-display text-headline-lg-mobile uppercase md:text-display-md">{t.home.catHeading}</h2>
                 <StripeDivider />
               </div>
-              <Link href={`/${lang}/catalogo`} className="inline-flex items-center gap-2 font-body text-label-sm uppercase tracking-wider text-primary hover:text-primary-hover">
+              <Link href={localePath(lang, `/catalogo`)} className="inline-flex items-center gap-2 font-body text-label-sm uppercase tracking-wider text-primary hover:text-primary-hover">
                 {t.home.catLink}
                 <Icon name="arrowForward" />
               </Link>
@@ -69,7 +70,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               {categories.map((c) => (
                 <li key={c.id}>
                   <Link
-                    href={`/${lang}/catalogo#${c.id}`}
+                    href={localePath(lang, `/catalogo#${c.id}`)}
                     className="group flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface transition-colors duration-150 hover:border-primary"
                   >
                     <Photo src={c.image} alt={c.name[lang]} pendingLabel={t.product.photoPending} sizes="(min-width: 768px) 33vw, 50vw" className="h-28 w-full md:h-52" />
@@ -93,7 +94,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 <span className="font-body text-label-sm uppercase text-primary">{t.home.yardKicker}</span>
                 <h2 className="mt-1 font-display text-headline-lg-mobile uppercase md:text-display-md">{t.home.yardHeading}</h2>
               </div>
-              <Link href={`/${lang}/catalogo`} className="rounded border border-outline bg-surface px-4 py-2.5 font-body text-label-sm uppercase transition-colors duration-150 hover:border-primary">
+              <Link href={localePath(lang, `/catalogo`)} className="rounded border border-outline bg-surface px-4 py-2.5 font-body text-label-sm uppercase transition-colors duration-150 hover:border-primary">
                 {t.home.yardAll}
               </Link>
             </div>
@@ -120,7 +121,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 return (
                   <li key={b.id}>
                     <Link
-                      href={own ? `/${lang}/catalogo#herramientas` : `/${lang}/contacto`}
+                      href={own ? localePath(lang, `/catalogo#herramientas`) : localePath(lang, `/contacto`)}
                       className="group flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface transition-colors duration-150 hover:border-primary"
                     >
                       <Photo src={storageUrl(`marcas/${b.id}.webp`)} alt={b.name} pendingLabel="" sizes="(min-width: 768px) 25vw, 50vw" className="aspect-[5/8] w-full" />
@@ -160,7 +161,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                   </li>
                 ))}
               </ul>
-              <Link href={`/${lang}/contacto`} className="w-fit rounded bg-secondary px-6 py-3 font-body text-label-sm uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover">
+              <Link href={localePath(lang, `/contacto`)} className="w-fit rounded bg-secondary px-6 py-3 font-body text-label-sm uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover">
                 {t.workshop.cta}
               </Link>
             </div>

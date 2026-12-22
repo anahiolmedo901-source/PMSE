@@ -9,6 +9,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { site, telHref } from "@/lib/site";
 import { Cart, type CartProduct } from "./Cart";
 import { Icon } from "./Icon";
+import { localePath, switchLocale } from "@/i18n/rutas";
 
 interface Props {
   lang: Locale;
@@ -23,15 +24,15 @@ export function Header({ lang, t, cartProducts }: Props) {
 
   const links = [
     { href: `/${lang}`, label: t.nav.home, exact: true },
-    { href: `/${lang}/catalogo`, label: t.nav.catalog },
-    { href: `/${lang}/cotizacion`, label: t.nav.quote },
-    { href: `/${lang}/contacto`, label: t.nav.contact },
+    { href: localePath(lang, `/catalogo`), label: t.nav.catalog },
+    { href: localePath(lang, `/cotizacion`), label: t.nav.quote },
+    { href: localePath(lang, `/contacto`), label: t.nav.contact },
   ];
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
   // Misma página en el otro idioma.
-  const switchTo = (target: Locale) => pathname.replace(/^\/(es|en)(?=\/|$)/, `/${target}`);
+  const switchTo = (target: Locale) => switchLocale(pathname, target);
 
   useEffect(() => {
     if (!open) return;

@@ -8,6 +8,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { ManholeMark } from "./Brand";
 import { Icon } from "./Icon";
 import { Photo } from "./Photo";
+import { localePath } from "@/i18n/rutas";
 
 const INTERVAL_MS = 6000;
 
@@ -107,14 +108,14 @@ export function HeroCarousel({ slides, lang, t }: Props) {
           <p className="max-w-xl font-body text-body-md text-on-carbony/90 md:text-body-lg">{slide.desc[lang]}</p>
           <div className="grid grid-cols-2 gap-gutter-xs pt-gutter-xs sm:flex sm:items-center sm:gap-gutter-md">
             <Link
-              href={`/${lang}/cotizacion`}
+              href={localePath(lang, `/cotizacion`)}
               className="inline-flex items-center justify-center gap-2 rounded bg-secondary px-6 py-3.5 font-body text-label-sm uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover md:text-label-lg"
             >
               {t.hero.ctaPrimary}
               <Icon name="arrowForward" className="hidden size-5 sm:block" />
             </Link>
             <Link
-              href={`/${lang}/catalogo`}
+              href={localePath(lang, `/catalogo`)}
               className="inline-flex items-center justify-center rounded border border-ash px-6 py-3.5 font-body text-label-sm uppercase tracking-wider text-on-carbony transition-colors duration-150 hover:border-on-carbony md:text-label-lg"
             >
               {t.hero.ctaSecondary}

@@ -50,7 +50,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     // Dirección anterior del camión combinado (cambió de nombre).
-    return [{ source: "/:lang(es|en)/catalogo/vac-con-v311hna", destination: "/:lang/catalogo/camion-combinado-v311hna", permanent: true }];
+    return [
+      { source: "/es/:catalogo(catalogo|catalog)/vac-con-v311hna", destination: "/es/catalogo/camion-combinado-v311hna", permanent: true },
+      { source: "/en/:catalogo(catalogo|catalog)/vac-con-v311hna", destination: "/en/catalog/camion-combinado-v311hna", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

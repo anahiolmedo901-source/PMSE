@@ -32,7 +32,7 @@ test.describe("carrito", () => {
   });
 
   test("con el carrito abierto, la página de fondo no se desplaza", async ({ page }) => {
-    await page.goto("/en/catalogo");
+    await page.goto("/en/catalog");
     await page.getByRole("button", { name: "Add to cart" }).first().click();
     await expect(page.getByRole("dialog", { name: /Your cart/ })).toBeVisible();
     expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");

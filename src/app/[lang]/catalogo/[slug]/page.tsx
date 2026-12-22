@@ -10,6 +10,7 @@ import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getProduct, listProductSlugs, listRelatedProducts } from "@/lib/catalog";
 import { alternatesFor, openGraphFor } from "@/lib/seo";
+import { localePath } from "@/i18n/rutas";
 
 /*
  * La ficha entera depende del equipo de la URL y debe responder 404 real si no existe,
@@ -78,7 +79,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
       />
       <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg px-gutter-md md:px-page-margin">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 font-body text-label-sm uppercase text-on-surface-variant">
-          <Link href={`/${lang}/catalogo`} className="inline-flex items-center gap-1 text-primary hover:underline">
+          <Link href={localePath(lang, `/catalogo`)} className="inline-flex items-center gap-1 text-primary hover:underline">
             <Icon name="arrowBack" className="size-4" />
             {t.product.back}
           </Link>

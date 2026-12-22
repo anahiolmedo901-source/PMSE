@@ -2,6 +2,7 @@
 
 import { useActionState, useId, useState } from "react";
 import { deleteProductForever } from "@/app/admin/acciones/productos";
+import { Notice } from "./Notice";
 import { inputClass } from "./ui";
 
 interface DeleteForeverFormProps {
@@ -38,7 +39,7 @@ export function DeleteForeverForm({ id, sku, t }: DeleteForeverFormProps) {
         autoFocus
         className={`${inputClass} font-mono`}
       />
-      {state && !state.ok && <p role="alert" className="font-body text-body-md text-error">{state.error}</p>}
+      {state && !state.ok && <Notice tone="error">{state.error}</Notice>}
       <div className="flex flex-wrap gap-2">
         <button
           type="submit"

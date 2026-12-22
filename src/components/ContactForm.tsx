@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Turnstile, resetTurnstile, turnstileToken } from "./Turnstile";
+import { localePath } from "@/i18n/rutas";
 
 type Status = "idle" | "sending" | "sent" | "error" | "captcha" | "unavailable";
 
@@ -71,7 +72,7 @@ export function ContactForm({ t, lang }: { t: Dictionary["contact"]; lang: Local
       </div>
       <p className="font-body text-body-md text-on-surface-variant sm:col-span-2">
         {t.privacyNote}{" "}
-        <Link href={`/${lang}/privacidad`} className="text-primary underline hover:no-underline">
+        <Link href={localePath(lang, `/privacidad`)} className="text-primary underline hover:no-underline">
           {t.privacyLink}
         </Link>
         .

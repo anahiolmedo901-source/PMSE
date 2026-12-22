@@ -5,11 +5,12 @@ import { QuoteView } from "@/components/QuoteView";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { listProducts } from "@/lib/catalog";
+import { localePath } from "@/i18n/rutas";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/cotizacion">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return { title: getDictionary(lang).quote.title, robots: { index: false, follow: true }, alternates: { canonical: `/${lang}/cotizacion` } };
+  return { title: getDictionary(lang).quote.title, robots: { index: false, follow: true }, alternates: { canonical: localePath(lang, `/cotizacion`) } };
 }
 
 export default async function QuotePage({ params }: PageProps<"/[lang]/cotizacion">) {

@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { saveProduct } from "@/app/admin/acciones/productos";
 import type { AdminDictionary } from "@/lib/admin/textos";
 import { inputClass, labelClass, primaryButton } from "./ui";
+import { Notice } from "./Notice";
 
 export interface ProductFormValues {
   id?: string;
@@ -91,12 +92,8 @@ export function ProductForm({ values, categories, t, savedNotice }: ProductFormP
       {values.id && <input type="hidden" name="id" value={values.id} />}
 
       <div className="flex flex-wrap items-center justify-end gap-gutter-sm">
-        {notice && (
-          <p role="status" className="mr-auto rounded border border-success bg-success-container px-3 py-2 font-body text-body-md text-on-success-container">{notice}</p>
-        )}
-        {state && !state.ok && (
-          <p role="alert" className="mr-auto rounded border border-error bg-error-container px-3 py-2 font-body text-body-md text-on-error-container">{state.error}</p>
-        )}
+        {notice && <Notice tone="ok" className="mr-auto">{notice}</Notice>}
+        {state && !state.ok && <Notice tone="error" className="mr-auto">{state.error}</Notice>}
         <button type="submit" disabled={pending} className={primaryButton}>{pending ? t.common.saving : t.common.save}</button>
       </div>
 

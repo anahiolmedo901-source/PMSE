@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { updatePassword } from "@/app/admin/acciones/sesion";
 import { inputClass, labelClass, primaryButton } from "./ui";
+import { ResultNotice } from "./Notice";
 
 interface PasswordFormProps {
   email: string;
@@ -33,11 +34,7 @@ export function PasswordForm({ email, needsCurrent, t }: PasswordFormProps) {
         <label htmlFor="pw-confirm" className={labelClass}>{t.confirm}</label>
         <input id="pw-confirm" name="confirm" type="password" required minLength={10} autoComplete="new-password" className={inputClass} />
       </div>
-      {state && (
-        <p role={state.ok ? "status" : "alert"} className={`font-body text-body-md ${state.ok ? "text-success" : "text-error"}`}>
-          {state.ok ? state.message : state.error}
-        </p>
-      )}
+      <ResultNotice state={state} />
       <button type="submit" disabled={pending} className={`${primaryButton} self-start`}>{pending ? t.saving : t.save}</button>
     </form>
   );

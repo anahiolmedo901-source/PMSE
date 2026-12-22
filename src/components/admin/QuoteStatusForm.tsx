@@ -3,6 +3,7 @@
 import { startTransition, useActionState, type FormEvent } from "react";
 import { updateQuote } from "@/app/admin/acciones/cotizaciones";
 import { QUOTE_STATUSES, inputClass, labelClass, primaryButton, type QuoteStatus } from "./ui";
+import { ResultNotice } from "./Notice";
 
 interface QuoteStatusFormProps {
   id: string;
@@ -45,9 +46,7 @@ export function QuoteStatusForm({ id, status, notes, t }: QuoteStatusFormProps) 
       </div>
       <div className="flex items-center justify-end gap-gutter-md">
         {state && (
-          <span role={state.ok ? "status" : "alert"} className={`font-body text-body-md ${state.ok ? "text-success" : "text-error"}`}>
-            {state.ok ? state.message : state.error}
-          </span>
+          <ResultNotice state={state} className="mr-auto" />
         )}
         <button type="submit" disabled={pending} className={primaryButton}>{pending ? t.saving : t.save}</button>
       </div>
