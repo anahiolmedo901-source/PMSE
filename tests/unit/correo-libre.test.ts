@@ -14,15 +14,15 @@ describe("mensaje libre del panel", () => {
       message: "Hola <b>Ana</b>,\n\nTe escribo por el equipo.",
       senderName: "Beto",
       team: "Equipo de PMSE",
-      mailbox: "sales@pmseequipment.com",
     });
     expect(m.subject).toBe("Seguimiento de pedido");
     expect(m.html).toContain("Hola &lt;b&gt;Ana&lt;/b&gt;,");
     expect(m.html).not.toContain("<b>Ana</b>");
-    expect(m.html).toContain("sales@pmseequipment.com");
+    // La firma ya no muestra el buzón de ventas.
+    expect(m.html).not.toContain("sales@pmseequipment.com");
     // El correo de contacto del sitio se queda en el pie de todos los correos.
     expect(m.html).toContain("beto@pmsewerequipment.com");
-    expect(m.text).toContain("--\nBeto\nEquipo de PMSE");
+    expect(m.text.endsWith("--\nBeto\nEquipo de PMSE")).toBe(true);
     vi.unstubAllEnvs();
   });
 });
