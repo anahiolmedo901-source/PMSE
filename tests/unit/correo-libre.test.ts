@@ -20,7 +20,8 @@ describe("mensaje libre del panel", () => {
     expect(m.html).toContain("Hola &lt;b&gt;Ana&lt;/b&gt;,");
     expect(m.html).not.toContain("<b>Ana</b>");
     expect(m.html).toContain("sales@pmseequipment.com");
-    expect(m.html).not.toContain("beto@pmsewerequipment.com");
+    // El correo de contacto del sitio se queda en el pie de todos los correos.
+    expect(m.html).toContain("beto@pmsewerequipment.com");
     expect(m.text).toContain("--\nBeto\nEquipo de PMSE");
     vi.unstubAllEnvs();
   });

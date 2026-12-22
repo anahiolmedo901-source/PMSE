@@ -1,7 +1,6 @@
 import "server-only";
 import type { Locale } from "@/i18n/config";
 import { site } from "@/lib/site";
-import { companyMailbox } from "./transporte";
 
 /*
  * Correos de PMSE en HTML sencillo (tablas y estilos en línea, como piden los
@@ -28,7 +27,7 @@ function layout(lang: Locale, title: string, body: string) {
 <tr><td style="padding:24px">${body}</td></tr>
 <tr><td style="padding:16px 24px;border-top:1px solid #d4cdd2;font-size:12px;color:#58585a">
 ${esc(site.company)} · ${esc(site.address.street)}, ${esc(site.address.city)}, ${esc(site.address.region)} ${esc(site.address.postalCode)}<br>
-${esc(site.phoneOffice)} · ${esc(companyMailbox(process.env) ?? site.email)}
+${esc(site.phoneOffice)} · ${esc(site.email)}
 </td></tr>
 </table>
 </td></tr>
