@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { getPool, json, query, transaction } from "@/lib/db/mysql";
 import { INVITE_HOURS, LINK_HOURS, newToken, SESSION_DAYS, tokenHash } from "./credenciales";
+import { parsePricing, type Pricing } from "@/lib/cotizacion-precios";
 import type { Role } from "./roles";
 
 /*
@@ -566,6 +567,7 @@ export async function getQuoteAdmin(id: string) {
     ...(q as Record<string, unknown>),
     created_at: iso(q.created_at)!,
     updated_at: iso(q.updated_at)!,
+    pricing: parsePricing(q.pricing),
     quote_items: items.map((i) => ({
       id: i.id as string,
       product_name: i.product_name as string,
@@ -586,6 +588,7 @@ export async function getQuoteAdmin(id: string) {
     status: string;
     internal_notes: string | null;
     created_at: string;
+    pricing: Pricing | null;
     quote_items: { id: string; product_name: string; sku: string | null; qty: number; products: { id: string; slug: string } | null }[];
   };
 }
@@ -593,6 +596,23 @@ export async function getQuoteAdmin(id: string) {
 export async function updateQuoteRow(id: string, status: string, internalNotes: string | null, actor: string) {
   await exec("UPDATE quote_requests SET status = ?, internal_notes = ? WHERE id = ?", [status, internalNotes, id]);
   await logChange(actor, "update", "quote_requests", id, { status });
+}
+
+/** Guarda los precios de la cotización. La primera vez que se cotiza, pasa de «Nueva» a «En revisión». */
+export async function saveQuotePricingRow(id: string, pricing: Pricing, actor: string): Promise<boolean> {
+  const res = await exec(
+    "UPDATE quote_requests SET pricing = ?, status = IF(status = 'new', 'reviewing', status) WHERE id = ?",
+    [JSON.stringify(pricing), id],
+  );
+  if (res.affectedRows === 0) return false;
+  await logChange(actor, "update", "quote_requests", id, { pricing: { currency: pricing.currency } });
+  return true;
+}
+
+/** Marca la cotización como enviada al cliente (estado «Cotizada»), si aún no avanzó más. */
+export async function markQuoteSentRow(id: string, actor: string) {
+  await exec("UPDATE quote_requests SET status = IF(status IN ('new', 'reviewing'), 'quoted', status) WHERE id = ?", [id]);
+  await logChange(actor, "update", "quote_requests", id, { pdf_sent: true });
 }
 
 export async function countNewQuotes(): Promise<number> {

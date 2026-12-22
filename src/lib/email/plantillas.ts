@@ -235,3 +235,18 @@ ${d.link}
 Si no lo pediste, ignora este correo.`;
   return { subject, html, text };
 }
+
+/** Respuesta de ventas al cliente con la cotización (el PDF va adjunto). */
+export function quoteReplyEmail(lang: Locale, folio: string, reply: { subject: string; text: string }) {
+  const html = layout(
+    lang,
+    reply.subject,
+    h1(lang === "es" ? "Cotización" : "Quote") +
+      folioTag(folio) +
+      reply.text
+        .split(/\n{2,}/)
+        .map((block) => p(esc(block).replace(/\n/g, "<br>")))
+        .join(""),
+  );
+  return { subject: reply.subject, html, text: reply.text };
+}

@@ -220,6 +220,8 @@ CREATE TABLE quote_requests (
   locale ENUM('es', 'en') NOT NULL DEFAULT 'es',
   status ENUM('new', 'reviewing', 'quoted', 'won', 'lost') NOT NULL DEFAULT 'new',
   internal_notes TEXT NULL,
+  -- Precios que agrega ventas: moneda, precio por artículo y extras (src/lib/cotizacion-precios.ts).
+  pricing JSON NULL,
   assigned_to CHAR(36) NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),

@@ -38,6 +38,10 @@ export interface Email {
   html: string;
   text: string;
   replyTo?: string;
+  /** Copia visible (por ejemplo, a quien envía la cotización). */
+  cc?: string[];
+  /** Archivos adjuntos (el PDF de la cotización). */
+  attachments?: { filename: string; content: Uint8Array; contentType: string }[];
   /** Evita duplicados si el mismo aviso se intenta enviar dos veces. */
   idempotencyKey?: string;
 }
@@ -63,6 +67,10 @@ async function sendSmtp(email: Email, label: string): Promise<boolean> {
       html: email.html,
       text: email.text,
       ...(email.replyTo ? { replyTo: email.replyTo } : {}),
+      ...(email.cc?.length ? { cc: email.cc } : {}),
+      ...(email.attachments?.length
+        ? { attachments: email.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content), contentType: a.contentType })) }
+        : {}),
       ...(email.idempotencyKey ? { messageId: messageId(email.idempotencyKey, from) } : {}),
     });
     return true;
@@ -93,8 +101,12 @@ async function sendResend(email: Email, label: string): Promise<boolean> {
         html: email.html,
         text: email.text,
         ...(email.replyTo ? { reply_to: email.replyTo } : {}),
+        ...(email.cc?.length ? { cc: email.cc } : {}),
+        ...(email.attachments?.length
+          ? { attachments: email.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content).toString("base64") })) }
+          : {}),
       }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(email.attachments?.length ? 30_000 : 10_000),
     });
     if (!res.ok) {
       // Sin datos personales en el registro: solo qué correo falló y por qué.
