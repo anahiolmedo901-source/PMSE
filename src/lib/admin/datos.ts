@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { getPool, json, query, transaction } from "@/lib/db/mysql";
 import { INVITE_HOURS, LINK_HOURS, newToken, SESSION_DAYS, tokenHash } from "./credenciales";
+import { parsePricing, type Pricing } from "@/lib/cotizacion-precios";
 import type { Role } from "./roles";
 
 /*
@@ -194,24 +195,89 @@ export async function listCategoriesAdmin() {
   }));
 }
 
-export async function listProductsAdmin() {
-  return (
-    await query(
-      `SELECT id, slug, sku, name_es, name_en, summary_en, status, featured, category_id, sort_order
-         FROM products WHERE deleted_at IS NULL
-        ORDER BY FIELD(status, 'published', 'draft', 'archived'), sort_order, slug`,
-    )
-  ).map((p) => ({ ...p }) as {
-    id: string;
-    slug: string;
-    sku: string;
-    name_es: string;
-    name_en: string | null;
-    summary_en: string | null;
-    status: string;
-    featured: boolean;
-    category_id: string;
-  });
+export const PRODUCT_SORTS = ["categoria", "az", "recientes", "orden"] as const;
+export type ProductSort = (typeof PRODUCT_SORTS)[number];
+
+export interface ProductListFilter {
+  /** true = solo archivados (retirados del sitio o borrados). */
+  archived?: boolean;
+  /** Texto a buscar en nombre, SKU, marca o dirección. */
+  q?: string;
+  category?: string;
+  status?: "published" | "draft";
+  sort?: ProductSort;
+}
+
+export interface ProductListRow {
+  id: string;
+  slug: string;
+  sku: string;
+  brand: string | null;
+  name_es: string;
+  name_en: string | null;
+  summary_en: string | null;
+  status: string;
+  featured: boolean;
+  category_id: string;
+  updated_at: string;
+}
+
+/** Productos del panel: activos (publicados y borradores) o archivados, con búsqueda y orden. */
+export async function listProductsAdmin(filter: ProductListFilter = {}): Promise<ProductListRow[]> {
+  const where = [
+    filter.archived ? "(p.status = 'archived' OR p.deleted_at IS NOT NULL)" : "(p.status <> 'archived' AND p.deleted_at IS NULL)",
+  ];
+  const params: unknown[] = [];
+  const q = filter.q?.trim();
+  if (q) {
+    const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    where.push("(p.name_es LIKE ? OR p.name_en LIKE ? OR p.sku LIKE ? OR p.brand LIKE ? OR p.slug LIKE ?)");
+    params.push(like, like, like, like, like);
+  }
+  if (filter.category) {
+    where.push("p.category_id = ?");
+    params.push(filter.category);
+  }
+  if (filter.status && !filter.archived) {
+    where.push("p.status = ?");
+    params.push(filter.status);
+  }
+  const order = {
+    categoria: "c.sort_order, c.id, p.name_es",
+    az: "p.name_es, p.sku",
+    recientes: "p.updated_at DESC",
+    orden: "p.sort_order, p.slug",
+  }[filter.sort ?? "categoria"];
+  const rows = await query(
+    `SELECT p.id, p.slug, p.sku, p.brand, p.name_es, p.name_en, p.summary_en, p.status, p.featured, p.category_id, p.updated_at, p.deleted_at
+       FROM products p LEFT JOIN categories c ON c.id = p.category_id
+      WHERE ${where.join(" AND ")}
+      ORDER BY ${order}`,
+    params,
+  );
+  return rows.map((p) => ({
+    id: p.id as string,
+    slug: p.slug as string,
+    sku: p.sku as string,
+    brand: (p.brand as string | null) ?? null,
+    name_es: p.name_es as string,
+    name_en: p.name_en as string | null,
+    summary_en: p.summary_en as string | null,
+    status: p.deleted_at ? "archived" : (p.status as string),
+    featured: Boolean(p.featured),
+    category_id: p.category_id as string,
+    updated_at: iso(p.updated_at)!,
+  }));
+}
+
+/** Cuántos productos hay activos y archivados (para las pestañas). */
+export async function countProductsAdmin(): Promise<{ active: number; archived: number }> {
+  const [r] = await query(
+    `SELECT SUM(status <> 'archived' AND deleted_at IS NULL) AS active,
+            SUM(status = 'archived' OR deleted_at IS NOT NULL) AS archived
+       FROM products`,
+  );
+  return { active: Number(r?.active ?? 0), archived: Number(r?.archived ?? 0) };
 }
 
 export async function getProductAdmin(id: string) {
@@ -297,6 +363,37 @@ export async function saveProductRow(id: string | null, row: ProductRow, actor: 
 export async function archiveProductRow(id: string, actor: string) {
   await exec("UPDATE products SET status = 'archived', featured = 0 WHERE id = ?", [id]);
   await logChange(actor, "update", "products", id, { status: "archived" });
+}
+
+/** Saca un producto de Archivados. Vuelve como borrador: se publica a mano después de revisarlo. */
+export async function restoreProductRow(id: string, actor: string): Promise<boolean> {
+  const res = await exec(
+    "UPDATE products SET status = 'draft', deleted_at = NULL WHERE id = ? AND (status = 'archived' OR deleted_at IS NOT NULL)",
+    [id],
+  );
+  if (res.affectedRows === 0) return false;
+  await logChange(actor, "update", "products", id, { status: "draft", restored: true });
+  return true;
+}
+
+/**
+ * Borra para siempre un producto archivado (y sus fotos, por la llave en cascada).
+ * Solo si está archivado y el SKU escrito coincide. Devuelve las rutas de sus fotos para
+ * borrar los archivos. Las cotizaciones guardan su propia copia del nombre y el SKU.
+ */
+export async function deleteProductForeverRow(id: string, sku: string, actor: string): Promise<string[] | null> {
+  return transaction(async (conn) => {
+    const [rows] = await conn.query<RowDataPacket[]>(
+      "SELECT sku, name_es FROM products WHERE id = ? AND (status = 'archived' OR deleted_at IS NOT NULL) FOR UPDATE",
+      [id],
+    );
+    const p = rows[0];
+    if (!p || String(p.sku).trim().toLowerCase() !== sku.trim().toLowerCase()) return null;
+    const [imgs] = await conn.query<RowDataPacket[]>("SELECT path FROM product_images WHERE product_id = ?", [id]);
+    await conn.query("DELETE FROM products WHERE id = ?", [id]);
+    await logChange(actor, "delete", "products", id, { sku: p.sku, name_es: p.name_es });
+    return imgs.map((i) => i.path as string);
+  });
 }
 
 export async function addProductImageRow(productId: string, path: string, actor: string) {
@@ -470,6 +567,7 @@ export async function getQuoteAdmin(id: string) {
     ...(q as Record<string, unknown>),
     created_at: iso(q.created_at)!,
     updated_at: iso(q.updated_at)!,
+    pricing: parsePricing(q.pricing),
     quote_items: items.map((i) => ({
       id: i.id as string,
       product_name: i.product_name as string,
@@ -490,6 +588,7 @@ export async function getQuoteAdmin(id: string) {
     status: string;
     internal_notes: string | null;
     created_at: string;
+    pricing: Pricing | null;
     quote_items: { id: string; product_name: string; sku: string | null; qty: number; products: { id: string; slug: string } | null }[];
   };
 }
@@ -497,6 +596,23 @@ export async function getQuoteAdmin(id: string) {
 export async function updateQuoteRow(id: string, status: string, internalNotes: string | null, actor: string) {
   await exec("UPDATE quote_requests SET status = ?, internal_notes = ? WHERE id = ?", [status, internalNotes, id]);
   await logChange(actor, "update", "quote_requests", id, { status });
+}
+
+/** Guarda los precios de la cotización. La primera vez que se cotiza, pasa de «Nueva» a «En revisión». */
+export async function saveQuotePricingRow(id: string, pricing: Pricing, actor: string): Promise<boolean> {
+  const res = await exec(
+    "UPDATE quote_requests SET pricing = ?, status = IF(status = 'new', 'reviewing', status) WHERE id = ?",
+    [JSON.stringify(pricing), id],
+  );
+  if (res.affectedRows === 0) return false;
+  await logChange(actor, "update", "quote_requests", id, { pricing: { currency: pricing.currency } });
+  return true;
+}
+
+/** Marca la cotización como enviada al cliente (estado «Cotizada»), si aún no avanzó más. */
+export async function markQuoteSentRow(id: string, actor: string) {
+  await exec("UPDATE quote_requests SET status = IF(status IN ('new', 'reviewing'), 'quoted', status) WHERE id = ?", [id]);
+  await logChange(actor, "update", "quote_requests", id, { pdf_sent: true });
 }
 
 export async function countNewQuotes(): Promise<number> {

@@ -16,7 +16,7 @@ Al tener fotos reales, se reemplazan desde el panel (Productos → equipo → Fo
 
 | Producto | Archivo original | Licencia | Autor |
 |---|---|---|---|
-| vac-con-v311hna | [Vacuum truck in Tomaszów Mazowiecki, Poland.jpg](https://commons.wikimedia.org/wiki/File:Vacuum_truck_in_Tomasz%C3%B3w_Mazowiecki,_Poland.jpg) | Dominio público | — |
+| camion-combinado-v311hna | [Vacuum truck in Tomaszów Mazowiecki, Poland.jpg](https://commons.wikimedia.org/wiki/File:Vacuum_truck_in_Tomasz%C3%B3w_Mazowiecki,_Poland.jpg) | Dominio público | — |
 | camara-cctv-autonivelante-200-ft | [Bominwell electric pipeline inspection robot.jpg](https://commons.wikimedia.org/wiki/File:Bominwell_electric_pipeline_inspection_robot.jpg) | CC0 | Fumikas Sagisavas |
 | sistema-succion-bajo-cono-3200-cfm | [NissanDiesel-BigThumbVacuum.JPG](https://commons.wikimedia.org/wiki/File:NissanDiesel-BigThumbVacuum.JPG) | CC0 | Ypy31 |
 | destapadora-electrica-residencial | [Handyman heavy duty drain cleaning machine.jpg](https://commons.wikimedia.org/wiki/File:Handyman_heavy_duty_drain_cleaning_machine.jpg) | Dominio público | Tomwsulcer |

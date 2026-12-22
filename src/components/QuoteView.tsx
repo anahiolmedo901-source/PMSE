@@ -100,7 +100,7 @@ export function QuoteView({ lang, products, t }: Props) {
   const invalid = (field: string) => status.kind === "error" && status.fields.includes(field);
 
   return (
-    <div className="grid items-start gap-gutter-lg lg:grid-cols-12 lg:gap-gutter-xl">
+    <div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12 lg:gap-gutter-xl">
       <section className="flex flex-col gap-gutter-md rounded border border-outline-variant bg-surface p-gutter-md lg:col-span-5">
         <div className="flex items-center justify-between border-b border-outline-variant pb-2">
           <h2 className="font-display text-title-lg uppercase">{t.quote.listTitle}</h2>

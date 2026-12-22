@@ -4,7 +4,12 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { QUOTE_STATUSES } from "@/components/admin/ui";
 import { QUOTE_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
-import { updateQuoteRow } from "@/lib/admin/datos";
+import { getQuoteAdmin, markQuoteSentRow, saveQuotePricingRow, updateQuoteRow } from "@/lib/admin/datos";
+import { buildQuotePdf } from "@/lib/cotizacion-pdf";
+import { parsePricing } from "@/lib/cotizacion-precios";
+import { buildQuoteReply } from "@/lib/cotizacion-respuesta";
+import { isEmailConfigured, sendEmail } from "@/lib/email/enviar";
+import { quoteReplyEmail } from "@/lib/email/plantillas";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 
 const quoteUpdate = z.object({
@@ -38,4 +43,59 @@ export async function updateQuote(_prev: ActionResult | null, form: FormData): P
   }
   refresh();
   return { ok: true, message: t.common.saved };
+}
+
+/** Guarda moneda, precios y extras de la cotización (llegan como JSON en el campo "pricing"). */
+export async function saveQuotePricing(id: string, _prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const t = getAdminDictionary(await getAdminLang());
+  const ctx = await guardAction(QUOTE_ROLES);
+  if (!ctx) return { ok: false, error: t.common.noPermission };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: t.common.error };
+
+  const raw = String(form.get("pricing") ?? "");
+  if (raw.length > 50_000) return { ok: false, error: t.common.error };
+  const quote = await getQuoteAdmin(id);
+  const pricing = parsePricing(raw);
+  if (!quote || !pricing) return { ok: false, error: t.common.error };
+  // Solo precios de artículos que sí son de esta cotización.
+  const ids = new Set(quote.quote_items.map((i) => i.id));
+  pricing.items = Object.fromEntries(Object.entries(pricing.items).filter(([k]) => ids.has(k)));
+
+  try {
+    if (!(await saveQuotePricingRow(id, pricing, ctx.user.id))) return { ok: false, error: t.common.error };
+  } catch {
+    return { ok: false, error: t.common.error };
+  }
+  refresh();
+  return { ok: true, message: t.common.saved };
+}
+
+/** Manda al cliente el correo con la cotización en PDF, con copia a quien la envía. */
+export async function sendQuotePdf(id: string): Promise<ActionResult> {
+  const t = getAdminDictionary(await getAdminLang());
+  const ctx = await guardAction(QUOTE_ROLES);
+  if (!ctx) return { ok: false, error: t.common.noPermission };
+  if (!isEmailConfigured()) return { ok: false, error: t.pricing.emailOff };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: t.common.error };
+  const q = await getQuoteAdmin(id);
+  if (!q) return { ok: false, error: t.common.error };
+
+  const lang = q.locale === "en" ? "en" : "es";
+  const pdf = await buildQuotePdf({ ...q, items: q.quote_items }, lang);
+  const reply = buildQuoteReply({ ...q, items: q.quote_items }, lang, { name: ctx.user.name || ctx.user.email }, true);
+  const email = quoteReplyEmail(lang, q.folio, reply);
+  const sent = await sendEmail(
+    {
+      to: [q.email],
+      cc: [ctx.user.email],
+      replyTo: ctx.user.email,
+      ...email,
+      attachments: [{ filename: `${lang === "es" ? "Cotizacion" : "Quote"}-${q.folio}.pdf`.replace(/[^\w.-]/g, "_"), content: pdf, contentType: "application/pdf" }],
+    },
+    "cotización en PDF",
+  );
+  if (!sent) return { ok: false, error: t.pricing.sendError };
+  await markQuoteSentRow(id, ctx.user.id);
+  refresh();
+  return { ok: true, message: t.pricing.sent.replace("{email}", q.email) };
 }

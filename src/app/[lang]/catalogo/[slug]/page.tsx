@@ -86,12 +86,13 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
           <span aria-current="page" className="text-on-surface">{d.name}</span>
         </nav>
 
-        <div className="grid items-start gap-gutter-lg lg:grid-cols-12 lg:gap-gutter-xl">
-          <div className="lg:col-span-7">
+        {/* grid-cols-1 y min-w-0: en pantallas angostas la columna no crece más que la pantalla. */}
+        <div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12 lg:gap-gutter-xl">
+          <div className="min-w-0 lg:col-span-7">
             <ProductGallery images={product.images} name={d.name} pendingLabel={t.product.photoPending} photoLabel={t.product.photo} referenceLabel={t.product.referenceImage} />
           </div>
 
-          <div className="flex flex-col gap-gutter-md rounded border border-outline-variant bg-surface-container-low p-gutter-md md:p-gutter-lg lg:col-span-5">
+          <div className="flex min-w-0 flex-col gap-gutter-md rounded border border-outline-variant bg-surface-container-low p-gutter-md md:p-gutter-lg lg:col-span-5">
             <div className="flex items-center justify-between">
               <span className="rounded bg-primary-container px-2.5 py-1 font-body text-label-sm uppercase text-on-primary-container">
                 {t.condition[product.condition]}
@@ -125,7 +126,6 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
               slug={product.slug}
               label={t.product.addQuote}
               inQuoteLabel={t.product.inQuote}
-             
               variant="full"
             />
           </div>

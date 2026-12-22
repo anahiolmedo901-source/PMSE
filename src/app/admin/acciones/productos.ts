@@ -5,7 +5,16 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CATALOG_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { addProductImageRow, archiveProductRow, deleteProductImageRow, isImageInUse, saveProductRow, setMainImageRow } from "@/lib/admin/datos";
+import {
+  addProductImageRow,
+  archiveProductRow,
+  deleteProductForeverRow,
+  deleteProductImageRow,
+  isImageInUse,
+  restoreProductRow,
+  saveProductRow,
+  setMainImageRow,
+} from "@/lib/admin/datos";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { deleteStoredImage, ImageError, saveUploadedImage } from "@/lib/fotos";
 
@@ -25,7 +34,19 @@ const optionalText = (max: number) =>
 const kpi = z.string().trim().max(60).default("");
 
 const productSchema = z.object({
-  slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120),
+  // Se acomoda sola: "Hydro Jetter 4000" → "hydro-jetter-4000".
+  slug: z
+    .string()
+    .transform((s) =>
+      s
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, ""),
+    )
+    .pipe(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120)),
   sku: z.string().trim().min(1).max(40),
   category_id: z.string().regex(/^[a-z0-9-]+$/),
   condition: z.enum(["new", "refurbished", "used"]),
@@ -119,7 +140,38 @@ export async function archiveProduct(id: string) {
   if (!z.uuid().safeParse(id).success) return;
   await archiveProductRow(id, ctx.user.id);
   updateTag(CATALOG_TAG);
-  redirect("/admin/productos");
+  redirect("/admin/productos?vista=archivados");
+}
+
+/** Saca el producto de Archivados como borrador y abre su editor para revisarlo y publicarlo. */
+export async function restoreProduct(id: string) {
+  const ctx = await guardAction(CATALOG_ROLES);
+  if (!ctx) return;
+  if (!z.uuid().safeParse(id).success) return;
+  if (!(await restoreProductRow(id, ctx.user.id))) return;
+  updateTag(CATALOG_TAG);
+  redirect(`/admin/productos/${id}?recuperado=1`);
+}
+
+/** Borra para siempre un producto archivado. Pide escribir su SKU como confirmación. */
+export async function deleteProductForever(id: string, _prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const t = getAdminDictionary(await getAdminLang());
+  const ctx = await guardAction(CATALOG_ROLES);
+  if (!ctx) return { ok: false, error: t.common.noPermission };
+  const sku = String(form.get("sku") ?? "");
+  if (!z.uuid().safeParse(id).success || !sku.trim()) return { ok: false, error: t.prod.skuMismatch };
+
+  let paths: string[] | null;
+  try {
+    paths = await deleteProductForeverRow(id, sku, ctx.user.id);
+  } catch {
+    return { ok: false, error: t.common.error };
+  }
+  if (!paths) return { ok: false, error: t.prod.skuMismatch };
+  // Los archivos se borran solo si ninguna otra fila (categoría, carrusel) los usa.
+  for (const path of paths) if (!(await isImageInUse(path))) await deleteStoredImage(path);
+  updateTag(CATALOG_TAG);
+  redirect("/admin/productos?vista=archivados&eliminado=1");
 }
 
 /** Sube una foto (campo "file") a la carpeta del producto y la agrega al final. */

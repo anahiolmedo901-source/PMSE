@@ -79,10 +79,10 @@ export default async function DashboardPage() {
             <ul className="divide-y divide-outline-variant">
               {recent.map((q) => (
                 <li key={q.id}>
-                  <Link href={`/admin/cotizaciones/${q.id}`} className="grid grid-cols-[1fr_auto] items-center gap-x-gutter-md gap-y-1 py-3 hover:bg-surface-container-low md:grid-cols-[10rem_1fr_1fr_auto]">
+                  <Link href={`/admin/cotizaciones/${q.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-gutter-md gap-y-1 py-3 hover:bg-surface-container-low md:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)_auto]">
                     <span className="font-mono text-mono-md text-primary">{q.folio}</span>
-                    <span className="font-body text-body-md md:order-none">{q.company || q.name}</span>
-                    <span className="hidden font-body text-body-md text-on-surface-variant md:block">
+                    <span className="truncate font-body text-body-md md:order-none">{q.company || q.name}</span>
+                    <span className="hidden truncate font-body text-body-md text-on-surface-variant md:block">
                       {q.quote_items[0]?.product_name ?? "—"}
                       {q.quote_items.length > 1 ? ` +${q.quote_items.length - 1}` : ""}
                     </span>

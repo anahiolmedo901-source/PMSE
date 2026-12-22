@@ -8,7 +8,7 @@ const quote = {
   phone: "(310) 400-7911",
   email: "ana@example.com",
   notes: "",
-  items: [{ slug: "vac-con-v311hna", qty: 2 }],
+  items: [{ slug: "camion-combinado-v311hna", qty: 2 }],
   locale: "es",
 };
 

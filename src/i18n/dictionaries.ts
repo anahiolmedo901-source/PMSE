@@ -177,7 +177,7 @@ const es = {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
     tagline: "Venta y servicio de todo equipo de drenaje, limpieza e inspección.",
     trademarks:
-      "Vactor®, Vac-Con®, Camel®, Aquatech®, Honda®, Freightliner® y las demás marcas y nombres de productos que aparecen en este sitio pertenecen a sus respectivos dueños y se mencionan solo para identificar productos o indicar compatibilidad. PMSE no está afiliada a esos fabricantes ni cuenta con su patrocinio, salvo las marcas que distribuye.",
+      "Vactor®, Camel®, Aquatech®, Honda®, Freightliner® y las demás marcas y nombres de productos que aparecen en este sitio pertenecen a sus respectivos dueños y se mencionan solo para identificar productos o indicar compatibilidad. PMSE no está afiliada a esos fabricantes ni cuenta con su patrocinio, salvo las marcas que distribuye.",
     links: "Enlaces",
     privacy: "Aviso de privacidad",
     contact: "Contacto",
@@ -366,7 +366,7 @@ const en: Dictionary = {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
     tagline: "Sales and services for all sewer, cleaning and inspection equipment.",
     trademarks:
-      "Vactor®, Vac-Con®, Camel®, Aquatech®, Honda®, Freightliner® and all other trademarks and product names on this site belong to their respective owners and are used only to identify products or indicate compatibility. PMSE is not affiliated with or sponsored by those manufacturers, except for the brands it distributes.",
+      "Vactor®, Camel®, Aquatech®, Honda®, Freightliner® and all other trademarks and product names on this site belong to their respective owners and are used only to identify products or indicate compatibility. PMSE is not affiliated with or sponsored by those manufacturers, except for the brands it distributes.",
     links: "Links",
     privacy: "Privacy Policy",
     contact: "Contact",

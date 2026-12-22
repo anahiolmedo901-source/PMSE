@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { archiveProduct } from "@/app/admin/acciones/productos";
+import { archiveProduct, restoreProduct } from "@/app/admin/acciones/productos";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { DeleteForeverForm } from "@/components/admin/DeleteForeverForm";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ProductForm, type ProductFormValues } from "@/components/admin/ProductForm";
 import { Card, PageHeader, ghostButton } from "@/components/admin/ui";
@@ -20,7 +21,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   await requireRole(CATALOG_ROLES);
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const { creado } = await searchParams;
+  const { creado, recuperado } = await searchParams;
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
   const [p, categories] = await Promise.all([getProductAdmin(id), listCategoriesAdmin()]);
@@ -65,7 +66,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
 
   return (
     <section className="flex flex-col gap-gutter-md">
-      <Link href="/admin/productos" className="font-body text-label-sm uppercase text-primary hover:underline">{t.common.back}</Link>
+      <Link href={p.status === "archived" ? "/admin/productos?vista=archivados" : "/admin/productos"} className="font-body text-label-sm uppercase text-primary hover:underline">{t.common.back}</Link>
       <PageHeader
         title={t.prod.editTitle}
         action={
@@ -74,7 +75,21 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           ) : undefined
         }
       />
+      {p.status === "archived" && (
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm rounded border border-outline-variant bg-surface-container px-gutter-md py-3">
+          <p className="font-body text-body-md">{t.prod.archivedBanner}</p>
+          <form action={restoreProduct.bind(null, p.id)}>
+            <ConfirmButton message={t.prod.restoreConfirm} className={ghostButton}>{t.prod.restore}</ConfirmButton>
+          </form>
+        </div>
+      )}
+      {recuperado && p.status === "draft" && (
+        <p role="status" className="rounded bg-success-container px-3 py-2 font-body text-body-md text-on-success-container">{t.prod.restored}</p>
+      )}
+      {/* key: al archivar o recuperar, el formulario se vuelve a armar con el estado nuevo
+          (Next guarda el estado de las páginas ya visitadas y mostraría el anterior). */}
       <ProductForm
+        key={`${p.id}-${p.status}`}
         values={values}
         categories={(categories ?? []).map((c) => ({ id: c.id, name: (lang === "en" && c.name_en) || c.name_es }))}
         t={{ prod: t.prod, conditions: t.conditions, availabilities: t.availabilities, statuses: t.statuses, common: t.common }}
@@ -95,10 +110,18 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           }}
         />
       </Card>
-      {p.status !== "archived" && (
+      {p.status !== "archived" ? (
         <form action={archive} className="self-start">
           <ConfirmButton message={t.prod.deleteConfirm} className="font-body text-label-sm uppercase text-error hover:underline">{t.prod.deleteProduct}</ConfirmButton>
         </form>
+      ) : (
+        <div className="max-w-xl self-start">
+          <DeleteForeverForm
+            id={p.id}
+            sku={p.sku}
+            t={{ deleteForever: t.prod.deleteForever, deleteForeverHelp: t.prod.deleteForeverHelp, deleteForeverBtn: t.prod.deleteForeverBtn, cancel: t.common.cancel }}
+          />
+        </div>
       )}
     </section>
   );

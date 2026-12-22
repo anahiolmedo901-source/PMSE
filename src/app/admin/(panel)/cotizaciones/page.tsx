@@ -58,10 +58,10 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/cot
           <ul className="divide-y divide-outline-variant">
             {quotes.map((q) => (
               <li key={q.id}>
-                <Link href={`/admin/cotizaciones/${q.id}`} className="flex flex-col gap-1 px-gutter-md py-3 hover:bg-surface-container-low md:flex-row md:items-center md:gap-gutter-md">
-                  <span className="flex items-center justify-between gap-3 md:w-56 md:shrink-0">
+                <Link href={`/admin/cotizaciones/${q.id}`} className="flex flex-col gap-1 px-gutter-md py-3 hover:bg-surface-container-low lg:flex-row lg:items-center lg:gap-gutter-md">
+                  <span className="flex items-center justify-between gap-3 lg:w-56 lg:shrink-0">
                     <span className="font-mono text-mono-md text-primary">{q.folio}</span>
-                    <span className="md:hidden"><QuoteStatusBadge status={q.status} label={t.quoteStatus[q.status]} /></span>
+                    <span className="lg:hidden"><QuoteStatusBadge status={q.status} label={t.quoteStatus[q.status]} /></span>
                   </span>
                   <span className="min-w-0 flex-1 font-body text-body-md">
                     <span className="font-medium">{q.company}</span>
@@ -70,8 +70,8 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/cot
                   <span className="min-w-0 flex-1 truncate font-body text-body-md text-on-surface-variant">
                     {q.quote_items.map((i) => `${i.qty}× ${i.product_name}`).join(", ")}
                   </span>
-                  <span className="font-mono text-label-sm text-on-surface-variant md:w-40 md:text-right">{formatDate(q.created_at, lang)}</span>
-                  <span className="hidden md:block"><QuoteStatusBadge status={q.status} label={t.quoteStatus[q.status]} /></span>
+                  <span className="font-mono text-label-sm text-on-surface-variant lg:w-40 lg:text-right">{formatDate(q.created_at, lang)}</span>
+                  <span className="hidden lg:block"><QuoteStatusBadge status={q.status} label={t.quoteStatus[q.status]} /></span>
                 </Link>
               </li>
             ))}

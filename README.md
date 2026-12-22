@@ -46,8 +46,8 @@ Las rutas quedan iguales que en la base, así que los datos de `npm run mysql:ex
 
 Sin Supabase también se pueden poner a mano:
 
-1. Copia las fotos en `public/catalogo/<slug-del-producto>/` (por ejemplo `public/catalogo/vac-con-v311hna/1.webp`).
-2. En `src/data/catalog.ts`, pon las rutas en `images` del producto, por ejemplo `images: ["/catalogo/vac-con-v311hna/1.webp"]`.
+1. Copia las fotos en `public/catalogo/<slug-del-producto>/` (por ejemplo `public/catalogo/camion-combinado-v311hna/1.webp`).
+2. En `src/data/catalog.ts`, pon las rutas en `images` del producto, por ejemplo `images: ["/catalogo/camion-combinado-v311hna/1.webp"]`.
 3. Las categorías y el carrusel usan el campo `image` de la misma forma.
 
 Mientras falte una foto, el sitio muestra un recuadro gris con el logo y la leyenda «Foto pendiente».
