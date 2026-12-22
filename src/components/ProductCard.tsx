@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { AddToQuoteButton } from "./AddToQuoteButton";
 import { isReferenceImage, Photo } from "./Photo";
+import { localePath } from "@/i18n/rutas";
 
 interface Props {
   product: Product;
@@ -16,7 +17,7 @@ export function ProductCard({ product: p, lang, t, headingLevel: Heading = "h3" 
   const d = p[lang];
   // Las herramientas no tienen presión, caudal ni capacidad: solo se muestran los datos que existen.
   const kpis = [p.kpis.pressure[lang], p.kpis.flow[lang], p.kpis.capacity[lang]].filter(Boolean);
-  const href = `/${lang}/catalogo/${p.slug}`;
+  const href = localePath(lang, `/catalogo/${p.slug}`);
   return (
     <article className="flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface">
       <div className="relative">

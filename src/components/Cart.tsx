@@ -9,6 +9,7 @@ import { quoteStore } from "@/lib/quote-store";
 import { Icon } from "./Icon";
 import { Photo } from "./Photo";
 import { useQuoteItems } from "./useQuote";
+import { localePath } from "@/i18n/rutas";
 
 /** Lo mínimo de cada equipo para mostrarlo en el carrito. */
 export interface CartProduct {
@@ -107,7 +108,7 @@ export function Cart({ lang, products, t }: Props) {
             {known.length === 0 ? (
               <div className="flex flex-1 flex-col items-start gap-gutter-sm p-gutter-md">
                 <p className="font-body text-body-lg text-on-surface-variant">{t.cart.empty}</p>
-                <Link href={`/${lang}/catalogo`} onClick={() => setOpen(false)} className="font-body text-label-lg uppercase text-primary underline-offset-4 hover:underline">
+                <Link href={localePath(lang, `/catalogo`)} onClick={() => setOpen(false)} className="font-body text-label-lg uppercase text-primary underline-offset-4 hover:underline">
                   {t.cart.browse} →
                 </Link>
               </div>
@@ -118,7 +119,7 @@ export function Cart({ lang, products, t }: Props) {
                     <Photo src={product.image} alt="" pendingLabel="" sizes="72px" className="h-16 w-18 shrink-0 rounded" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <Link
-                        href={`/${lang}/catalogo/${slug}`}
+                        href={localePath(lang, `/catalogo/${slug}`)}
                         onClick={() => setOpen(false)}
                         className="font-body text-body-md font-medium leading-tight hover:text-primary"
                       >
@@ -153,7 +154,7 @@ export function Cart({ lang, products, t }: Props) {
             <div className="flex flex-col gap-gutter-sm border-t border-outline-variant p-gutter-md">
               {known.length > 0 && <p className="font-body text-label-sm text-on-surface-variant">{t.cart.note}</p>}
               <Link
-                href={`/${lang}/cotizacion`}
+                href={localePath(lang, `/cotizacion`)}
                 onClick={() => setOpen(false)}
                 className="inline-flex items-center justify-center gap-2 rounded bg-secondary py-3.5 font-body text-label-lg uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover"
               >

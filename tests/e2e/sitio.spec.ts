@@ -14,7 +14,7 @@ test.describe("idioma", () => {
     const en = page.locator('a[hreflang="en"]:visible');
     if (isMobile && (await en.count()) === 0) await page.getByRole("button", { name: "Menú" }).click();
     await en.first().click();
-    await expect(page).toHaveURL(/\/en\/catalogo$/);
+    await expect(page).toHaveURL(/\/en\/catalog$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 });
@@ -64,7 +64,7 @@ test.describe("catálogo y cotización", () => {
 
   test("si el servidor rechaza un campo, se marca", async ({ page }) => {
     await page.route("**/api/cotizacion", (route) => route.fulfill({ status: 422, json: { error: "invalid", fields: ["phone"] } }));
-    await page.goto("/en/cotizacion");
+    await page.goto("/en/quote");
     await page.getByLabel(/Full name/i).fill("Ana Pérez");
     await page.getByLabel(/Company/i).fill("City of Test");
     await page.getByLabel(/Customer type/i).selectOption("contractor");
@@ -96,8 +96,8 @@ test.describe("panel", () => {
 
 test.describe("SEO", () => {
   test("canonical y hreflang en la ficha", async ({ page }) => {
-    await page.goto("/en/catalogo/camion-combinado-v311hna");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/catalogo\/camion-combinado-v311hna$/);
+    await page.goto("/en/catalog/camion-combinado-v311hna");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/catalog\/camion-combinado-v311hna$/);
     await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute("href", /\/es\/catalogo\/camion-combinado-v311hna$/);
     await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/es\/catalogo\/camion-combinado-v311hna$/);
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
@@ -107,11 +107,32 @@ test.describe("SEO", () => {
   test("sitemap y robots", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("/es/catalogo/camion-combinado-v311hna");
+    expect(sitemap).toContain("/en/catalog/camion-combinado-v311hna");
+    expect(sitemap).not.toContain("/en/catalogo");
     expect(sitemap).toContain('hreflang="en"');
     expect(sitemap).not.toContain("/admin");
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toMatch(/Disallow: \/admin/);
     expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
+  });
+});
+
+test.describe("direcciones por idioma", () => {
+  test("cada idioma usa sus nombres y las mezcladas se corrigen", async ({ request }) => {
+    for (const [from, to] of [
+      ["/en/catalogo", "/en/catalog"],
+      ["/en/catalogo/camion-combinado-v311hna", "/en/catalog/camion-combinado-v311hna"],
+      ["/en/cotizacion", "/en/quote"],
+      ["/es/catalog", "/es/catalogo"],
+      ["/en/catalog/vac-con-v311hna", "/en/catalog/camion-combinado-v311hna"],
+    ]) {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status(), from).toBe(308);
+      expect(new URL(res.headers()["location"], "http://x").pathname, from).toBe(to);
+    }
+    for (const path of ["/en/catalog", "/en/quote", "/en/contact", "/en/privacy", "/es/catalogo", "/es/privacidad"]) {
+      expect((await request.get(path)).status(), path).toBe(200);
+    }
   });
 });
 
@@ -135,13 +156,13 @@ test.describe("horario", () => {
     await expect(page.getByRole("contentinfo").getByText("Lunes a viernes, 7:00 a.m. a 4:30 p.m.")).toBeVisible();
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
     expect(ld.openingHoursSpecification).toMatchObject({ opens: "07:00", closes: "16:30" });
-    await page.goto("/en/contacto");
+    await page.goto("/en/contact");
     await expect(page.getByRole("main").getByText("Monday to Friday, 7:00 a.m. to 4:30 p.m.")).toBeVisible();
   });
 });
 
 test.describe("no encontrado", () => {
-  for (const path of ["/es/catalogo/no-existe", "/en/catalogo/no-existe", "/es/pagina-inexistente"]) {
+  for (const path of ["/es/catalogo/no-existe", "/en/catalog/no-existe", "/es/pagina-inexistente"]) {
     test(`404 real con la página del sitio: ${path}`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(404);

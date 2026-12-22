@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, locales } from "@/i18n/config";
+import { correctedPath, internalPath } from "@/i18n/rutas";
 import { products as localProducts } from "@/data/catalog";
 import { SESSION_COOKIE } from "@/lib/admin/roles";
 import { mysqlPublishedSlugs } from "@/lib/db/catalogo-mysql";
@@ -39,14 +40,26 @@ export async function proxy(request: NextRequest) {
   // Catálogo para PDF: ya trae el idioma al final (/imprimir/es).
   if (pathname.startsWith("/imprimir/")) return;
 
+  // Página con el nombre del otro idioma (/en/catalogo, /es/catalog): a su dirección correcta.
+  const corrected = correctedPath(pathname);
+  if (corrected) return redirectTo(request, corrected, true);
+  // Dirección en inglés (/en/catalog/x): se sirve desde la carpeta en español.
+  const internal = internalPath(pathname);
+
   // Si la URL no trae idioma (/catalogo), manda a /es/... o /en/... según el navegador.
   // Ficha de un equipo que no existe: 404 real. La ficha se envía en partes y, una vez
   // empezada, ya no podría cambiar el código de respuesta.
-  const product = PRODUCT_PATH.exec(pathname);
+  const product = PRODUCT_PATH.exec(internal ?? pathname);
   if (product && !(await isPublished(safeDecode(product[2])))) {
     const url = request.nextUrl.clone();
     url.pathname = `/${product[1]}/no-encontrado`;
     return NextResponse.rewrite(url, { status: 404 });
+  }
+
+  if (internal) {
+    const url = request.nextUrl.clone();
+    url.pathname = internal;
+    return NextResponse.rewrite(url);
   }
 
   const hasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
@@ -58,6 +71,7 @@ export async function proxy(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+  url.pathname = correctedPath(url.pathname) ?? url.pathname;
   return NextResponse.redirect(url);
 }
 
@@ -76,11 +90,12 @@ function adminProxy(request: NextRequest) {
   return response;
 }
 
-function redirectTo(request: NextRequest, pathname: string) {
+function redirectTo(request: NextRequest, pathname: string, permanent = false) {
   const url = request.nextUrl.clone();
   url.pathname = pathname;
-  url.search = "";
-  return NextResponse.redirect(url);
+  // Al corregir el idioma de la dirección se conservan los parámetros (?q=…).
+  if (!permanent) url.search = "";
+  return NextResponse.redirect(url, permanent ? 308 : 307);
 }
 
 export const config = {

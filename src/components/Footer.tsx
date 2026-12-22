@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { addressLine, site, telHref } from "@/lib/site";
+import { localePath } from "@/i18n/rutas";
 
 /** Año para el aviso de derechos; se fija al generar el sitio. */
 async function copyrightYear() {
@@ -23,10 +24,10 @@ export async function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
         </div>
         <nav aria-label={t.footer.links} className="flex flex-col gap-2 font-body text-label-sm uppercase tracking-wider">
           <span className="text-secondary">{t.footer.links}</span>
-          <Link href={`/${lang}/catalogo`} className="text-on-carbony/80 hover:text-secondary">{t.nav.catalog}</Link>
-          <Link href={`/${lang}/cotizacion`} className="text-on-carbony/80 hover:text-secondary">{t.nav.quote}</Link>
-          <Link href={`/${lang}/contacto`} className="text-on-carbony/80 hover:text-secondary">{t.nav.contact}</Link>
-          <Link href={`/${lang}/privacidad`} className="text-on-carbony/80 hover:text-secondary">{t.footer.privacy}</Link>
+          <Link href={localePath(lang, `/catalogo`)} className="text-on-carbony/80 hover:text-secondary">{t.nav.catalog}</Link>
+          <Link href={localePath(lang, `/cotizacion`)} className="text-on-carbony/80 hover:text-secondary">{t.nav.quote}</Link>
+          <Link href={localePath(lang, `/contacto`)} className="text-on-carbony/80 hover:text-secondary">{t.nav.contact}</Link>
+          <Link href={localePath(lang, `/privacidad`)} className="text-on-carbony/80 hover:text-secondary">{t.footer.privacy}</Link>
         </nav>
         <address className="flex flex-col gap-1 font-body text-body-md not-italic text-on-carbony/80">
           <span className="font-body text-label-sm uppercase tracking-wider text-secondary">{t.footer.contact}</span>
