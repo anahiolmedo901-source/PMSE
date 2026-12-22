@@ -5,8 +5,8 @@ import { alternatesFor } from "@/lib/seo";
 describe("alternatesFor", () => {
   it("da canonical, las dos versiones e x-default en español", () => {
     expect(alternatesFor("/catalogo", "en")).toEqual({
-      canonical: "/en/catalogo",
-      languages: { es: "/es/catalogo", en: "/en/catalogo", "x-default": "/es/catalogo" },
+      canonical: "/en/catalog",
+      languages: { es: "/es/catalogo", en: "/en/catalog", "x-default": "/es/catalogo" },
     });
   });
 

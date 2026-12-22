@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/config";
+import { localePath } from "@/i18n/rutas";
 import { listProductSlugs } from "@/lib/catalog";
 import { site } from "@/lib/site";
 
@@ -10,11 +11,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return paths.flatMap((path) => {
     const languages = {
-      ...Object.fromEntries(locales.map((l) => [l, `${site.url}/${l}${path}`])),
-      "x-default": `${site.url}/es${path}`,
+      ...Object.fromEntries(locales.map((l) => [l, `${site.url}${localePath(l, path)}`])),
+      "x-default": `${site.url}${localePath("es", path)}`,
     };
     return locales.map((lang) => ({
-      url: `${site.url}/${lang}${path}`,
+      url: `${site.url}${localePath(lang, path)}`,
       changeFrequency: path.startsWith("/catalogo/") ? ("weekly" as const) : ("monthly" as const),
       priority: path === "" ? 1 : path === "/catalogo" ? 0.9 : 0.7,
       alternates: { languages },

@@ -6,12 +6,12 @@ const pages = [
   "/es",
   "/en",
   "/es/catalogo",
-  "/en/catalogo",
+  "/en/catalog",
   "/es/catalogo/camion-combinado-v311hna",
-  "/en/catalogo/hydro-jetter-remolque-4000-psi",
+  "/en/catalog/hydro-jetter-remolque-4000-psi",
   "/es/cotizacion",
   "/es/contacto",
-  "/en/contacto",
+  "/en/contact",
   "/admin/login",
 ];
 

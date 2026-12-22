@@ -11,6 +11,7 @@ import { Icon } from "./Icon";
 import { Photo } from "./Photo";
 import { Turnstile, resetTurnstile, turnstileToken } from "./Turnstile";
 import { useQuoteItems } from "./useQuote";
+import { localePath } from "@/i18n/rutas";
 
 interface Props {
   lang: Locale;
@@ -104,7 +105,7 @@ export function QuoteView({ lang, products, t }: Props) {
       <section className="flex flex-col gap-gutter-md rounded border border-outline-variant bg-surface p-gutter-md lg:col-span-5">
         <div className="flex items-center justify-between border-b border-outline-variant pb-2">
           <h2 className="font-display text-title-lg uppercase">{t.quote.listTitle}</h2>
-          <Link href={`/${lang}/catalogo`} className="font-body text-label-sm uppercase text-primary hover:underline">
+          <Link href={localePath(lang, `/catalogo`)} className="font-body text-label-sm uppercase text-primary hover:underline">
             {t.quote.addMore}
           </Link>
         </div>
@@ -127,7 +128,7 @@ export function QuoteView({ lang, products, t }: Props) {
                   />
                   <div className="min-w-0">
                     <Link
-                      href={`/${lang}/catalogo/${slug}`}
+                      href={localePath(lang, `/catalogo/${slug}`)}
                       className="block font-display text-title-md uppercase text-on-surface hover:text-primary"
                     >
                       {product[lang].name}
@@ -207,7 +208,7 @@ export function QuoteView({ lang, products, t }: Props) {
         )}
         <p className="font-body text-body-md text-on-surface-variant sm:col-span-2">
           {t.quote.privacyNote}{" "}
-          <Link href={`/${lang}/privacidad`} className="text-primary underline hover:no-underline">
+          <Link href={localePath(lang, `/privacidad`)} className="text-primary underline hover:no-underline">
             {t.quote.privacyLink}
           </Link>
           .

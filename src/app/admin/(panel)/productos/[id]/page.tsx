@@ -11,6 +11,7 @@ import { CATALOG_ROLES, requireRole } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { storageUrl } from "@/lib/supabase/config";
 import { createSessionClient } from "@/lib/supabase/session";
+import { localePath } from "@/i18n/rutas";
 
 export const metadata: Metadata = { title: "Editar producto" };
 
@@ -80,7 +81,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
         title={t.prod.editTitle}
         action={
           p.status === "published" ? (
-            <Link href={`/${lang}/catalogo/${p.slug}`} target="_blank" className={ghostButton}>{t.nav.site} ↗</Link>
+            <Link href={localePath(lang, `/catalogo/${p.slug}`)} target="_blank" className={ghostButton}>{t.nav.site} ↗</Link>
           ) : undefined
         }
       />
