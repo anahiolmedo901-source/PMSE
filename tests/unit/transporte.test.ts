@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailFrom, emailMethod, messageId, smtpConfig } from "@/lib/email/transporte";
+import { companyMailbox, emailFrom, emailMethod, messageId, smtpConfig } from "@/lib/email/transporte";
 
 describe("cómo se envían los correos", () => {
   it("SMTP si está SMTP_HOST, si no Resend, si no nada", () => {
@@ -31,5 +31,13 @@ describe("cómo se envían los correos", () => {
   it("identificador del mensaje con el dominio del remitente", () => {
     expect(messageId("cotizacion-PMSE-2027-0001-equipo", "PMSE <cot@pmse.com>")).toBe("<cotizacion-PMSE-2027-0001-equipo@pmse.com>");
     expect(messageId("a b/c", "sin-arroba")).toBe("<a-b-c@pmse.local>");
+  });
+
+  it("buzón de la empresa para las respuestas: el del remitente", () => {
+    const smtp = { SMTP_HOST: "smtp.hostinger.com", SMTP_USER: "Sales@pmseequipment.com" };
+    expect(companyMailbox({ ...smtp, EMAIL_FROM: "PMSE <sales@pmseequipment.com>" })).toBe("sales@pmseequipment.com");
+    expect(companyMailbox(smtp)).toBe("sales@pmseequipment.com");
+    expect(companyMailbox({ RESEND_API_KEY: "re_x" })).toBeNull();
+    expect(companyMailbox({})).toBeNull();
   });
 });

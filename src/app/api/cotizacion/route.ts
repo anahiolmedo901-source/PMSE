@@ -3,7 +3,7 @@ import type { Product } from "@/data/catalog";
 import { listProducts } from "@/lib/catalog";
 import { saveQuoteMysql } from "@/lib/db/cotizaciones-mysql";
 import { isMysqlConfigured } from "@/lib/db/mysql";
-import { getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
+import { getCompanyMailbox, getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
 import { quoteToClient, quoteToStaff, type QuoteEmailData } from "@/lib/email/plantillas";
 import { readJsonBody } from "@/lib/leer-json";
 import { clientKey, isRateLimited } from "@/lib/rate-limit";
@@ -83,7 +83,8 @@ async function sendQuoteEmails(q: QuoteEmailData) {
   await Promise.all([
     sendEmail({ ...quoteToStaff(q), to: staff, replyTo: q.email, idempotencyKey: `cotizacion-${q.folio}-equipo` }, `aviso ${q.folio}`),
     sendEmail(
-      { ...quoteToClient(q), to: [q.email], replyTo: staff[0], idempotencyKey: `cotizacion-${q.folio}-cliente` },
+      // Si el cliente contesta la confirmación, la respuesta llega al buzón de ventas.
+      { ...quoteToClient(q), to: [q.email], replyTo: getCompanyMailbox() ?? staff[0], idempotencyKey: `cotizacion-${q.folio}-cliente` },
       `confirmación ${q.folio}`,
     ),
   ]);

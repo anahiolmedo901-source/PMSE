@@ -196,6 +196,43 @@ export function contactToStaff(c: ContactEmailData) {
   return { subject, html, text };
 }
 
+/**
+ * Mensaje libre escrito en Panel → Correo. El texto lo escribe el equipo; igual se escapa.
+ * Firma: nombre de quien escribe, PMSE y el buzón de ventas.
+ */
+export function customMessageEmail(d: { lang: Locale; subject: string; message: string; senderName: string; team: string; mailbox: string | null }) {
+  const subject = oneLine(d.subject, 200);
+  const signature = [d.senderName, d.team, site.company, d.mailbox ?? site.email, site.phoneOffice].filter(Boolean);
+  const html = layout(
+    d.lang,
+    subject,
+    d.message
+      .trim()
+      .split(/\n{2,}/)
+      .map((block) => p(esc(block).replace(/\n/g, "<br>")))
+      .join("") +
+      `<p style="margin:20px 0 0;font-size:14px;line-height:20px;color:#58585a">${signature.map(esc).join("<br>")}</p>`,
+  );
+  const text = [d.message.trim(), "", "--", ...signature].join("\n");
+  return { subject, html, text };
+}
+
+/** Correo de prueba de Panel → Ajustes: muestra desde qué buzón sale y quién lo pidió. */
+export function testEmail(d: { subject: string; body: string; from: string; requestedBy: string }) {
+  const html = layout(
+    "es",
+    d.subject,
+    h1("Prueba de correo") +
+      rows([
+        ["Remitente", esc(d.from)],
+        ["Pedido por", esc(d.requestedBy)],
+      ]) +
+      p(esc(d.body)),
+  );
+  const text = ["Prueba de correo", "", `Remitente: ${d.from}`, `Pedido por: ${d.requestedBy}`, "", d.body].join("\n");
+  return { subject: d.subject, html, text };
+}
+
 export interface InviteEmailData {
   link: string;
   roleLabel: string;

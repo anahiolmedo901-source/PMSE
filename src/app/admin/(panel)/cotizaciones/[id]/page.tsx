@@ -12,7 +12,7 @@ import { getQuoteAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { PRICING_TEXT, emptyPricing } from "@/lib/cotizacion-precios";
 import { buildQuoteReply, mailtoHref } from "@/lib/cotizacion-respuesta";
-import { isEmailConfigured } from "@/lib/email/enviar";
+import { getCompanyMailbox, isEmailConfigured } from "@/lib/email/enviar";
 import { telHref } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Cotización" };
@@ -30,14 +30,14 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
   const items = q.quote_items;
   const clientLang = q.locale === "en" ? "en" : "es";
   const otherLang = clientLang === "es" ? "en" : "es";
-  const replyHref = mailtoHref(q.email, buildQuoteReply({ ...q, items }, clientLang, { name: user.name || user.email }, false));
+  const replyHref = mailtoHref(q.email, buildQuoteReply({ ...q, items }, clientLang, { name: user.name || user.email }, false), getCompanyMailbox());
   const pdfBase = `/admin/cotizaciones/${q.id}/pdf`;
   const rows: [string, React.ReactNode][] = [
     [t.quotes.company, q.company],
     [t.quotes.client, q.name],
     [t.quotes.clientType, t.clientTypes[q.client_type as keyof typeof t.clientTypes] ?? q.client_type],
     [t.quotes.phone, <a key="tel" href={telHref(q.phone)} className="text-primary hover:underline">{q.phone}</a>],
-    [t.quotes.email, <a key="mail" href={`mailto:${q.email}?subject=${encodeURIComponent(`PMSE ${q.folio}`)}`} className="break-all text-primary hover:underline">{q.email}</a>],
+    [t.quotes.email, <a key="mail" href={mailtoHref(q.email, { subject: `PMSE ${q.folio}`, text: "" }, getCompanyMailbox())} className="break-all text-primary hover:underline">{q.email}</a>],
     [t.quotes.lang, q.locale.toUpperCase()],
     [t.quotes.date, formatDate(q.created_at, lang)],
   ];
@@ -63,6 +63,7 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
             <div className="mt-gutter-md flex flex-wrap gap-gutter-sm">
               <a href={telHref(q.phone)} className={ghostButton}>{t.quotes.call}</a>
               <a href={replyHref} className={ghostButton}>{t.pricing.reply}</a>
+              <Link href={`/admin/correo?cotizacion=${q.id}`} className={ghostButton}>{t.mail.writeToClient}</Link>
             </div>
           </Card>
           <Card>

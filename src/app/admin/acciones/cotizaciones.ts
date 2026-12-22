@@ -8,7 +8,7 @@ import { getQuoteAdmin, markQuoteSentRow, saveQuotePricingRow, updateQuoteRow } 
 import { buildQuotePdf } from "@/lib/cotizacion-pdf";
 import { parsePricing } from "@/lib/cotizacion-precios";
 import { buildQuoteReply } from "@/lib/cotizacion-respuesta";
-import { isEmailConfigured, sendEmail } from "@/lib/email/enviar";
+import { getCompanyMailbox, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
 import { quoteReplyEmail } from "@/lib/email/plantillas";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 
@@ -70,7 +70,7 @@ export async function saveQuotePricing(id: string, _prev: ActionResult | null, f
   return { ok: true, message: t.common.saved };
 }
 
-/** Manda al cliente el correo con la cotización en PDF, con copia a quien la envía. */
+/** Manda al cliente el correo con la cotización en PDF, con copia al buzón de ventas y a quien la envía. */
 export async function sendQuotePdf(id: string): Promise<ActionResult> {
   const t = getAdminDictionary(await getAdminLang());
   const ctx = await guardAction(QUOTE_ROLES);
@@ -84,11 +84,15 @@ export async function sendQuotePdf(id: string): Promise<ActionResult> {
   const pdf = await buildQuotePdf({ ...q, items: q.quote_items }, lang);
   const reply = buildQuoteReply({ ...q, items: q.quote_items }, lang, { name: ctx.user.name || ctx.user.email }, true);
   const email = quoteReplyEmail(lang, q.folio, reply);
+  // Respuestas al buzón de ventas; copia a ese buzón (el envío por SMTP no guarda copia
+  // en «Enviados») y a quien lo manda desde el panel.
+  const company = getCompanyMailbox();
+  const cc = [...new Set([company, ctx.user.email.toLowerCase()].filter((e): e is string => !!e))].filter((e) => e !== q.email.toLowerCase());
   const sent = await sendEmail(
     {
       to: [q.email],
-      cc: [ctx.user.email],
-      replyTo: ctx.user.email,
+      cc,
+      replyTo: company ?? ctx.user.email,
       ...email,
       attachments: [{ filename: `${lang === "es" ? "Cotizacion" : "Quote"}-${q.folio}.pdf`.replace(/[^\w.-]/g, "_"), content: pdf, contentType: "application/pdf" }],
     },

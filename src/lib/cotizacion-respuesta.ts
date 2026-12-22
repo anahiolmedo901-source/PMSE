@@ -84,8 +84,11 @@ export function buildQuoteReply(q: QuoteReplyData, lang: Locale, sender: { name:
 }
 
 /** Enlace mailto: con asunto y cuerpo ya escritos. */
-export function mailtoHref(to: string, reply: { subject: string; text: string }) {
+export function mailtoHref(to: string, reply: { subject: string; text: string }, cc?: string | null) {
   // Los programas de correo cortan los enlaces muy largos; el resumen se recorta si hace falta.
   const body = reply.text.length > 1800 ? `${reply.text.slice(0, 1800)}…` : reply.text;
-  return `mailto:${to.replace(/[^\w.+@-]/g, "")}?subject=${encodeURIComponent(reply.subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+  const clean = (e: string) => e.replace(/[^\w.+@-]/g, "");
+  // Con copia al buzón de ventas, para que la conversación quede ahí aunque se conteste desde otra cuenta.
+  const copy = cc && cc.toLowerCase() !== to.toLowerCase() ? `&cc=${clean(cc)}` : "";
+  return `mailto:${clean(to)}?subject=${encodeURIComponent(reply.subject)}${copy}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
 }

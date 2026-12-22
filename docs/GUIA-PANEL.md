@@ -71,10 +71,32 @@ Los administradores y gerentes reciben por correo cada solicitud de cotización 
 - **Guardar precios**: la primera vez, la cotización pasa a *En revisión*.
 - **Ver PDF / Descargar PDF**: formato de PMSE en el idioma del cliente, con un enlace para
   verlo en el otro idioma. El PDF es opcional.
-- **Responder por correo** abre tu programa de correo con el asunto y el resumen ya escritos.
-  Ahí puedes adjuntar el PDF descargado.
-- **Enviar PDF por correo** lo manda al cliente con copia para ti y marca la cotización como
-  *Cotizada*. Funciona cuando el correo de la empresa está configurado.
+- **Responder por correo** abre tu programa de correo con el asunto, el resumen y copia al
+  buzón de ventas (sales@pmseequipment.com) ya escritos. Ahí puedes adjuntar el PDF descargado.
+  Para que salga *desde* el buzón de ventas, contesta desde mail.hostinger.com con esa cuenta.
+- **Enviar PDF por correo** lo manda al cliente desde el buzón de ventas, con copia a ese buzón
+  y a ti, y marca la cotización como *Cotizada*. Si el cliente contesta, la respuesta llega al
+  buzón de ventas. Funciona cuando el correo de la empresa está configurado.
+
+### Correos que manda el sitio
+- **Nueva cotización o mensaje de contacto**: aviso a los administradores, gerentes y a los
+  correos de Ajustes → «Correos adicionales de aviso». Si contestas ese aviso, la respuesta va
+  directo al cliente.
+- **Confirmación al cliente**: sale del buzón de ventas; si el cliente la contesta, llega ahí.
+
+## Correo (administrador y gerente)
+
+Para mensajes que no son una cotización: seguimiento, avisos, proveedores o cualquier tema.
+
+- **Para**: uno o varios correos separados por coma (hasta 10). **Copia** es opcional.
+- **Idioma de la firma**: al final se agrega tu nombre, «Equipo de PMSE», el buzón de ventas y
+  el teléfono, en español o inglés.
+- Sale **desde el buzón de ventas** (sales@pmseequipment.com), con copia a ese buzón; si dejas
+  marcado «Enviarme una copia», también te llega a ti. Las respuestas llegan al buzón de ventas.
+- Antes de enviar pide confirmación. Desde una cotización, **Escribir otro mensaje** abre esta
+  página con el correo del cliente y el folio ya escritos.
+- Para adjuntar archivos o escribir a mano, entra a **mail.hostinger.com** con la cuenta de
+  ventas: ahí ves también lo enviado y lo recibido.
 
 ## Ajustes (solo administrador)
 
