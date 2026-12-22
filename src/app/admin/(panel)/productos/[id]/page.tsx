@@ -5,6 +5,7 @@ import { z } from "zod";
 import { archiveProduct, restoreProduct } from "@/app/admin/acciones/productos";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { DeleteForeverForm } from "@/components/admin/DeleteForeverForm";
+import { Notice } from "@/components/admin/Notice";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ProductForm, type ProductFormValues } from "@/components/admin/ProductForm";
 import { Card, PageHeader, ghostButton } from "@/components/admin/ui";
@@ -77,15 +78,15 @@ export default async function EditProductPage({ params, searchParams }: PageProp
         }
       />
       {p.status === "archived" && (
-        <div className="flex flex-wrap items-center justify-between gap-gutter-sm rounded border border-outline-variant bg-surface-container px-gutter-md py-3">
-          <p className="font-body text-body-md">{t.prod.archivedBanner}</p>
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <Notice tone="info" className="flex-1">{t.prod.archivedBanner}</Notice>
           <form action={restoreProduct.bind(null, p.id)}>
-            <ConfirmButton message={t.prod.restoreConfirm} className={ghostButton}>{t.prod.restore}</ConfirmButton>
+            <ConfirmButton title={t.prod.restoreTitle} message={t.prod.restoreConfirm} confirmLabel={t.prod.restoreBtn} cancelLabel={t.common.cancel} tone="primary" className={ghostButton}>{t.prod.restore}</ConfirmButton>
           </form>
         </div>
       )}
       {recuperado && p.status === "draft" && (
-        <p role="status" className="rounded bg-success-container px-3 py-2 font-body text-body-md text-on-success-container">{t.prod.restored}</p>
+        <Notice tone="ok">{t.prod.restored}</Notice>
       )}
       {/* key: al archivar o recuperar, el formulario se vuelve a armar con el estado nuevo
           (Next guarda el estado de las páginas ya visitadas y mostraría el anterior). */}
@@ -113,7 +114,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
       </Card>
       {p.status !== "archived" ? (
         <form action={archive} className="self-start">
-          <ConfirmButton message={t.prod.deleteConfirm} className="font-body text-label-sm uppercase text-error hover:underline">{t.prod.deleteProduct}</ConfirmButton>
+          <ConfirmButton title={t.prod.archiveTitle} message={t.prod.deleteConfirm} confirmLabel={t.prod.archiveBtn} cancelLabel={t.common.cancel} className="font-body text-label-sm uppercase text-error hover:underline">{t.prod.deleteProduct}</ConfirmButton>
         </form>
       ) : (
         <div className="max-w-xl self-start">

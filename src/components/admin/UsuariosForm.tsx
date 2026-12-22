@@ -3,6 +3,8 @@
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { inviteUser, setUserRole, type InviteResult } from "@/app/admin/acciones/usuarios";
 import type { ActionResult } from "@/lib/admin/auth";
+import { useConfirm } from "./ConfirmDialog";
+import { Notice } from "./Notice";
 import { ghostButton, inputClass, labelClass, primaryButton } from "./ui";
 
 type RoleOption = { value: string; label: string };
@@ -10,9 +12,7 @@ type RoleOption = { value: string; label: string };
 function Message({ result }: { result: ActionResult | InviteResult | null }) {
   if (!result) return null;
   return (
-    <p role={result.ok ? "status" : "alert"} className={`font-body text-body-md ${result.ok ? "text-success" : "text-error"}`}>
-      {result.ok ? result.message : result.error}
-    </p>
+    <Notice tone={result.ok ? "ok" : "error"}>{result.ok ? result.message : result.error}</Notice>
   );
 }
 
@@ -92,9 +92,10 @@ export function UserRoleForm({
   email: string;
   role: string | null;
   roles: RoleOption[];
-  t: { role: string; noAccess: string; change: string; remove: string; removeConfirm: string };
+  t: { role: string; noAccess: string; change: string; remove: string; removeConfirm: string; cancel: string; confirm: string };
 }) {
   const selectId = useId();
+  const [confirm, dialog] = useConfirm();
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, start] = useTransition();
 
@@ -125,7 +126,9 @@ export function UserRoleForm({
           <button
             type="button"
             disabled={pending}
-            onClick={() => window.confirm(t.removeConfirm) && submit("")}
+            onClick={async () => {
+              if (await confirm({ title: `${t.remove}?`, message: t.removeConfirm, confirmLabel: t.remove, cancelLabel: t.cancel })) submit("");
+            }}
             className="font-body text-label-sm uppercase text-error underline-offset-2 hover:underline"
           >
             {t.remove}
@@ -133,6 +136,7 @@ export function UserRoleForm({
         )}
       </form>
       <Message result={result} />
+      {dialog}
     </div>
   );
 }

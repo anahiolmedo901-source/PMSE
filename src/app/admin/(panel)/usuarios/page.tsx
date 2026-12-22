@@ -81,6 +81,8 @@ export default async function UsersPage() {
                         change: t.users.change,
                         remove: t.users.remove,
                         removeConfirm: t.users.removeConfirm,
+                        cancel: t.common.cancel,
+                        confirm: t.common.confirm,
                       }}
                     />
                   )}

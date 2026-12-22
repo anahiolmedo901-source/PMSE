@@ -8,6 +8,8 @@ import { ManholeMark } from "@/components/Brand";
 import type { AdminDictionary } from "@/lib/admin/textos";
 import { checkImageFile } from "./subir-foto";
 import { ghostButton, inputClass, labelClass, primaryButton } from "./ui";
+import { useConfirm } from "./ConfirmDialog";
+import { ResultNotice } from "./Notice";
 
 export interface SlideValues {
   id?: string;
@@ -28,6 +30,7 @@ interface SlideFormProps {
 export function SlideForm({ values, t }: SlideFormProps) {
   const router = useRouter();
   const [state, action, pending] = useActionState(saveSlide, null);
+  const [confirm, dialog] = useConfirm();
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(false);
   const isNew = !values.id;
@@ -144,16 +147,12 @@ export function SlideForm({ values, t }: SlideFormProps) {
           values.is_active && <input type="hidden" name="is_active" value="on" />
         )}
         <div className="ml-auto flex items-center gap-gutter-md">
-          {state && (
-            <span role={state.ok ? "status" : "alert"} className={`font-body text-body-md ${state.ok ? "text-success" : "text-error"}`}>
-              {state.ok ? state.message : state.error}
-            </span>
-          )}
+          <ResultNotice state={state} />
           {!isNew && (
             <button
               type="button"
-              onClick={() => {
-                if (!window.confirm(t.car.deleteConfirm)) return;
+              onClick={async () => {
+                if (!(await confirm({ title: t.car.deleteConfirm, message: values.title_es, confirmLabel: t.common.delete, cancelLabel: t.common.cancel }))) return;
                 startTransition(async () => {
                   await deleteSlide(values.id!);
                   router.refresh();
@@ -169,6 +168,7 @@ export function SlideForm({ values, t }: SlideFormProps) {
           </button>
         </div>
       </div>
+      {dialog}
     </form>
   );
 }

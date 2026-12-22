@@ -122,7 +122,7 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
                 quoteId={q.id}
                 email={q.email}
                 enabled={isEmailConfigured()}
-                t={{ send: t.pricing.send, sendConfirm: t.pricing.sendConfirm, sending: t.pricing.sending, emailOff: t.pricing.emailOff }}
+                t={{ send: t.pricing.send, sendTitle: t.pricing.sendTitle, sendConfirm: t.pricing.sendConfirm, sendBtn: t.pricing.sendBtn, cancel: t.common.cancel, sending: t.pricing.sending, emailOff: t.pricing.emailOff }}
               />
             </div>
             <p className="mt-gutter-sm font-body text-label-sm text-on-surface-variant">{t.pricing.saveFirst}</p>

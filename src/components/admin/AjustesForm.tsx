@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState, useTransition, type FormEven
 import { saveNotifyEmails, sendTestEmail } from "@/app/admin/acciones/ajustes";
 import type { ActionResult } from "@/lib/admin/auth";
 import { ghostButton, inputClass, primaryButton } from "./ui";
+import { Notice } from "./Notice";
 
 interface Props {
   emails: string[];
@@ -13,9 +14,7 @@ interface Props {
 function Message({ result }: { result: ActionResult | null }) {
   if (!result) return null;
   return (
-    <p role={result.ok ? "status" : "alert"} className={`font-body text-body-md ${result.ok ? "text-success" : "text-error"}`}>
-      {result.ok ? result.message : result.error}
-    </p>
+    <Notice tone={result.ok ? "ok" : "error"}>{result.ok ? result.message : result.error}</Notice>
   );
 }
 

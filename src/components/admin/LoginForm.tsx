@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useRef, useState, useTransition, type FormEvent } from "react";
 import { requestPasswordReset, signIn } from "@/app/admin/acciones/sesion";
+import { Notice } from "./Notice";
 
 interface LoginFormProps {
   t: {
@@ -47,7 +48,7 @@ export function LoginForm({ t, initialError }: LoginFormProps) {
         <input id="login-pass" name="password" type="password" required autoComplete="current-password" className={input} />
       </div>
       {error && (
-        <p role="alert" className="rounded border border-error bg-error-container p-3 font-body text-body-md text-on-error-container">{error}</p>
+        <Notice tone="error">{error}</Notice>
       )}
       <button
         type="submit"
@@ -65,7 +66,7 @@ export function LoginForm({ t, initialError }: LoginFormProps) {
         {t.forgot}
       </button>
       {resetMsg && (
-        <p role="status" className={`font-body text-body-md ${resetMsg.ok ? "text-success" : "text-error"}`}>{resetMsg.text}</p>
+        <Notice tone={resetMsg.ok ? "ok" : "error"}>{resetMsg.text}</Notice>
       )}
     </form>
   );

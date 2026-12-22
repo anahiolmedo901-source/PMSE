@@ -14,6 +14,7 @@ import {
   type Pricing,
 } from "@/lib/cotizacion-precios";
 import { ghostButton, inputClass, labelClass, primaryButton } from "./ui";
+import { ResultNotice } from "./Notice";
 
 type Texts = Record<string, string>;
 type Amounts = { usd: number | null; mxn: number | null };
@@ -291,11 +292,7 @@ export function QuotePricingForm({ quoteId, lang, items, initial, shippingPreset
 
       <div className="flex flex-wrap items-center justify-end gap-gutter-md">
         {dirty && !pending && <span className="font-body text-label-sm text-on-surface-variant">{t.unsaved}</span>}
-        {state && !dirty && (
-          <span role={state.ok ? "status" : "alert"} className={`font-body text-body-md ${state.ok ? "text-success" : "text-error"}`}>
-            {state.ok ? state.message : state.error}
-          </span>
-        )}
+        {!dirty && <ResultNotice state={state} className="mr-auto" />}
         <button type="submit" disabled={pending} className={primaryButton}>{pending ? t.saving : t.save}</button>
       </div>
     </form>

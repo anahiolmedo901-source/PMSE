@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { restoreProduct } from "@/app/admin/acciones/productos";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { DeleteForeverForm } from "@/components/admin/DeleteForeverForm";
+import { Notice } from "@/components/admin/Notice";
 import { ProductFilters } from "@/components/admin/ProductFilters";
 import { Badge, ButtonLink, Card, PageHeader, ghostButton } from "@/components/admin/ui";
 import { CATALOG_ROLES, requireRole } from "@/lib/admin/auth";
@@ -15,6 +17,7 @@ import {
   type ProductSort,
 } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
+import { storageUrl } from "@/lib/supabase/config";
 
 export const metadata: Metadata = { title: "Productos" };
 
@@ -53,6 +56,23 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
     }
   } else groups.push({ id: "", items: products });
 
+  /** Recuadro con la foto principal; sin foto, un recuadro con el aviso. */
+  const thumb = (p: ProductListRow, size: "sm" | "md") => {
+    const url = storageUrl(p.image_path);
+    const box = size === "sm" ? "size-14" : "size-20";
+    return (
+      <span className={`relative block ${box} shrink-0 overflow-hidden rounded border border-outline-variant bg-surface-container`}>
+        {url ? (
+          <Image src={url} alt="" fill sizes={size === "sm" ? "56px" : "80px"} className="object-cover" />
+        ) : (
+          <span className="flex h-full items-center justify-center p-1 text-center font-body text-[10px] uppercase leading-tight text-on-surface-variant">
+            {t.prod.noPhoto}
+          </span>
+        )}
+      </span>
+    );
+  };
+
   const tabClass = (active: boolean) =>
     `inline-flex items-center gap-2 border-b-2 px-3 py-2 font-body text-label-sm uppercase ${
       active ? "border-primary text-primary" : "border-transparent text-on-surface-variant hover:text-on-surface"
@@ -62,7 +82,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
     archived ? (
       <div className="flex flex-wrap items-center gap-x-gutter-md gap-y-2">
         <form action={restoreProduct.bind(null, p.id)}>
-          <ConfirmButton message={t.prod.restoreConfirm} className={ghostButton}>{t.prod.restore}</ConfirmButton>
+          <ConfirmButton title={t.prod.restoreTitle} message={t.prod.restoreConfirm} confirmLabel={t.prod.restoreBtn} cancelLabel={t.common.cancel} tone="primary" className={ghostButton}>{t.prod.restore}</ConfirmButton>
         </form>
         <DeleteForeverForm
           id={p.id}
@@ -91,7 +111,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
 
       {archived && <p className="font-body text-body-md text-on-surface-variant">{t.prod.archivedHint}</p>}
       {deletedNotice && (
-        <p role="status" className="rounded bg-success-container px-3 py-2 font-body text-body-md text-on-success-container">{t.prod.deleted}</p>
+        <Notice tone="ok">{t.prod.deleted}</Notice>
       )}
 
       <Card>
@@ -138,11 +158,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
               {g.items.map((p) => (
                 <li key={p.id}>
                   <Card className="flex flex-col gap-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <Link href={`/admin/productos/${p.id}`} className="font-body text-body-md font-medium text-on-surface hover:text-primary hover:underline">
-                        {name(p)}
-                      </Link>
-                      {p.featured && <span className="font-mono text-label-sm text-secondary-hover" aria-label="★">★</span>}
+                    <div className="flex items-start gap-gutter-sm">
+                      {thumb(p, "md")}
+                      <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+                        <Link href={`/admin/productos/${p.id}`} className="font-body text-body-md font-medium text-on-surface hover:text-primary hover:underline">
+                          {name(p)}
+                        </Link>
+                        {p.featured && <span className="font-mono text-label-sm text-secondary-hover" aria-label="★">★</span>}
+                      </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 font-body text-label-sm text-on-surface-variant">
                       <span className="font-mono">{p.sku}</span>
@@ -163,6 +186,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
               <table className="w-full text-left">
                 <thead className="border-b border-outline-variant font-body text-label-sm uppercase text-on-surface-variant">
                   <tr>
+                    <th scope="col" className="w-20 py-3 pl-gutter-md pr-0"><span className="sr-only">{t.prod.photo}</span></th>
                     <th scope="col" className="px-gutter-md py-3">{t.prod.colName}</th>
                     <th scope="col" className="px-3 py-3">{t.prod.colSku}</th>
                     {!g.id && <th scope="col" className="px-3 py-3">{t.prod.colCategory}</th>}
@@ -174,6 +198,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
                 <tbody className="divide-y divide-outline-variant font-body text-body-md">
                   {g.items.map((p) => (
                     <tr key={p.id} className="hover:bg-surface-container-low">
+                      <td className="py-2 pl-gutter-md pr-0">{thumb(p, "sm")}</td>
                       <td className="px-gutter-md py-3">
                         <Link href={`/admin/productos/${p.id}`} className="font-medium text-on-surface hover:text-primary hover:underline">
                           {name(p)}

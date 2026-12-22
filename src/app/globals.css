@@ -122,3 +122,20 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Avisos y ventanas del panel: entran con un movimiento corto (sin movimiento si el sistema lo pide). */
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aviso-entra {
+    animation: aviso-entra 180ms ease-out;
+  }
+}
