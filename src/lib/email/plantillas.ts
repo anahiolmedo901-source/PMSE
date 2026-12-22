@@ -29,7 +29,7 @@ function layout(lang: Locale, title: string, body: string) {
 <tr><td style="background:#202020;padding:14px 24px;border-bottom:4px solid #b5b94b">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="vertical-align:middle;padding-right:12px"><img src="${esc(logoUrl())}" width="104" height="45" alt="PMSE" style="display:block;border:0;width:104px;height:45px"></td>
-<td style="vertical-align:middle;font-size:12px;line-height:16px;color:#ffffff">Plumber Municipal<br>Sewer Equipment, Inc.</td>
+<td style="vertical-align:middle;font-size:16px;line-height:22px;font-weight:bold;letter-spacing:0.3px;color:#ffffff">Plumber Municipal Sewer Equipment, Inc.</td>
 </tr></table>
 </td></tr>
 <tr><td style="padding:24px">${body}</td></tr>
@@ -208,12 +208,12 @@ export function contactToStaff(c: ContactEmailData) {
 
 /**
  * Mensaje libre escrito en Panel → Correo. El texto lo escribe el equipo; igual se escapa.
- * Firma: nombre de quien escribe, «Equipo de PMSE» y el buzón de ventas (el resto va en el pie).
+ * Firma: nombre de quien escribe y «Equipo de PMSE» (empresa, teléfono y contacto van en el pie).
  */
-export function customMessageEmail(d: { lang: Locale; subject: string; message: string; senderName: string; team: string; mailbox: string | null }) {
+export function customMessageEmail(d: { lang: Locale; subject: string; message: string; senderName: string; team: string }) {
   const subject = oneLine(d.subject, 200);
   // Firma corta: empresa, teléfono y contacto ya van en el pie del correo.
-  const signature = [d.senderName, d.team, d.mailbox].filter((v): v is string => !!v);
+  const signature = [d.senderName, d.team].filter((v): v is string => !!v);
   const html = layout(
     d.lang,
     subject,
