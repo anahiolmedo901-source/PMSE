@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { ProductThumb } from "@/components/admin/ProductThumb";
 import { QuotePricingForm } from "@/components/admin/QuotePricingForm";
 import { QuoteStatusForm } from "@/components/admin/QuoteStatusForm";
 import { SendQuotePdfButton } from "@/components/admin/SendQuotePdfButton";
@@ -69,15 +70,18 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
             <ul className="divide-y divide-outline-variant">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-gutter-md py-2 font-body text-body-md">
-                  <span>
+                  <span className="flex min-w-0 items-center gap-gutter-sm">
+                    <ProductThumb path={item.image_path} size="sm" noPhoto={t.prod.noPhoto} />
+                    <span className="min-w-0">
                     {item.products ? (
                       <Link href={`/admin/productos/${item.products.id}`} className="hover:text-primary hover:underline">{item.product_name}</Link>
                     ) : (
                       item.product_name
                     )}
                     {item.sku && <span className="ml-2 font-mono text-label-sm text-on-surface-variant">{item.sku}</span>}
+                    </span>
                   </span>
-                  <span className="font-mono text-mono-md tabular-nums">{t.quotes.qty} {item.qty}</span>
+                  <span className="shrink-0 font-mono text-mono-md tabular-nums">{t.quotes.qty} {item.qty}</span>
                 </li>
               ))}
             </ul>

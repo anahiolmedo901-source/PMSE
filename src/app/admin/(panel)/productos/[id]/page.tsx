@@ -7,6 +7,7 @@ import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { DeleteForeverForm } from "@/components/admin/DeleteForeverForm";
 import { Notice } from "@/components/admin/Notice";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { ProductThumb } from "@/components/admin/ProductThumb";
 import { ProductForm, type ProductFormValues } from "@/components/admin/ProductForm";
 import { Card, PageHeader, ghostButton } from "@/components/admin/ui";
 import { CATALOG_ROLES, requireRole } from "@/lib/admin/auth";
@@ -77,6 +78,15 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           ) : undefined
         }
       />
+      <div className="flex items-center gap-gutter-md rounded border border-outline-variant bg-surface px-gutter-md py-3">
+        <ProductThumb path={[...p.product_images].sort((a, b) => a.sort_order - b.sort_order)[0]?.path} size="xl" noPhoto={t.prod.noPhoto} />
+        <div className="min-w-0">
+          <p className="font-display text-title-lg uppercase">{(lang === "en" && p.name_en) || p.name_es}</p>
+          <p className="mt-1 font-mono text-label-sm text-on-surface-variant">
+            {p.sku}
+          </p>
+        </div>
+      </div>
       {p.status === "archived" && (
         <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
           <Notice tone="info" className="flex-1">{t.prod.archivedBanner}</Notice>

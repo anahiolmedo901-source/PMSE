@@ -534,7 +534,8 @@ export async function setSectionVisibleRow(key: string, visible: boolean, actor:
 async function itemsFor(quoteIds: string[]) {
   if (quoteIds.length === 0) return new Map<string, RowDataPacket[]>();
   const rows = await query(
-    `SELECT i.id, i.quote_id, i.product_name, i.sku, i.qty, p.id AS product_id, p.slug AS product_slug
+    `SELECT i.id, i.quote_id, i.product_name, i.sku, i.qty, p.id AS product_id, p.slug AS product_slug,
+            (SELECT im.path FROM product_images im WHERE im.product_id = p.id ORDER BY im.sort_order LIMIT 1) AS image_path
        FROM quote_items i LEFT JOIN products p ON p.id = i.product_id
       WHERE i.quote_id IN (?) ORDER BY i.product_name`,
     [quoteIds],
@@ -577,6 +578,7 @@ export async function getQuoteAdmin(id: string) {
       product_name: i.product_name as string,
       sku: i.sku as string | null,
       qty: i.qty as number,
+      image_path: (i.image_path as string | null) ?? null,
       products: i.product_id ? { id: i.product_id as string, slug: i.product_slug as string } : null,
     })),
   } as unknown as {
@@ -593,7 +595,7 @@ export async function getQuoteAdmin(id: string) {
     internal_notes: string | null;
     created_at: string;
     pricing: Pricing | null;
-    quote_items: { id: string; product_name: string; sku: string | null; qty: number; products: { id: string; slug: string } | null }[];
+    quote_items: { id: string; product_name: string; sku: string | null; qty: number; image_path: string | null; products: { id: string; slug: string } | null }[];
   };
 }
 

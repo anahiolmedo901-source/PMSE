@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { restoreProduct } from "@/app/admin/acciones/productos";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { DeleteForeverForm } from "@/components/admin/DeleteForeverForm";
+import { ProductThumb } from "@/components/admin/ProductThumb";
 import { Notice } from "@/components/admin/Notice";
 import { ProductFilters } from "@/components/admin/ProductFilters";
 import { Badge, ButtonLink, Card, PageHeader, ghostButton } from "@/components/admin/ui";
@@ -17,7 +17,6 @@ import {
   type ProductSort,
 } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { storageUrl } from "@/lib/supabase/config";
 
 export const metadata: Metadata = { title: "Productos" };
 
@@ -55,23 +54,6 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
       else groups.push({ id: p.category_id, items: [p] });
     }
   } else groups.push({ id: "", items: products });
-
-  /** Recuadro con la foto principal; sin foto, un recuadro con el aviso. */
-  const thumb = (p: ProductListRow, size: "sm" | "md") => {
-    const url = storageUrl(p.image_path);
-    const box = size === "sm" ? "size-14" : "size-20";
-    return (
-      <span className={`relative block ${box} shrink-0 overflow-hidden rounded border border-outline-variant bg-surface-container`}>
-        {url ? (
-          <Image src={url} alt="" fill sizes={size === "sm" ? "56px" : "80px"} className="object-cover" />
-        ) : (
-          <span className="flex h-full items-center justify-center p-1 text-center font-body text-[10px] uppercase leading-tight text-on-surface-variant">
-            {t.prod.noPhoto}
-          </span>
-        )}
-      </span>
-    );
-  };
 
   const tabClass = (active: boolean) =>
     `inline-flex items-center gap-2 border-b-2 px-3 py-2 font-body text-label-sm uppercase ${
@@ -159,7 +141,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
                 <li key={p.id}>
                   <Card className="flex flex-col gap-2">
                     <div className="flex items-start gap-gutter-sm">
-                      {thumb(p, "md")}
+                      <ProductThumb path={p.image_path} size="lg" noPhoto={t.prod.noPhoto} />
                       <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
                         <Link href={`/admin/productos/${p.id}`} className="font-body text-body-md font-medium text-on-surface hover:text-primary hover:underline">
                           {name(p)}
@@ -198,7 +180,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
                 <tbody className="divide-y divide-outline-variant font-body text-body-md">
                   {g.items.map((p) => (
                     <tr key={p.id} className="hover:bg-surface-container-low">
-                      <td className="py-2 pl-gutter-md pr-0">{thumb(p, "sm")}</td>
+                      <td className="py-2 pl-gutter-md pr-0"><ProductThumb path={p.image_path} size="md" noPhoto={t.prod.noPhoto} /></td>
                       <td className="px-gutter-md py-3">
                         <Link href={`/admin/productos/${p.id}`} className="font-medium text-on-surface hover:text-primary hover:underline">
                           {name(p)}
