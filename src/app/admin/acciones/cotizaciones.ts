@@ -82,11 +82,11 @@ export async function sendQuotePdf(id: string): Promise<ActionResult> {
 
   const lang = q.locale === "en" ? "en" : "es";
   const pdf = await buildQuotePdf({ ...q, items: q.quote_items }, lang);
-  const reply = buildQuoteReply({ ...q, items: q.quote_items }, lang, { name: ctx.user.name || ctx.user.email }, true);
+  const company = getCompanyMailbox();
+  const reply = buildQuoteReply({ ...q, items: q.quote_items }, lang, { name: ctx.user.name || ctx.user.email, mailbox: company }, true);
   const email = quoteReplyEmail(lang, q.folio, reply);
   // Respuestas al buzón de ventas; copia a ese buzón (el envío por SMTP no guarda copia
   // en «Enviados») y a quien lo manda desde el panel.
-  const company = getCompanyMailbox();
   const cc = [...new Set([company, ctx.user.email.toLowerCase()].filter((e): e is string => !!e))].filter((e) => e !== q.email.toLowerCase());
   const sent = await sendEmail(
     {

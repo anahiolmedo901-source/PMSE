@@ -14,7 +14,8 @@ export interface QuoteReplyData {
   pricing: Pricing | null;
 }
 
-export function buildQuoteReply(q: QuoteReplyData, lang: Locale, sender: { name: string }, withAttachment: boolean) {
+/** Con `mailbox`, la firma del correo enviado por el sitio es «Equipo de PMSE» y ese buzón (sin el nombre de quien envía). */
+export function buildQuoteReply(q: QuoteReplyData, lang: Locale, sender: { name: string; mailbox?: string | null }, withAttachment: boolean) {
   const T = PRICING_TEXT[lang];
   const es = lang === "es";
   const p = q.pricing;
@@ -75,11 +76,10 @@ export function buildQuoteReply(q: QuoteReplyData, lang: Locale, sender: { name:
     es ? "Quedo a tus órdenes para cualquier duda." : "Let me know if you have any questions.",
     "",
     es ? "Saludos," : "Best regards,",
-    sender.name,
-    // Enviado por el sitio, el pie del correo ya trae empresa, teléfono y contacto: no se repiten.
+    // Enviado por el sitio: firma del equipo (el pie ya trae empresa, teléfono y contacto).
     ...(withAttachment
-      ? [es ? "Equipo de PMSE" : "PMSE Team"]
-      : [`${site.company}`, `${site.phoneOffice} · ${site.url.replace(/^https?:\/\//, "")}`]),
+      ? [es ? "Equipo de PMSE" : "PMSE Team", ...(sender.mailbox ? [sender.mailbox] : [])]
+      : [sender.name, `${site.company}`, `${site.phoneOffice} · ${site.url.replace(/^https?:\/\//, "")}`]),
   );
 
   return { subject, text: lines.join("\n") };

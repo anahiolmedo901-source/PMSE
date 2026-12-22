@@ -208,12 +208,13 @@ export function contactToStaff(c: ContactEmailData) {
 
 /**
  * Mensaje libre escrito en Panel → Correo. El texto lo escribe el equipo; igual se escapa.
- * Firma: nombre de quien escribe y «Equipo de PMSE» (empresa, teléfono y contacto van en el pie).
+ * Firma: «Equipo de PMSE» y el buzón de ventas, sin el nombre ni el correo de quien lo envía
+ * (empresa, teléfono y contacto van en el pie).
  */
-export function customMessageEmail(d: { lang: Locale; subject: string; message: string; senderName: string; team: string }) {
+export function customMessageEmail(d: { lang: Locale; subject: string; message: string; team: string; mailbox: string | null }) {
   const subject = oneLine(d.subject, 200);
   // Firma corta: empresa, teléfono y contacto ya van en el pie del correo.
-  const signature = [d.senderName, d.team].filter((v): v is string => !!v);
+  const signature = [d.team, d.mailbox].filter((v): v is string => !!v);
   const html = layout(
     d.lang,
     subject,
