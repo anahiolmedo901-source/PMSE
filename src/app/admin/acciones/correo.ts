@@ -55,8 +55,8 @@ export async function sendCustomMessage(_prev: ActionResult | null, form: FormDa
     lang: d.lang,
     subject: d.subject,
     message: d.message,
-    senderName: ctx.user.name || ctx.user.email,
     team: tLang.mail.signatureTeam,
+    mailbox: company,
   });
   const sent = await sendEmail({ ...email, to: d.to, cc, replyTo: company ?? ctx.user.email }, "mensaje del panel");
   if (!sent) return { ok: false, error: t.mail.sendError };
