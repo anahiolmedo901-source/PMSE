@@ -18,11 +18,29 @@ function logoUrl() {
   return `${base}/brand/pmse-logo-correo.png`;
 }
 
+/**
+ * Texto de vista previa (lo que la bandeja muestra después del asunto). Sin esto, Gmail y
+ * Outlook muestran el nombre de la empresa del encabezado; así se ve directo el cuerpo.
+ */
+function preheader(body: string) {
+  const text = body
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 150);
+  // Relleno invisible para que el cliente no complete la vista previa con el encabezado.
+  const filler = "&#847;&zwnj;&nbsp;".repeat(90);
+  return `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f6f5f7;opacity:0">${text}${filler}</div>`;
+}
+
 function layout(lang: Locale, title: string, body: string) {
   return `<!doctype html>
 <html lang="${lang}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:#f6f5f7;font-family:Arial,Helvetica,sans-serif;color:#202020">
+${preheader(body)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f7;padding:24px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #d4cdd2;border-radius:4px">

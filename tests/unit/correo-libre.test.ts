@@ -23,6 +23,9 @@ describe("mensaje libre del panel", () => {
     // El correo de contacto del sitio se queda en el pie de todos los correos.
     expect(m.html).toContain("beto@pmsewerequipment.com");
     expect(m.text.endsWith("--\nEquipo de PMSE\nsales@pmseequipment.com")).toBe(true);
+    // Vista previa de la bandeja: empieza con el cuerpo, antes del encabezado con el nombre de la empresa.
+    const body = m.html.slice(m.html.indexOf("<body"));
+    expect(body.indexOf("Te escribo por el equipo.")).toBeLessThan(body.indexOf("Plumber Municipal Sewer Equipment, Inc."));
     vi.unstubAllEnvs();
   });
 });
