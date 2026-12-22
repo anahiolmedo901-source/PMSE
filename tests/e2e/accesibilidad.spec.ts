@@ -7,7 +7,7 @@ const pages = [
   "/en",
   "/es/catalogo",
   "/en/catalogo",
-  "/es/catalogo/vac-con-v311hna",
+  "/es/catalogo/camion-combinado-v311hna",
   "/en/catalogo/hydro-jetter-remolque-4000-psi",
   "/es/cotizacion",
   "/es/contacto",

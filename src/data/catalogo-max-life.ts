@@ -475,7 +475,7 @@ export const maxLifeProducts: Product[] = [
       summary: "Trampa que se conecta al tubo de succión y retiene escombro y arena mientras el agua fluye.",
       specs: [
         'Tamaños de tubería: 6" a 24"; conexión de 8" o de 6"',
-        "Para Vactor® / Vac-Con®: VTV (escombro) y VTGV (arena)",
+        "Para Vactor®: VTV (escombro) y VTGV (arena)",
         "Para Camel® / Irrigation®: VTC y VTGC",
         "Para Aquatech®: VTA y VTGA",
       ],
@@ -487,7 +487,7 @@ export const maxLifeProducts: Product[] = [
       summary: "Trap that connects to the suction tube and holds debris and grit while water flows.",
       specs: [
         'Pipe sizes: 6" to 24"; 8" or 6" connection',
-        "For Vactor® / Vac-Con®: VTV (debris) and VTGV (grit)",
+        "For Vactor®: VTV (debris) and VTGV (grit)",
         "For Camel® / Irrigation®: VTC and VTGC",
         "For Aquatech®: VTA and VTGA",
       ],

@@ -40,14 +40,14 @@ test.describe("catálogo y cotización", () => {
       await route.fulfill({ status: 201, json: { folio: "PMSE-2026-9999" } });
     });
 
-    await page.goto("/es/catalogo/vac-con-v311hna");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Vac-Con/i);
+    await page.goto("/es/catalogo/camion-combinado-v311hna");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/V311HNA/i);
     await page.getByRole("button", { name: "Agregar al carrito" }).first().click();
     const cart = page.getByRole("dialog", { name: /Tu carrito/ });
     await cart.getByRole("button", { name: "Aumentar cantidad" }).click();
     await cart.getByRole("link", { name: "Solicitar cotización" }).click();
     await expect(page).toHaveURL(/\/es\/cotizacion$/);
-    await expect(page.getByRole("link", { name: "Vac-Con® V311HNA Combinado" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Camión combinado V311HNA" })).toBeVisible();
 
     await page.getByLabel(/Nombre completo/).fill("Ana Pérez");
     await page.getByLabel(/Empresa/).fill("Ciudad de Prueba");
@@ -57,7 +57,7 @@ test.describe("catálogo y cotización", () => {
     await page.getByRole("button", { name: /Enviar solicitud/ }).click();
 
     await expect(page.getByText("PMSE-2026-9999")).toBeVisible();
-    expect(sent).toMatchObject({ company: "Ciudad de Prueba", locale: "es", items: [{ slug: "vac-con-v311hna", qty: 2 }] });
+    expect(sent).toMatchObject({ company: "Ciudad de Prueba", locale: "es", items: [{ slug: "camion-combinado-v311hna", qty: 2 }] });
     // La lista se vacía después de enviar.
     await expect(page.getByRole("banner").getByRole("button", { name: "Carrito 0 equipos" })).toBeVisible();
   });
@@ -96,17 +96,17 @@ test.describe("panel", () => {
 
 test.describe("SEO", () => {
   test("canonical y hreflang en la ficha", async ({ page }) => {
-    await page.goto("/en/catalogo/vac-con-v311hna");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/catalogo\/vac-con-v311hna$/);
-    await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute("href", /\/es\/catalogo\/vac-con-v311hna$/);
-    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/es\/catalogo\/vac-con-v311hna$/);
+    await page.goto("/en/catalogo/camion-combinado-v311hna");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/catalogo\/camion-combinado-v311hna$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute("href", /\/es\/catalogo\/camion-combinado-v311hna$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/es\/catalogo\/camion-combinado-v311hna$/);
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
     expect(ld["@type"]).toBe("Product");
   });
 
   test("sitemap y robots", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/es/catalogo/vac-con-v311hna");
+    expect(sitemap).toContain("/es/catalogo/camion-combinado-v311hna");
     expect(sitemap).toContain('hreflang="en"');
     expect(sitemap).not.toContain("/admin");
     const robots = await (await request.get("/robots.txt")).text();
@@ -117,7 +117,7 @@ test.describe("SEO", () => {
 
 test.describe("imágenes de referencia", () => {
   test("se marcan como referencia; las fotos propias no", async ({ page }) => {
-    await page.goto("/es/catalogo/vac-con-v311hna");
+    await page.goto("/es/catalogo/camion-combinado-v311hna");
     // Sin base de datos ni Supabase (como en GitHub) no hay fotos: se ve «Foto pendiente» y no hay aviso que revisar.
     const sinFotos = await page.getByRole("main").getByText("Foto pendiente").first().isVisible();
     test.skip(sinFotos, "sin fotos configuradas");
