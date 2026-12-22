@@ -48,6 +48,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // Dirección anterior del camión combinado (cambió de nombre).
+    return [{ source: "/:lang(es|en)/catalogo/vac-con-v311hna", destination: "/:lang/catalogo/camion-combinado-v311hna", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

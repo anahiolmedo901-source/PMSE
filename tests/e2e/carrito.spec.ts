@@ -42,7 +42,7 @@ test.describe("carrito", () => {
 
   test("ignora equipos que ya no están publicados", async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem("pmse.quote.v1", JSON.stringify([{ slug: "equipo-retirado", qty: 3 }, { slug: "vac-con-v311hna", qty: 1 }]));
+      localStorage.setItem("pmse.quote.v1", JSON.stringify([{ slug: "equipo-retirado", qty: 3 }, { slug: "camion-combinado-v311hna", qty: 1 }]));
     });
     await page.goto("/es");
     await expect(page.getByRole("banner").getByRole("button", { name: /^Carrito/ })).toHaveAccessibleName("Carrito 1 equipo");

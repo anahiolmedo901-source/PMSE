@@ -113,7 +113,7 @@ export const categories: Category[] = [
 
 export const products: Product[] = [
   {
-    slug: "vac-con-v311hna",
+    slug: "camion-combinado-v311hna",
     sku: "PMSE-V311",
     category: "vactor",
     condition: "refurbished",
@@ -127,7 +127,7 @@ export const products: Product[] = [
     // Imagen de referencia (Wikimedia Commons, libre de derechos) hasta tener fotos del equipo real.
     images: ["productos/referencia/vac-con-v311hna-1.webp"],
     es: {
-      name: "Vac-Con® V311HNA Combinado",
+      name: "Camión combinado V311HNA",
       summary:
         "Camión combinado municipal con bomba triplex certificada y pluma telescópica de succión.",
       specs: [
@@ -147,7 +147,7 @@ export const products: Product[] = [
       ],
     },
     en: {
-      name: "Vac-Con® V311HNA Combination Truck",
+      name: "V311HNA Combination Sewer Truck",
       summary:
         "Municipal combination truck with certified triplex pump and telescoping vacuum boom.",
       specs: [
