@@ -5,8 +5,8 @@ import { z } from "zod";
 import { ADMIN_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
 import { saveNotifyEmailsSetting } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
-import { getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
-import { contactToStaff } from "@/lib/email/plantillas";
+import { getCompanyMailbox, getEmailFrom, getNotifyEmails, isEmailConfigured, sendEmail } from "@/lib/email/enviar";
+import { testEmail } from "@/lib/email/plantillas";
 
 const emails = z
   .string()
@@ -41,12 +41,9 @@ export async function sendTestEmail(): Promise<ActionResult> {
   const to = await getNotifyEmails();
   if (to.length === 0) return { ok: false, error: t.settings.noRecipients };
 
-  const email = contactToStaff({
-    name: "Panel PMSE",
-    email: ctx.user.email,
-    message: t.settings.testBody,
-    locale: "es",
-  });
-  const ok = await sendEmail({ ...email, subject: t.settings.testSubject, to }, "prueba");
+  // Sale del buzón de la empresa y las respuestas van a ese mismo buzón.
+  const email = testEmail({ subject: t.settings.testSubject, body: t.settings.testBody, from: getEmailFrom(), requestedBy: ctx.user.name || ctx.user.email });
+  const company = getCompanyMailbox();
+  const ok = await sendEmail({ ...email, to, ...(company ? { replyTo: company } : {}) }, "prueba");
   return ok ? { ok: true, message: t.settings.testSent } : { ok: false, error: t.settings.testFailed };
 }
