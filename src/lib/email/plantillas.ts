@@ -1,6 +1,6 @@
 import "server-only";
 import type { Locale } from "@/i18n/config";
-import { site } from "@/lib/site";
+import { mobileLine, site } from "@/lib/site";
 
 /*
  * Correos de PMSE en HTML sencillo (tablas y estilos en línea, como piden los
@@ -55,7 +55,8 @@ ${preheader(body)}
 <strong style="color:#202020">${esc(site.company)}</strong><br>
 ${esc(site.address.street)}, ${esc(site.address.city)}, ${esc(site.address.region)} ${esc(site.address.postalCode)}<br>
 ${lang === "es" ? "Oficina" : "Office"}: <a href="tel:+1${site.phoneOffice.replace(/\D/g, "")}" style="color:#58585a;text-decoration:none">${esc(site.phoneOffice)}</a>
-&nbsp;·&nbsp; ${lang === "es" ? "Atención directa" : "Direct contact"}: <a href="mailto:${esc(site.email)}" style="color:#8a5a7e">${esc(site.email)}</a>
+&nbsp;·&nbsp; ${lang === "es" ? "Celular" : "Mobile"}: <a href="tel:+1${site.phoneMobile.replace(/\D/g, "")}" style="color:#58585a;text-decoration:none">${esc(site.phoneMobile)}</a><br>
+${lang === "es" ? "Atención directa" : "Direct contact"}: ${esc(site.contactName)} · <a href="mailto:${esc(site.email)}" style="color:#8a5a7e">${esc(site.email)}</a>
 </td></tr>
 </table>
 </td></tr>
@@ -232,7 +233,7 @@ export function contactToStaff(c: ContactEmailData) {
 export function customMessageEmail(d: { lang: Locale; subject: string; message: string; team: string; mailbox: string | null }) {
   const subject = oneLine(d.subject, 200);
   // Firma corta: empresa, teléfono y contacto ya van en el pie del correo.
-  const signature = [d.team, d.mailbox].filter((v): v is string => !!v);
+  const signature = [d.team, d.mailbox, mobileLine(d.lang)].filter((v): v is string => !!v);
   const html = layout(
     d.lang,
     subject,

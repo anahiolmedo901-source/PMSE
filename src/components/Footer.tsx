@@ -32,7 +32,15 @@ export async function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
         <address className="flex flex-col gap-1 font-body text-body-md not-italic text-on-carbony/80">
           <span className="font-body text-label-sm uppercase tracking-wider text-secondary">{t.footer.contact}</span>
           <span>{addressLine}</span>
-          <a href={telHref(site.phoneOffice)} className="font-mono tabular-nums hover:text-secondary">{site.phoneOffice}</a>
+          <span>
+            {t.contact.officeLabel}:{" "}
+            <a href={telHref(site.phoneOffice)} className="font-mono tabular-nums hover:text-secondary">{site.phoneOffice}</a>
+          </span>
+          <span>
+            {t.contact.mobileLabel}:{" "}
+            <a href={telHref(site.phoneMobile)} className="font-mono tabular-nums hover:text-secondary">{site.phoneMobile}</a>{" "}
+            <span className="text-on-carbony/65">({site.contactName})</span>
+          </span>
           <a href={`mailto:${site.email}`} className="hover:text-secondary">{site.email}</a>
           {site.hours && <span>{site.hours[lang]}</span>}
         </address>
