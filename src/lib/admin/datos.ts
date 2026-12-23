@@ -621,6 +621,54 @@ export async function markQuoteSentRow(id: string, actor: string) {
   await logChange(actor, "update", "quote_requests", id, { pdf_sent: true });
 }
 
+/**
+ * Guarda la edición de una cotización: datos del cliente y equipos, todo junto.
+ * Los artículos que se quitan se borran y su precio guardado también; los que siguen conservan su precio.
+ */
+export async function updateQuoteFullRow(
+  id: string,
+  q: { name: string; company: string; clientType: string; email: string; phone: string; notes: string | null; locale: string },
+  rows: { id?: string; slug: string | null; name: string; sku: string | null; qty: number; keepProduct?: boolean }[],
+  actor: string,
+) {
+  await transaction(async (conn) => {
+    await conn.query(
+      "UPDATE quote_requests SET name = ?, company = ?, client_type = ?, email = ?, phone = ?, notes = ?, locale = ? WHERE id = ?",
+      [q.name, q.company, q.clientType, q.email, q.phone, q.notes, q.locale, id],
+    );
+    const slugs = rows.filter((r) => r.slug && !r.keepProduct).map((r) => r.slug as string);
+    const productIds = new Map<string, string>();
+    if (slugs.length > 0) {
+      const [found] = await conn.query<RowDataPacket[]>("SELECT id, slug FROM products WHERE slug IN (?)", [slugs]);
+      for (const r of found) productIds.set(r.slug as string, r.id as string);
+    }
+    const keep = rows.filter((r) => r.id).map((r) => r.id as string);
+    await conn.query(`DELETE FROM quote_items WHERE quote_id = ?${keep.length ? " AND id NOT IN (?)" : ""}`, keep.length ? [id, keep] : [id]);
+    for (const r of rows) {
+      if (r.id && r.keepProduct) {
+        await conn.query("UPDATE quote_items SET qty = ? WHERE id = ? AND quote_id = ?", [r.qty, r.id, id]);
+      } else if (r.id) {
+        await conn.query("UPDATE quote_items SET product_id = ?, product_name = ?, sku = ?, qty = ? WHERE id = ? AND quote_id = ?", [
+          (r.slug && productIds.get(r.slug)) || null, r.name, r.sku, r.qty, r.id, id,
+        ]);
+      } else {
+        await conn.query("INSERT INTO quote_items (id, quote_id, product_id, product_name, sku, qty) VALUES (?, ?, ?, ?, ?, ?)", [
+          randomUUID(), id, (r.slug && productIds.get(r.slug)) || null, r.name, r.sku, r.qty,
+        ]);
+      }
+    }
+    // Precios de artículos que ya no están: fuera.
+    const [[row]] = await conn.query<RowDataPacket[]>("SELECT pricing FROM quote_requests WHERE id = ?", [id]);
+    const pricing = parsePricing(row?.pricing);
+    if (pricing) {
+      const ids = new Set(keep);
+      pricing.items = Object.fromEntries(Object.entries(pricing.items).filter(([k]) => ids.has(k)));
+      await conn.query("UPDATE quote_requests SET pricing = ? WHERE id = ?", [JSON.stringify(pricing), id]);
+    }
+  });
+  await logChange(actor, "update", "quote_requests", id, { edited: true, items: rows.length });
+}
+
 /** Borra la cotización (sus artículos se borran con ella). Devuelve el folio, o null si no existía. */
 export async function deleteQuoteRow(id: string, actor: string): Promise<string | null> {
   const [q] = await query("SELECT folio FROM quote_requests WHERE id = ?", [id]);

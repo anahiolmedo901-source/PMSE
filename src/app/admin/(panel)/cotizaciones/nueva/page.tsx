@@ -6,6 +6,7 @@ import { QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { listProducts } from "@/lib/catalog";
 import { clientTypes } from "@/lib/validation";
+import { quoteFormText } from "../textos-formulario";
 
 export const metadata: Metadata = { title: "Capturar cotización" };
 
@@ -26,32 +27,7 @@ export default async function NewQuotePage() {
         lang={lang}
         products={products}
         clientTypes={clientTypes.map((c) => ({ value: c, label: t.clientTypes[c] }))}
-        t={{
-          clientSection: t.quotes.clientSection,
-          client: t.quotes.client,
-          company: t.quotes.company,
-          clientType: t.quotes.clientType,
-          phone: t.quotes.phone,
-          phoneCountry: t.quotes.phoneCountry,
-          emailOptional: t.quotes.emailOptional,
-          contactHelp: t.quotes.contactHelp,
-          clientLang: t.quotes.clientLang,
-          clientLangHelp: t.quotes.clientLangHelp,
-          langNames: t.quotes.langNames,
-          items: t.quotes.items,
-          itemsHelp: t.quotes.itemsHelp,
-          catalogItem: t.quotes.catalogItem,
-          choose: t.quotes.choose,
-          customName: t.quotes.customName,
-          customSku: t.quotes.customSku,
-          qty: t.quotes.qty,
-          addItem: t.quotes.addItem,
-          addCustom: t.quotes.addCustom,
-          removeItem: t.quotes.removeItem,
-          notesLabel: t.quotes.notesLabel,
-          save: t.quotes.save,
-          saving: t.common.saving,
-        }}
+        t={quoteFormText(t, t.quotes.save)}
       />
     </section>
   );
