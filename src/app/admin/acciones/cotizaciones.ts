@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { QUOTE_STATUSES } from "@/components/admin/ui";
 import { ADMIN_ROLES, QUOTE_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
-import { deleteQuoteRow, getQuoteAdmin, logChange, markQuoteSentRow, saveQuotePricingRow, updateQuoteRow } from "@/lib/admin/datos";
+import { deleteQuoteRow, getQuoteAdmin, logChange, updateQuoteFullRow, markQuoteSentRow, saveQuotePricingRow, updateQuoteRow } from "@/lib/admin/datos";
 import { listProducts } from "@/lib/catalog";
 import { saveQuoteMysql } from "@/lib/db/cotizaciones-mysql";
 import { joinPhone } from "@/lib/telefono";
@@ -109,9 +109,11 @@ export async function sendQuotePdf(id: string): Promise<ActionResult> {
   return { ok: true, message: t.pricing.sent.replace("{email}", q.email) };
 }
 
+const qty = z.number().int().min(1).max(99);
+const itemId = z.uuid().optional();
 const manualItem = z.union([
-  z.object({ slug: z.string().trim().min(1).max(120), qty: z.number().int().min(1).max(99) }),
-  z.object({ name: z.string().trim().min(2).max(255), sku: z.string().trim().max(60).optional().default(""), qty: z.number().int().min(1).max(99) }),
+  z.object({ id: itemId, slug: z.string().trim().min(1).max(120), qty }),
+  z.object({ id: itemId, name: z.string().trim().min(2).max(255), sku: z.string().trim().max(60).optional().default(""), qty }),
 ]);
 
 const manualQuote = z
@@ -128,12 +130,14 @@ const manualQuote = z
   // Al menos una forma de contacto.
   .refine((d) => d.phone !== "" || d.email !== "", { path: ["phone"] });
 
-/** Captura en el panel una solicitud que llegó por fuera del sitio (teléfono, visita, correo). */
-export async function createManualQuote(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const t = getAdminDictionary(await getAdminLang());
-  const ctx = await guardAction(QUOTE_ROLES);
-  if (!ctx) return { ok: false, error: t.common.noPermission };
+type Dict = ReturnType<typeof getAdminDictionary>;
+type ManualRow = { id?: string; slug: string | null; name: string; sku: string | null; qty: number; keepProduct?: boolean };
 
+/**
+ * Lee y valida el formulario de captura/edición. Los equipos del catálogo toman nombre y SKU del
+ * catálogo; uno que ya estaba en la cotización y dejó de publicarse se conserva (`keepProduct`).
+ */
+async function readManualForm(form: FormData, t: Dict, existingIds: Set<string>) {
   let items: unknown;
   try {
     items = JSON.parse(String(form.get("items") ?? "[]"));
@@ -152,19 +156,33 @@ export async function createManualQuote(_prev: ActionResult | null, form: FormDa
   });
   if (!parsed.success) {
     const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0])))];
-    return { ok: false, error: fields.includes("items") ? t.quotes.manualNoItems : t.quotes.manualInvalid, fields };
+    return { error: { ok: false, error: fields.includes("items") ? t.quotes.manualNoItems : t.quotes.manualInvalid, fields } as ActionResult };
   }
   const d = parsed.data;
-
   const catalog = await listProducts();
-  const rows = [];
+  const rows: ManualRow[] = [];
   for (const item of d.items) {
+    // Un id que no es de esta cotización se trata como equipo nuevo.
+    const id = item.id && existingIds.has(item.id) ? item.id : undefined;
     if ("slug" in item) {
       const product = catalog.find((p) => p.slug === item.slug);
-      if (!product) return { ok: false, error: t.quotes.manualNoItems, fields: ["items"] };
-      rows.push({ slug: product.slug, name: product.es.name, sku: product.sku, qty: item.qty });
-    } else rows.push({ slug: null, name: item.name, sku: item.sku || null, qty: item.qty });
+      if (product) rows.push({ id, slug: product.slug, name: product.es.name, sku: product.sku, qty: item.qty });
+      else if (id) rows.push({ id, slug: item.slug, name: "", sku: null, qty: item.qty, keepProduct: true });
+      else return { error: { ok: false, error: t.quotes.manualNoItems, fields: ["items"] } as ActionResult };
+    } else rows.push({ id, slug: null, name: item.name, sku: item.sku || null, qty: item.qty });
   }
+  return { data: { ...d, rows } };
+}
+
+/** Captura en el panel una solicitud que llegó por fuera del sitio (teléfono, visita, correo). */
+export async function createManualQuote(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const t = getAdminDictionary(await getAdminLang());
+  const ctx = await guardAction(QUOTE_ROLES);
+  if (!ctx) return { ok: false, error: t.common.noPermission };
+
+  const read = await readManualForm(form, t, new Set());
+  if (read.error) return read.error;
+  const d = read.data;
 
   let created: { id: string; folio: string };
   try {
@@ -176,7 +194,7 @@ export async function createManualQuote(_prev: ActionResult | null, form: FormDa
       phone: d.phone,
       notes: d.notes || null,
       locale: d.locale,
-      items: rows,
+      items: d.rows.map(({ slug, name, sku, qty }) => ({ slug, name, sku, qty })),
       internalNotes: t.quotes.manualNote.replace("{name}", ctx.user.name || ctx.user.email),
     });
   } catch (err) {
@@ -185,6 +203,32 @@ export async function createManualQuote(_prev: ActionResult | null, form: FormDa
   }
   await logChange(ctx.user.id, "insert", "quote_requests", created.id, { folio: created.folio, manual: true });
   redirect(`/admin/cotizaciones/${created.id}?creada=1`);
+}
+
+/** Edita los datos del cliente y los equipos de una cotización (del sitio o capturada). */
+export async function updateManualQuote(id: string, _prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const t = getAdminDictionary(await getAdminLang());
+  const ctx = await guardAction(QUOTE_ROLES);
+  if (!ctx) return { ok: false, error: t.common.noPermission };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: t.common.error };
+  const quote = await getQuoteAdmin(id);
+  if (!quote) return { ok: false, error: t.common.error };
+
+  const read = await readManualForm(form, t, new Set(quote.quote_items.map((i) => i.id)));
+  if (read.error) return read.error;
+  const d = read.data;
+  try {
+    await updateQuoteFullRow(
+      id,
+      { name: d.name, company: d.company, clientType: d.clientType, email: d.email, phone: d.phone, notes: d.notes || null, locale: d.locale },
+      d.rows,
+      ctx.user.id,
+    );
+  } catch (err) {
+    console.error("[cotizacion] no se pudo editar", err instanceof Error ? err.message : err);
+    return { ok: false, error: t.common.error };
+  }
+  redirect(`/admin/cotizaciones/${id}?editada=1`);
 }
 
 /** Borra una cotización con sus artículos. Solo administradores. */

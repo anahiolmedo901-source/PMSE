@@ -60,8 +60,8 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/cot
         ) : (
           <ul className="divide-y divide-outline-variant">
             {quotes.map((q) => (
-              <li key={q.id}>
-                <Link href={`/admin/cotizaciones/${q.id}`} className="flex flex-col gap-1 px-gutter-md py-3 hover:bg-surface-container-low lg:flex-row lg:items-center lg:gap-gutter-md">
+              <li key={q.id} className="flex items-stretch hover:bg-surface-container-low">
+                <Link href={`/admin/cotizaciones/${q.id}`} className="flex min-w-0 flex-1 flex-col gap-1 py-3 pl-gutter-md pr-2 lg:flex-row lg:items-center lg:gap-gutter-md">
                   <span className="flex items-center justify-between gap-3 lg:w-56 lg:shrink-0">
                     <span className="font-mono text-mono-md text-primary">{q.folio}</span>
                     <span className="lg:hidden"><QuoteStatusBadge status={q.status} label={t.quoteStatus[q.status]} /></span>
@@ -75,6 +75,16 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/cot
                   </span>
                   <span className="font-mono text-label-sm text-on-surface-variant lg:w-40 lg:text-right">{formatDate(q.created_at, lang)}</span>
                   <span className="hidden lg:block"><QuoteStatusBadge status={q.status} label={t.quoteStatus[q.status]} /></span>
+                </Link>
+                <Link
+                  href={`/admin/cotizaciones/${q.id}/editar`}
+                  aria-label={`${t.quotes.edit} ${q.folio}`}
+                  className="flex shrink-0 items-center gap-1.5 border-l border-outline-variant px-3 font-body text-label-sm uppercase text-primary hover:bg-surface-container hover:underline md:px-gutter-md"
+                >
+                  <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z" />
+                  </svg>
+                  <span className="hidden sm:inline">{t.quotes.edit}</span>
                 </Link>
               </li>
             ))}

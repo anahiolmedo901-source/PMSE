@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Cotización" };
 export default async function QuoteDetailPage({ params, searchParams }: PageProps<"/admin/cotizaciones/[id]">) {
   const user = await requireRole(QUOTE_ROLES);
   const { id } = await params;
-  const { creada } = await searchParams;
+  const { creada, editada } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
@@ -57,9 +57,15 @@ export default async function QuoteDetailPage({ params, searchParams }: PageProp
       <Link href="/admin/cotizaciones" className="font-body text-label-sm uppercase text-primary hover:underline">{t.common.back}</Link>
       <PageHeader
         title={`${t.quotes.detail} · ${q.folio}`}
-        action={<QuoteStatusBadge status={status} label={t.quoteStatus[status]} />}
+        action={
+          <span className="flex items-center gap-gutter-sm">
+            <QuoteStatusBadge status={status} label={t.quoteStatus[status]} />
+            <Link href={`/admin/cotizaciones/${q.id}/editar`} className={ghostButton}>{t.quotes.edit}</Link>
+          </span>
+        }
       />
       {creada === "1" && <FlashToast tone="ok" text={t.quotes.created} />}
+      {editada === "1" && <FlashToast tone="ok" text={t.quotes.edited} />}
       <div className="grid gap-gutter-md lg:grid-cols-12">
         <div className="flex flex-col gap-gutter-md lg:col-span-7">
           <Card>

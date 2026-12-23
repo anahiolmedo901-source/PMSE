@@ -1,18 +1,37 @@
 "use client";
 
 import { startTransition, useActionState, useState, type FormEvent } from "react";
-import { createManualQuote } from "@/app/admin/acciones/cotizaciones";
+import { createManualQuote, updateManualQuote } from "@/app/admin/acciones/cotizaciones";
 import { PhoneInput } from "@/components/PhoneInput";
 import type { Locale } from "@/i18n/config";
+import { ProductPicker } from "./ProductPicker";
 import { ResultNotice } from "./Toaster";
 import { Card, ghostButton, inputClass, labelClass, primaryButton } from "./ui";
 
-type Row = { key: number; kind: "catalog"; slug: string; qty: number } | { key: number; kind: "custom"; name: string; sku: string; qty: number };
+/** `id`: artículo que ya existe (al editar). `label`: nombre guardado, por si el equipo ya no está en el catálogo. */
+type Row =
+  | { key: number; id?: string; kind: "catalog"; slug: string; label?: string; qty: number }
+  | { key: number; id?: string; kind: "custom"; name: string; sku: string; qty: number };
+
+export interface ManualQuoteInitial {
+  name: string;
+  company: string;
+  clientType: string;
+  phoneCountry: string;
+  phone: string;
+  email: string;
+  locale: "es" | "en";
+  notes: string;
+  items: ({ id: string; kind: "catalog"; slug: string; label: string; qty: number } | { id: string; kind: "custom"; name: string; sku: string; qty: number })[];
+}
 
 interface ManualQuoteFormProps {
   lang: Locale;
   products: { slug: string; sku: string; name: string }[];
   clientTypes: { value: string; label: string }[];
+  /** Al editar: la cotización y sus datos actuales. */
+  quoteId?: string;
+  initial?: ManualQuoteInitial;
   t: {
     clientSection: string;
     client: string;
@@ -29,6 +48,9 @@ interface ManualQuoteFormProps {
     itemsHelp: string;
     catalogItem: string;
     choose: string;
+    search: string;
+    noResults: string;
+    clear: string;
     customName: string;
     customSku: string;
     qty: string;
@@ -44,9 +66,11 @@ interface ManualQuoteFormProps {
 let nextKey = 1;
 
 /** Captura de una cotización que llegó por fuera del sitio. */
-export function ManualQuoteForm({ lang, products, clientTypes, t }: ManualQuoteFormProps) {
-  const [state, action, pending] = useActionState(createManualQuote, null);
-  const [rows, setRows] = useState<Row[]>(() => [{ key: 0, kind: "catalog", slug: "", qty: 1 }]);
+export function ManualQuoteForm({ lang, products, clientTypes, quoteId, initial, t }: ManualQuoteFormProps) {
+  const [state, action, pending] = useActionState(quoteId ? updateManualQuote.bind(null, quoteId) : createManualQuote, null);
+  const [rows, setRows] = useState<Row[]>(() =>
+    initial?.items.length ? initial.items.map((it, i) => ({ ...it, key: -1 - i })) : [{ key: 0, kind: "catalog", slug: "", qty: 1 }],
+  );
   const bad = new Set(state && !state.ok ? (state.fields ?? []) : []);
   const invalid = (f: string) => (bad.has(f) ? true : undefined);
 
@@ -56,7 +80,15 @@ export function ManualQuoteForm({ lang, products, clientTypes, t }: ManualQuoteF
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const items = rows
-      .map((r) => (r.kind === "catalog" ? (r.slug ? { slug: r.slug, qty: r.qty } : null) : r.name.trim() ? { name: r.name, sku: r.sku, qty: r.qty } : null))
+      .map((r) =>
+        r.kind === "catalog"
+          ? r.slug
+            ? { id: r.id, slug: r.slug, qty: r.qty }
+            : null
+          : r.name.trim()
+            ? { id: r.id, name: r.name, sku: r.sku, qty: r.qty }
+            : null,
+      )
       .filter(Boolean);
     data.set("items", JSON.stringify(items));
     startTransition(() => action(data));
@@ -69,15 +101,15 @@ export function ManualQuoteForm({ lang, products, clientTypes, t }: ManualQuoteF
         <div className="grid gap-gutter-sm sm:grid-cols-2">
           <div>
             <label htmlFor="mq-name" className={labelClass}>{t.client} *</label>
-            <input id="mq-name" name="name" required minLength={2} maxLength={120} autoComplete="off" aria-invalid={invalid("name")} className={inputClass} />
+            <input id="mq-name" name="name" required minLength={2} maxLength={120} autoComplete="off" defaultValue={initial?.name} aria-invalid={invalid("name")} className={inputClass} />
           </div>
           <div>
             <label htmlFor="mq-company" className={labelClass}>{t.company} *</label>
-            <input id="mq-company" name="company" required minLength={2} maxLength={160} autoComplete="off" aria-invalid={invalid("company")} className={inputClass} />
+            <input id="mq-company" name="company" required minLength={2} maxLength={160} autoComplete="off" defaultValue={initial?.company} aria-invalid={invalid("company")} className={inputClass} />
           </div>
           <div>
             <label htmlFor="mq-type" className={labelClass}>{t.clientType} *</label>
-            <select id="mq-type" name="clientType" required defaultValue="" aria-invalid={invalid("clientType")} className={inputClass}>
+            <select id="mq-type" name="clientType" required defaultValue={initial?.clientType ?? ""} aria-invalid={invalid("clientType")} className={inputClass}>
               <option value="" disabled>—</option>
               {clientTypes.map((c) => (
                 <option key={c.value} value={c.value}>{c.label}</option>
@@ -86,7 +118,7 @@ export function ManualQuoteForm({ lang, products, clientTypes, t }: ManualQuoteF
           </div>
           <div>
             <label htmlFor="mq-lang" className={labelClass}>{t.clientLang}</label>
-            <select id="mq-lang" name="locale" defaultValue={lang} aria-describedby="mq-lang-help" className={inputClass}>
+            <select id="mq-lang" name="locale" defaultValue={initial?.locale ?? lang} aria-describedby="mq-lang-help" className={inputClass}>
               <option value="es">{t.langNames.es}</option>
               <option value="en">{t.langNames.en}</option>
             </select>
@@ -94,16 +126,16 @@ export function ManualQuoteForm({ lang, products, clientTypes, t }: ManualQuoteF
           </div>
           <div>
             <label htmlFor="mq-phone" className={labelClass}>{t.phone}</label>
-            <PhoneInput id="mq-phone" lang={lang} countryLabel={t.phoneCountry} inputClass={inputClass} invalid={bad.has("phone")} describedBy="mq-contact-help" />
+            <PhoneInput id="mq-phone" lang={lang} countryLabel={t.phoneCountry} inputClass={inputClass} invalid={bad.has("phone")} describedBy="mq-contact-help" defaultCountry={initial?.phoneCountry} defaultNumber={initial?.phone} />
           </div>
           <div>
             <label htmlFor="mq-email" className={labelClass}>{t.emailOptional}</label>
-            <input id="mq-email" name="email" type="email" maxLength={200} autoComplete="off" aria-invalid={invalid("email")} aria-describedby="mq-contact-help" className={inputClass} />
+            <input id="mq-email" name="email" type="email" maxLength={200} autoComplete="off" defaultValue={initial?.email} aria-invalid={invalid("email")} aria-describedby="mq-contact-help" className={inputClass} />
           </div>
           <p id="mq-contact-help" className="font-body text-label-sm text-on-surface-variant sm:col-span-2">{t.contactHelp}</p>
           <div className="sm:col-span-2">
             <label htmlFor="mq-notes" className={labelClass}>{t.notesLabel}</label>
-            <textarea id="mq-notes" name="notes" rows={3} maxLength={2000} className={inputClass} />
+            <textarea id="mq-notes" name="notes" rows={3} maxLength={2000} defaultValue={initial?.notes} className={inputClass} />
           </div>
         </div>
       </Card>
@@ -117,12 +149,21 @@ export function ManualQuoteForm({ lang, products, clientTypes, t }: ManualQuoteF
               {r.kind === "catalog" ? (
                 <div>
                   <label htmlFor={`mq-item-${r.key}`} className={labelClass}>{t.catalogItem} {i + 1}</label>
-                  <select id={`mq-item-${r.key}`} value={r.slug} onChange={(e) => update(r.key, { slug: e.target.value })} className={inputClass}>
-                    <option value="">{t.choose}</option>
-                    {products.map((p) => (
-                      <option key={p.slug} value={p.slug}>{p.name} · {p.sku}</option>
-                    ))}
-                  </select>
+                  {r.id && r.slug && !products.some((p) => p.slug === r.slug) ? (
+                    // Equipo que ya no está publicado: se conserva tal cual; solo cambia la cantidad.
+                    <p id={`mq-item-${r.key}`} className={`${inputClass} bg-surface-container`}>{r.label}</p>
+                  ) : (
+                    <ProductPicker
+                      id={`mq-item-${r.key}`}
+                      products={products}
+                      value={r.slug}
+                      onChange={(slug) => update(r.key, { slug })}
+                      placeholder={t.search}
+                      noResults={t.noResults}
+                      clearLabel={t.clear}
+                      invalid={bad.has("items") && !r.slug}
+                    />
+                  )}
                 </div>
               ) : (
                 <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
