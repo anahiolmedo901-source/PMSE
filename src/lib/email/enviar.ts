@@ -126,10 +126,17 @@ async function sendResend(email: Email, label: string): Promise<boolean> {
  * Quién recibe los avisos de cotizaciones y contacto: todos los administradores
  * y gerentes con acceso, más los correos extra de Panel → Ajustes, sin repetir.
  */
+/**
+ * A quién llegan los avisos de cotización y contacto: al buzón de ventas (sales@) y a los
+ * correos extra de Ajustes. Solo si no hay buzón configurado se usan las cuentas del panel.
+ */
 export async function getNotifyEmails(): Promise<string[]> {
-  if (!isMysqlConfigured) return [];
+  const mailbox = getCompanyMailbox();
+  if (!isMysqlConfigured) return mailbox ? [mailbox] : [];
   try {
-    const [users, extra] = await Promise.all([listUsers(), getNotifyEmailsSetting()]);
+    const extra = await getNotifyEmailsSetting();
+    if (mailbox) return mergeRecipients([mailbox], extra);
+    const users = await listUsers();
     const staff = users.filter((u) => u.role !== null).map((u) => u.email);
     return mergeRecipients(staff, extra);
   } catch (err) {

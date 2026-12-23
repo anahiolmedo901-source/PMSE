@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 /*
@@ -49,6 +50,17 @@ const styles: Record<Tone, { box: string; icon: string; iconBox: string }> = {
 /** Va una sola vez en el layout del panel. */
 export function Toaster({ closeLabel }: { closeLabel: string }) {
   const list = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  const pathname = usePathname();
+  // Al cambiar de página, los errores de la página anterior ya no aplican.
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    if (toasts.some((t) => t.tone === "error")) {
+      toasts = toasts.filter((t) => t.tone !== "error");
+      emit();
+    }
+  }, [pathname]);
   return (
     <div className="pointer-events-none fixed inset-x-0 top-16 z-50 flex flex-col items-center gap-2 px-gutter-sm md:inset-x-auto md:right-gutter-md md:top-gutter-md md:items-end">
       {/* Regiones separadas: los errores se anuncian de inmediato. */}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, PageHeader, QUOTE_STATUSES, QuoteStatusBadge, formatDate, type QuoteStatus } from "@/components/admin/ui";
+import { FlashToast } from "@/components/admin/Toaster";
+import { ButtonLink, Card, PageHeader, QUOTE_STATUSES, QuoteStatusBadge, formatDate, type QuoteStatus } from "@/components/admin/ui";
 import { QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
 import { listQuotesAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
@@ -22,7 +23,8 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/cot
   await requireRole(QUOTE_ROLES);
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
-  const { estado } = await searchParams;
+  const { estado, eliminada } = await searchParams;
+  const deletedFolio = typeof eliminada === "string" && /^[A-Z0-9-]{1,30}$/.test(eliminada) ? eliminada : null;
   const filter = QUOTE_STATUSES.find((s) => s === estado);
 
   const quotes = (await listQuotesAdmin(filter)) as QuoteRow[];
@@ -31,7 +33,8 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/cot
 
   return (
     <section className="flex flex-col gap-gutter-md">
-      <PageHeader title={t.quotes.title} />
+      <PageHeader title={t.quotes.title} action={<ButtonLink href="/admin/cotizaciones/nueva">{t.quotes.add}</ButtonLink>} />
+      {deletedFolio && <FlashToast tone="ok" text={t.quotes.deleted.replace("{folio}", deletedFolio)} />}
       <nav aria-label={t.quotes.filter}>
         <ul className="flex flex-wrap gap-2">
           {tabs.map((tab) => {

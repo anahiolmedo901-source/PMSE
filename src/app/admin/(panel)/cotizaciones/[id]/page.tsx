@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { DeleteQuoteButton } from "@/components/admin/DeleteQuoteButton";
 import { ProductThumb } from "@/components/admin/ProductThumb";
+import { FlashToast } from "@/components/admin/Toaster";
 import { QuotePricingForm } from "@/components/admin/QuotePricingForm";
 import { QuoteStatusForm } from "@/components/admin/QuoteStatusForm";
 import { SendQuotePdfButton } from "@/components/admin/SendQuotePdfButton";
 import { Card, PageHeader, QuoteStatusBadge, formatDate, ghostButton, type QuoteStatus } from "@/components/admin/ui";
-import { QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
+import { ADMIN_ROLES, QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
 import { getQuoteAdmin } from "@/lib/admin/datos";
 import { getAdminDictionary, getAdminLang } from "@/lib/admin/textos";
 import { PRICING_TEXT, emptyPricing } from "@/lib/cotizacion-precios";
@@ -17,9 +19,10 @@ import { telHref } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Cotización" };
 
-export default async function QuoteDetailPage({ params }: PageProps<"/admin/cotizaciones/[id]">) {
+export default async function QuoteDetailPage({ params, searchParams }: PageProps<"/admin/cotizaciones/[id]">) {
   const user = await requireRole(QUOTE_ROLES);
   const { id } = await params;
+  const { creada } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
   const lang = await getAdminLang();
   const t = getAdminDictionary(lang);
@@ -36,9 +39,16 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
     [t.quotes.company, q.company],
     [t.quotes.client, q.name],
     [t.quotes.clientType, t.clientTypes[q.client_type as keyof typeof t.clientTypes] ?? q.client_type],
-    [t.quotes.phone, <a key="tel" href={telHref(q.phone)} className="text-primary hover:underline">{q.phone}</a>],
-    [t.quotes.email, <a key="mail" href={mailtoHref(q.email, { subject: `PMSE ${q.folio}`, text: "" }, getCompanyMailbox())} className="break-all text-primary hover:underline">{q.email}</a>],
-    [t.quotes.lang, q.locale.toUpperCase()],
+    [t.quotes.phone, q.phone ? <a key="tel" href={telHref(q.phone)} className="text-primary hover:underline">{q.phone}</a> : "—"],
+    [
+      t.quotes.email,
+      q.email ? (
+        <a key="mail" href={mailtoHref(q.email, { subject: `PMSE ${q.folio}`, text: "" }, getCompanyMailbox())} className="break-all text-primary hover:underline">{q.email}</a>
+      ) : (
+        <span key="mail" className="text-on-surface-variant">{t.quotes.noEmail}</span>
+      ),
+    ],
+    [t.quotes.lang, t.quotes.langNames[clientLang]],
     [t.quotes.date, formatDate(q.created_at, lang)],
   ];
 
@@ -49,6 +59,7 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
         title={`${t.quotes.detail} · ${q.folio}`}
         action={<QuoteStatusBadge status={status} label={t.quoteStatus[status]} />}
       />
+      {creada === "1" && <FlashToast tone="ok" text={t.quotes.created} />}
       <div className="grid gap-gutter-md lg:grid-cols-12">
         <div className="flex flex-col gap-gutter-md lg:col-span-7">
           <Card>
@@ -61,9 +72,9 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
               ))}
             </dl>
             <div className="mt-gutter-md flex flex-wrap gap-gutter-sm">
-              <a href={telHref(q.phone)} className={ghostButton}>{t.quotes.call}</a>
-              <a href={replyHref} className={ghostButton}>{t.pricing.reply}</a>
-              <Link href={`/admin/correo?cotizacion=${q.id}`} className={ghostButton}>{t.mail.writeToClient}</Link>
+              {q.phone && <a href={telHref(q.phone)} className={ghostButton}>{t.quotes.call}</a>}
+              {q.email && <a href={replyHref} className={ghostButton}>{t.pricing.reply}</a>}
+              {q.email && <Link href={`/admin/correo?cotizacion=${q.id}`} className={ghostButton}>{t.mail.writeToClient}</Link>}
             </div>
           </Card>
           <Card>
@@ -100,7 +111,7 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
                 lang={lang}
                 items={items.map((i) => ({ id: i.id, name: i.product_name, sku: i.sku, qty: i.qty }))}
                 initial={q.pricing ?? emptyPricing()}
-                shippingPresets={PRICING_TEXT[lang].shippingPresets}
+                shippingPresets={PRICING_TEXT[clientLang].shippingPresets}
                 t={{ ...t.pricing, saving: t.common.saving }}
               />
             </Card>
@@ -110,27 +121,33 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
           <Card>
             <h2 className="mb-1 font-display text-title-lg uppercase">{t.pricing.pdfTitle}</h2>
             <p className="mb-gutter-sm font-body text-body-md text-on-surface-variant">{t.pricing.pdfHint}</p>
-            <p className="mb-gutter-sm font-body text-label-sm uppercase text-on-surface-variant">{t.pricing.pdfLang.replace("{lang}", clientLang.toUpperCase())}</p>
+            <p className="mb-gutter-sm font-body text-label-sm uppercase text-on-surface-variant">{t.pricing.pdfLang.replace("{lang}", t.quotes.langNames[clientLang])}</p>
             <div className="flex flex-wrap gap-gutter-sm">
               <a href={pdfBase} target="_blank" rel="noopener" className={ghostButton}>{t.pricing.viewPdf} ↗</a>
               <a href={`${pdfBase}?descargar=1`} className={ghostButton}>{t.pricing.downloadPdf}</a>
               <a href={`${pdfBase}?idioma=${otherLang}`} target="_blank" rel="noopener" className="inline-flex items-center font-body text-label-sm uppercase text-primary hover:underline">
-                {t.pricing.otherLang.replace("{lang}", otherLang.toUpperCase())} ↗
+                {t.pricing.otherLang.replace("{lang}", t.quotes.langNames[otherLang])} ↗
               </a>
             </div>
-            <div className="mt-gutter-md flex flex-col gap-2 border-t border-outline-variant pt-gutter-md">
-              <a href={replyHref} className={ghostButton}>{t.pricing.reply}</a>
-              <p className="font-body text-label-sm text-on-surface-variant">{t.pricing.replyHelp}</p>
-            </div>
-            <div className="mt-gutter-md border-t border-outline-variant pt-gutter-md">
-              <SendQuotePdfButton
+            {q.email ? (
+              <>
+                <div className="mt-gutter-md flex flex-col gap-2 border-t border-outline-variant pt-gutter-md">
+                  <a href={replyHref} className={ghostButton}>{t.pricing.reply}</a>
+                  <p className="font-body text-label-sm text-on-surface-variant">{t.pricing.replyHelp}</p>
+                </div>
+                <div className="mt-gutter-md border-t border-outline-variant pt-gutter-md">
+                  <SendQuotePdfButton
                 quoteId={q.id}
                 email={q.email}
                 enabled={isEmailConfigured()}
                 t={{ send: t.pricing.send, sendTitle: t.pricing.sendTitle, sendConfirm: t.pricing.sendConfirm, sendBtn: t.pricing.sendBtn, cancel: t.common.cancel, sending: t.pricing.sending, emailOff: t.pricing.emailOff }}
               />
-            </div>
-            <p className="mt-gutter-sm font-body text-label-sm text-on-surface-variant">{t.pricing.saveFirst}</p>
+                </div>
+                <p className="mt-gutter-sm font-body text-label-sm text-on-surface-variant">{t.pricing.saveFirst}</p>
+              </>
+            ) : (
+              <p className="mt-gutter-md border-t border-outline-variant pt-gutter-md font-body text-body-md text-on-surface-variant">{t.quotes.noEmailHelp}</p>
+            )}
           </Card>
           <Card className="h-fit">
             <QuoteStatusForm
@@ -148,6 +165,15 @@ export default async function QuoteDetailPage({ params }: PageProps<"/admin/coti
               }}
             />
           </Card>
+          {ADMIN_ROLES.includes(user.role) && (
+            <div className="flex justify-end">
+              <DeleteQuoteButton
+                id={q.id}
+                folio={q.folio}
+                t={{ delete: t.quotes.delete, deleteTitle: t.quotes.deleteTitle, deleteText: t.quotes.deleteText, deleteBtn: t.quotes.deleteBtn, cancel: t.common.cancel }}
+              />
+            </div>
+          )}
         </div>
       </div>
     </section>

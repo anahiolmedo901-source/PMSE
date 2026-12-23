@@ -5,7 +5,9 @@ import { useTransition } from "react";
 import { setAdminLang } from "@/app/admin/acciones/sesion";
 import type { Locale } from "@/i18n/config";
 
-/** Botones ES | EN del panel. */
+/** Botones Español | English del panel (cada idioma con su nombre en ese idioma). */
+const NAMES = { es: "Español", en: "English" } as const;
+
 export function LangSwitch({ lang, label }: { lang: Locale; label: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -26,9 +28,10 @@ export function LangSwitch({ lang, label }: { lang: Locale; label: string }) {
           type="button"
           onClick={() => choose(l)}
           aria-pressed={l === lang}
-          className={`px-2.5 py-1 font-body text-label-sm uppercase ${l === lang ? "bg-primary text-on-primary" : "text-on-surface hover:bg-surface-container"}`}
+          lang={l}
+          className={`px-3 py-1.5 font-body text-label-sm ${l === lang ? "bg-primary text-on-primary" : "text-on-surface hover:bg-surface-container"}`}
         >
-          {l}
+          {NAMES[l]}
         </button>
       ))}
     </div>

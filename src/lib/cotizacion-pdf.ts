@@ -5,7 +5,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFP
 import sharp from "sharp";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { PRICING_TEXT, currenciesOf, formatMoney, totalsFor, type Currency, type CurrencyTotals, type Pricing } from "@/lib/cotizacion-precios";
+import { PRICING_TEXT, currenciesOf, formatMoney, localizeShippingMethod, totalsFor, type Currency, type CurrencyTotals, type Pricing } from "@/lib/cotizacion-precios";
 import { addressLine, site } from "@/lib/site";
 
 /*
@@ -231,7 +231,8 @@ export async function buildQuotePdf(q: QuoteForPdf, lang: Locale): Promise<Uint8
       rows.push({ label: detail ? `${T.tax} (${detail})` : T.tax, values: totals.map((t) => money(t.tax, t.currency, true)) });
     }
     if (pricing.shipping.on) {
-      const label = pricing.shipping.method ? `${T.shipping} (${pricing.shipping.method})` : T.shipping;
+      const method = localizeShippingMethod(pricing.shipping.method, lang);
+      const label = method ? `${T.shipping} (${method})` : T.shipping;
       rows.push({ label, values: totals.map((t) => money(t.shipping, t.currency, true)) });
     }
     rows.push({ label: T.total, values: totals.map((t) => money(t.total, t.currency, true)), strong: true });

@@ -40,7 +40,7 @@ export async function requireRole(allowed: Role[] = PANEL_ROLES): Promise<PanelU
   return { ...user, role };
 }
 
-export type ActionResult = { ok: true; message?: string; id?: string } | { ok: false; error: string };
+export type ActionResult = { ok: true; message?: string; id?: string } | { ok: false; error: string; fields?: string[] };
 
 /** Para acciones del servidor: devuelve quién hace el cambio si su rol alcanza. */
 export async function guardAction(allowed: Role[]): Promise<{ user: PanelUser } | null> {
