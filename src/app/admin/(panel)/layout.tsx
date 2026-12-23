@@ -1,5 +1,6 @@
 import { LangSwitch } from "@/components/admin/LangSwitch";
 import { Sidebar, type NavItem } from "@/components/admin/Sidebar";
+import { PanelRefresh } from "@/components/admin/PanelRefresh";
 import { Toaster } from "@/components/admin/Toaster";
 import { CATALOG_ROLES, QUOTE_ROLES, requireRole } from "@/lib/admin/auth";
 import { countNewQuotes } from "@/lib/admin/datos";
@@ -53,6 +54,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
         {children}
       </main>
       <Toaster closeLabel={t.nav.close} />
+      <PanelRefresh />
     </div>
   );
 }
