@@ -75,8 +75,9 @@ const es = {
     items: [
       { id: "max-life", name: "Max-Life™", desc: "Herramientas y accesorios para limpieza de drenaje y varillado." },
       { id: "pipehunter", name: "PipeHunter™", desc: "Hidrolavadores, camiones combinados y equipos para servidumbres." },
-      { id: "spider", name: "Spider™", desc: "Podadoras de control remoto para taludes y parques solares." },
-      { id: "dig-pig", name: "Dig Pig™", desc: "Herramientas para hidroexcavación." },
+      { id: "hathorn", name: "Hathorn®", desc: "Cámaras de inspección, carretes con Wi-Fi y localizadores." },
+      { id: "red-dawg", name: "Red Dawg®", desc: "Boquillas para hidrolavado y accesorios para jetter." },
+      { id: "copperhead", name: "Copperhead™", desc: "Boquillas de rotación controlada para colectores." },
     ],
   },
   catalog: {
@@ -273,8 +274,9 @@ const en: Dictionary = {
     items: [
       { id: "max-life", name: "Max-Life™", desc: "Sewer cleaning and rodding tools and accessories." },
       { id: "pipehunter", name: "PipeHunter™", desc: "Sewer jetters, combination trucks and easement units." },
-      { id: "spider", name: "Spider™", desc: "Remote-controlled slope and solar field mowers." },
-      { id: "dig-pig", name: "Dig Pig™", desc: "Hydro-excavation tools." },
+      { id: "hathorn", name: "Hathorn®", desc: "Inspection cameras, Wi-Fi reels and locators." },
+      { id: "red-dawg", name: "Red Dawg®", desc: "Sewer jetter nozzles and jetting accessories." },
+      { id: "copperhead", name: "Copperhead™", desc: "Controlled-rotation sewer nozzles." },
     ],
   },
   catalog: {

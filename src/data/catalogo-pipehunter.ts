@@ -7,8 +7,27 @@ import type { Product, ProductText } from "./catalog";
  * Cada equipo se arma a pedido: las capacidades y opciones van en las especificaciones para que
  * el cliente indique en su solicitud la configuración que necesita.
  *
- * Fotos: todavía no hay; se suben desde el panel (Productos → equipo → Fotos).
+ * Fotos: de pipehunter.com (PMSE es distribuidor), en uploads/productos/pipehunter/<slug>-<n>.webp.
  */
+
+/** Cuántas fotos tiene cada equipo en uploads/productos/pipehunter/. */
+const FOTOS: Record<string, number> = {
+  "camion-combinado-pipehunter-7-15-yardas": 1,
+  "mini-combinado-pipehunter-3-yardas-sin-cdl": 2,
+  "mini-combinado-pipehunter-tanques-de-aluminio": 1,
+  "remolque-combinado-vachunter": 1,
+  "jetter-pipehunter-en-camion-servicio-mediano": 1,
+  "jetter-pipehunter-en-camion-servicio-pesado": 1,
+  "jetter-pipehunter-remolque-un-eje": 2,
+  "jetter-pipehunter-remolque-doble-eje": 1,
+  "jetter-pipehunter-skid-225-galones": 1,
+  "jetter-electrico-pipehunter-e-drive": 1,
+  "equipo-para-servidumbres-pipehunter-sidekick": 2,
+  "hidroexcavadora-pipehunter-en-camion": 1,
+  "hidroexcavadora-pipehunter-sin-cdl": 1,
+  "camion-de-vacio-vachunter": 2,
+  "camara-pipehunter-jet-eye": 2,
+};
 
 const MARCA = { es: "Marca: PipeHunter™ (Texas Underground, Inc.)", en: "Brand: PipeHunter™ (Texas Underground, Inc.)" };
 
@@ -38,7 +57,7 @@ function equipo({ slug, sku, category, kpis, es, en }: Equipo): Product {
       capacity: kpis.capacity ?? vacio,
       format: kpis.format ?? vacio,
     },
-    images: [],
+    images: Array.from({ length: FOTOS[slug] ?? 0 }, (_, i) => `productos/pipehunter/${slug}-${i + 1}.webp`),
     es: { ...es, specs: [...es.specs, MARCA.es] },
     en: { ...en, specs: [...en.specs, MARCA.en] },
   };

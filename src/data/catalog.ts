@@ -1,6 +1,9 @@
 import type { Localized } from "@/i18n/config";
 import { maxLifeCategories, maxLifeProducts } from "./catalogo-max-life.ts";
+import { copperheadProducts } from "./catalogo-copperhead.ts";
+import { hathornProducts } from "./catalogo-hathorn.ts";
 import { pipeHunterProducts } from "./catalogo-pipehunter.ts";
+import { redDawgProducts } from "./catalogo-red-dawg.ts";
 
 /*
  * Catálogo inicial de PMSE, tomado de los prototipos.
@@ -18,7 +21,9 @@ export type CategoryId =
   | "casas"
   | "partes"
   | "herramientas"
-  | "varillado";
+  | "varillado"
+  | "boquillas"
+  | "accesorios";
 
 export type Condition = "new" | "refurbished" | "used";
 
@@ -77,8 +82,8 @@ export const categories: Category[] = [
     id: "alcantarillado",
     order: 2,
     tag: { es: "Categoría 02 · Inspección CCTV", en: "Category 02 · CCTV Inspection" },
-    name: { es: "Limpieza de drenajes y alcantarillado", en: "Sewer Cleaning & Inspection" },
-    image: "sitio/categoria-alcantarillado.webp",
+    name: { es: "Cámaras de inspección y localización", en: "Sewer Inspection Cameras & Locators" },
+    image: "sitio/categoria-camaras.webp",
   },
   {
     id: "vactor",
@@ -95,6 +100,20 @@ export const categories: Category[] = [
     image: "sitio/categoria-succion-cono.webp",
   },
   ...maxLifeCategories,
+  {
+    id: "boquillas",
+    order: 7,
+    tag: { es: "Categoría 07 · Boquillas", en: "Category 07 · Nozzles" },
+    name: { es: "Boquillas para hidrolavado", en: "Sewer Jetter Nozzles" },
+    image: "sitio/categoria-boquillas.webp",
+  },
+  {
+    id: "accesorios",
+    order: 8,
+    tag: { es: "Categoría 08 · Accesorios", en: "Category 08 · Accessories" },
+    name: { es: "Mangueras y accesorios para hidrolavado", en: "Jetter Hose & Accessories" },
+    image: "sitio/categoria-accesorios.webp",
+  },
 ];
 
 /*
@@ -107,6 +126,9 @@ const FEATURED = new Set(["varilladora-de-gasolina", "carro-para-servidumbres-ec
 
 export const products: Product[] = [
   ...pipeHunterProducts,
+  ...hathornProducts,
+  ...redDawgProducts,
+  ...copperheadProducts,
   ...maxLifeProducts.map((p) => (FEATURED.has(p.slug) ? { ...p, featured: true } : p)),
 ];
 

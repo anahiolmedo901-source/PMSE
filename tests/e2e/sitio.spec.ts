@@ -157,12 +157,15 @@ test.describe("direcciones por idioma", () => {
 });
 
 test.describe("imágenes de referencia", () => {
-  test("se marcan como referencia; las fotos propias no", async ({ page }) => {
+  // Ya ningún equipo publicado usa fotos de referencia (eran de los prototipos retirados);
+  // la regla que las marca se prueba en tests/unit. Aquí: las fotos del fabricante no llevan el aviso.
+  test("las fotos propias y del fabricante no se marcan como referencia", async ({ page }) => {
     await page.goto("/es/catalogo/camion-combinado-pipehunter-7-15-yardas");
     // Sin base de datos ni Supabase (como en GitHub) no hay fotos: se ve «Foto pendiente» y no hay aviso que revisar.
     const sinFotos = await page.getByRole("main").getByText("Foto pendiente").first().isVisible();
     test.skip(sinFotos, "sin fotos configuradas");
-    await expect(page.getByRole("main").getByText("Imagen de referencia").first()).toBeVisible();
+    await expect(page.getByRole("main").locator("img").first()).toBeVisible();
+    await expect(page.getByText("Imagen de referencia")).toHaveCount(0);
     await page.goto("/es/catalogo/sierras-para-raices");
     await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("Imagen de referencia")).toHaveCount(0);

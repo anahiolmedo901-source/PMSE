@@ -119,11 +119,19 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               <h2 className="font-display text-headline-lg-mobile uppercase md:text-display-md">{t.brands.title}</h2>
               <StripeDivider />
             </div>
-            <ul className="grid grid-cols-2 gap-gutter-sm md:grid-cols-4 md:gap-gutter-md">
+            <ul className="grid grid-cols-2 gap-gutter-sm md:grid-cols-3 md:gap-gutter-md lg:grid-cols-5">
               {t.brands.items.map((b) => {
-                // Marcas con productos en el catálogo: llevan a ellos. PipeHunter™ abarca varias
-                // categorías y sus equipos van primero, así que abre el catálogo completo.
-                const catalogLink = { "max-life": "/catalogo#herramientas", pipehunter: "/catalogo" }[b.id];
+                // Marcas con productos en el catálogo: llevan a su categoría principal. PipeHunter™
+                // abarca varias categorías y sus equipos van primero, así que abre el catálogo completo.
+                const catalogLink = (
+                  {
+                    "max-life": "/catalogo#herramientas",
+                    pipehunter: "/catalogo",
+                    hathorn: "/catalogo#alcantarillado",
+                    "red-dawg": "/catalogo#boquillas",
+                    copperhead: "/catalogo#boquillas",
+                  } as Record<string, string>
+                )[b.id];
                 const own = Boolean(catalogLink);
                 return (
                   <li key={b.id}>
@@ -131,7 +139,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                       href={localePath(lang, catalogLink ?? "/contacto")}
                       className="group flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface transition-colors duration-150 hover:border-primary"
                     >
-                      <Photo src={storageUrl(`marcas/${b.id}.webp`)} alt={b.name} pendingLabel="" sizes="(min-width: 768px) 25vw, 50vw" className="aspect-[5/8] w-full" />
+                      <Photo src={storageUrl(`marcas/${b.id}.webp`)} alt={b.name} pendingLabel="" sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 50vw" className="aspect-[5/8] w-full" />
                       <div className="flex flex-1 flex-col gap-1 p-gutter-sm md:p-gutter-md">
                         <h3 className="font-display text-title-md uppercase md:text-title-lg">{b.name}</h3>
                         <p className="flex-1 font-body text-body-md text-on-surface-variant">{b.desc}</p>
