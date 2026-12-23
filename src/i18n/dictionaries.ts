@@ -2,7 +2,7 @@ import type { Locale } from "./config";
 
 const es = {
   meta: {
-    title: "PMSE · Equipos de drenaje, limpieza e inspección",
+    title: "Equipo de drenaje e inspección en Gardena, CA · PMSE",
     description:
       "Venta y servicio de equipo de drenaje, limpieza e inspección en Gardena, California. Maquinaria nueva y reacondicionada, partes y taller propio.",
   },
@@ -82,6 +82,9 @@ const es = {
   catalog: {
     kicker: "Inventario PMSE · Gardena, CA",
     title: "Catálogo de maquinaria y partes",
+    seoTitle: "Equipo de drenaje, hidrolavado y partes en venta",
+    metaDescription:
+      "Camiones combinados, hydro jetters, cámaras de inspección, varilladoras, herramientas para pozo y partes. Equipo nuevo y reacondicionado en Gardena, CA.",
     all: "Todos",
     condition: "Condición",
     condAll: "Condición: todas",
@@ -101,6 +104,7 @@ const es = {
     used: "Usado",
   },
   product: {
+    metaSuffix: "Cotízalo con PMSE en Gardena, CA.",
     back: "Volver al catálogo",
     tabs: "Información del equipo",
     tabSpecs: "Especificaciones",
@@ -156,6 +160,9 @@ const es = {
   contact: {
     kicker: "Atención directa en patio",
     title: "Contacto y ubicación",
+    seoTitle: "Contacto y ubicación en Gardena, CA",
+    metaDescription:
+      "Visita el patio y taller de PMSE en 330 W. Gardena Blvd, Gardena, CA. Llama al 310-400-7911 de lunes a viernes, 7:00 a.m. a 4:30 p.m., o envía un mensaje.",
     addrLabel: "Patio y taller",
     officeLabel: "Oficina",
     mobileLabel: "Celular",
@@ -192,7 +199,7 @@ export type Dictionary = typeof es;
 
 const en: Dictionary = {
   meta: {
-    title: "PMSE · Sewer, Cleaning & Inspection Equipment",
+    title: "Sewer Jetting & Inspection Equipment in Gardena, CA · PMSE",
     description:
       "Sales and service for sewer, cleaning and inspection equipment in Gardena, California. New and refurbished machinery, parts and an in-house shop.",
   },
@@ -272,6 +279,9 @@ const en: Dictionary = {
   catalog: {
     kicker: "PMSE Inventory · Gardena, CA",
     title: "Machinery & Parts Catalog",
+    seoTitle: "Sewer Jetters, Inspection Cameras & Parts for Sale",
+    metaDescription:
+      "Combination trucks, hydro jetters, sewer inspection cameras, rodders, manhole tools and parts. New and refurbished equipment in Gardena, CA.",
     all: "All",
     condition: "Condition",
     condAll: "Condition: all",
@@ -291,6 +301,7 @@ const en: Dictionary = {
     used: "Used",
   },
   product: {
+    metaSuffix: "Request a quote from PMSE in Gardena, CA.",
     back: "Back to catalog",
     tabs: "Equipment information",
     tabSpecs: "Specifications",
@@ -346,6 +357,9 @@ const en: Dictionary = {
   contact: {
     kicker: "Direct yard support",
     title: "Contact & Location",
+    seoTitle: "Contact & Location in Gardena, CA",
+    metaDescription:
+      "Visit the PMSE yard and service shop at 330 W. Gardena Blvd, Gardena, CA. Call 310-400-7911, Monday to Friday 7:00 a.m. to 4:30 p.m., or send a message.",
     addrLabel: "Yard & service shop",
     officeLabel: "Office",
     mobileLabel: "Mobile",

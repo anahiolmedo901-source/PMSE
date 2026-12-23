@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { StripeDivider } from "@/components/Brand";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/Icon";
+import { JsonLd } from "@/components/JsonLd";
+import { businessJsonLd } from "@/lib/datos-estructurados";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { alternatesFor, openGraphFor } from "@/lib/seo";
@@ -13,10 +15,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contacto">
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang);
   return {
-    title: t.contact.title,
-    description: t.meta.description,
+    title: t.contact.seoTitle,
+    description: t.contact.metaDescription,
     alternates: alternatesFor("/contacto", lang),
-    openGraph: openGraphFor(lang, t.contact.title, t.meta.description, "/contacto"),
+    openGraph: openGraphFor(lang, t.contact.seoTitle, t.contact.metaDescription, "/contacto"),
   };
 }
 
@@ -24,30 +26,6 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang).contact;
-
-  // Datos estructurados LocalBusiness para buscadores.
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: site.company,
-    url: site.url,
-    telephone: `+1-${site.phoneOffice}`,
-    email: site.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: site.address.street,
-      addressLocality: site.address.city,
-      addressRegion: site.address.region,
-      postalCode: site.address.postalCode,
-      addressCountry: "US",
-    },
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: site.openingHours.days,
-      opens: site.openingHours.opens,
-      closes: site.openingHours.closes,
-    },
-  };
 
   const rows = [
     { label: t.officeLabel, value: site.phoneOffice, href: telHref(site.phoneOffice), mono: true },
@@ -57,7 +35,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
 
   return (
     <main className="flex-1 py-gutter-lg md:py-gutter-xl">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={businessJsonLd(lang)} />
       <div className="mx-auto grid max-w-7xl gap-gutter-lg px-gutter-md md:px-page-margin lg:grid-cols-12 lg:gap-gutter-xl">
         <div className="flex flex-col gap-gutter-md lg:col-span-5">
           <span className="font-body text-label-sm uppercase text-primary">{t.kicker}</span>

@@ -104,6 +104,23 @@ test.describe("SEO", () => {
     expect(ld["@type"]).toBe("Product");
   });
 
+  test("datos del negocio en inicio, migas en la ficha y descripciones propias", async ({ page, request }) => {
+    await page.goto("/es");
+    const types = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? "{}")["@type"]));
+    expect(types).toEqual(expect.arrayContaining(["LocalBusiness", "WebSite"]));
+    const homeDesc = await page.locator('meta[name="description"]').getAttribute("content");
+    await page.goto("/es/catalogo");
+    expect(await page.locator('meta[name="description"]').getAttribute("content")).not.toBe(homeDesc);
+    await page.goto("/es/contacto");
+    expect(await page.locator('meta[name="description"]').getAttribute("content")).not.toBe(homeDesc);
+    await page.goto("/en/catalog/camion-combinado-v311hna");
+    const crumbs = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? "{}")).find((o) => o["@type"] === "BreadcrumbList"));
+    expect(crumbs.itemListElement).toHaveLength(3);
+    // www.dominio manda al dominio principal.
+    const www = await request.get("/es", { headers: { host: "www.localhost:3101" }, maxRedirects: 0 });
+    expect(www.status()).toBe(301);
+  });
+
   test("sitemap y robots", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("/es/catalogo/camion-combinado-v311hna");

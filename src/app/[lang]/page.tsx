@@ -12,6 +12,8 @@ import { listCategories, listFeaturedProducts, listHeroSlides, listVisibleSectio
 import { storageUrl } from "@/lib/supabase/config";
 import { alternatesFor } from "@/lib/seo";
 import { localePath } from "@/i18n/rutas";
+import { JsonLd } from "@/components/JsonLd";
+import { businessJsonLd, websiteJsonLd } from "@/lib/datos-estructurados";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -34,6 +36,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <main>
+      <JsonLd data={businessJsonLd(lang)} />
+      <JsonLd data={websiteJsonLd(lang)} />
       {show("hero") && slides.length > 0 ? (
         <HeroCarousel slides={slides} lang={lang} t={{ hero: t.hero }} />
       ) : (

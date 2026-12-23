@@ -12,10 +12,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo">
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang);
   return {
-    title: t.catalog.title,
-    description: t.meta.description,
+    title: t.catalog.seoTitle,
+    description: t.catalog.metaDescription,
     alternates: alternatesFor("/catalogo", lang),
-    openGraph: openGraphFor(lang, t.catalog.title, t.meta.description, "/catalogo"),
+    openGraph: openGraphFor(lang, t.catalog.seoTitle, t.catalog.metaDescription, "/catalogo"),
   };
 }
 
