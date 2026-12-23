@@ -1,4 +1,5 @@
 import type { Category, Product, ProductText } from "./catalog";
+import { maxLifeDescriptions } from "./descripciones-max-life.ts";
 
 /*
  * Herramientas y accesorios Max-Life (catálogo "MAX-LIFE MFG. CORP. Sewer Cleaning Tools & Accessories").
@@ -24,8 +25,8 @@ interface Ficha {
   sku: string;
   category: "herramientas" | "varillado";
   fotos: number;
-  es: ProductText;
-  en: ProductText;
+  es: Omit<ProductText, "description">;
+  en: Omit<ProductText, "description">;
 }
 
 function ficha({ slug, sku, category, fotos, es, en }: Ficha): Product {
@@ -37,23 +38,23 @@ function ficha({ slug, sku, category, fotos, es, en }: Ficha): Product {
     featured: false,
     kpis: sinDatos,
     images: Array.from({ length: fotos }, (_, i) => `productos/max-life/${slug}-${i + 1}.webp`),
-    es: { ...es, specs: [...es.specs, MARCA.es] },
-    en: { ...en, specs: [...en.specs, MARCA.en] },
+    es: { ...es, description: maxLifeDescriptions[slug]?.es ?? "", specs: [...es.specs, MARCA.es] },
+    en: { ...en, description: maxLifeDescriptions[slug]?.en ?? "", specs: [...en.specs, MARCA.en] },
   };
 }
 
 export const maxLifeCategories: Category[] = [
   {
     id: "herramientas",
-    order: 7,
-    tag: { es: "Categoría 07 · Max-Life™", en: "Category 07 · Max-Life™" },
+    order: 5,
+    tag: { es: "Categoría 05 · Max-Life™", en: "Category 05 · Max-Life™" },
     name: { es: "Herramientas para pozos y limpieza", en: "Manhole & Cleaning Tools" },
     image: "productos/max-life/canasta-atrapa-escombros-malla-1.webp",
   },
   {
     id: "varillado",
-    order: 8,
-    tag: { es: "Categoría 08 · Max-Life™", en: "Category 08 · Max-Life™" },
+    order: 6,
+    tag: { es: "Categoría 06 · Max-Life™", en: "Category 06 · Max-Life™" },
     name: { es: "Equipo de varillado y cortadores", en: "Sewer Rodding Equipment" },
     image: "productos/max-life/varilladora-de-gasolina-1.webp",
   },

@@ -29,6 +29,8 @@ export default async function NewProductPage() {
     name_en: "",
     summary_es: "",
     summary_en: "",
+    description_es: "",
+    description_en: "",
     specs_es: [],
     specs_en: [],
     apps_es: [],

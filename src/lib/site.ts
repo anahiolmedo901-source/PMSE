@@ -38,6 +38,11 @@ export const addressLine = `${site.address.street}, ${site.address.city}, ${site
 
 export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLine)}`;
 
+/** Línea del celular para las firmas de correo: «Cel. 310-266-2904 · Adalberto (Beto) Martin». */
+export function mobileLine(lang: "es" | "en") {
+  return `${lang === "es" ? "Cel." : "Mobile"} ${site.phoneMobile} · ${site.contactName}`;
+}
+
 export function telHref(phone: string) {
   return `tel:+1${phone.replace(/\D/g, "")}`;
 }

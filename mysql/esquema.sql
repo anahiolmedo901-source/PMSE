@@ -110,6 +110,8 @@ CREATE TABLE products (
   name_en VARCHAR(255) NULL,
   summary_es TEXT NULL,
   summary_en TEXT NULL,
+  description_es TEXT NULL,
+  description_en TEXT NULL,
   specs_es JSON NOT NULL DEFAULT ('[]'),
   specs_en JSON NOT NULL DEFAULT ('[]'),
   apps_es JSON NOT NULL DEFAULT ('[]'),

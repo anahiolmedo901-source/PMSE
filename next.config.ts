@@ -49,11 +49,21 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
-    // Dirección anterior del camión combinado (cambió de nombre).
-    return [
-      { source: "/es/:catalogo(catalogo|catalog)/vac-con-v311hna", destination: "/es/catalogo/camion-combinado-v311hna", permanent: true },
-      { source: "/en/:catalogo(catalogo|catalog)/vac-con-v311hna", destination: "/en/catalog/camion-combinado-v311hna", permanent: true },
+    // Equipos de ejemplo que se quitaron del catálogo (diciembre de 2026): sus direcciones
+    // mandan al equipo PipeHunter™ más parecido, o al catálogo si no hay uno equivalente.
+    const retired: [string, string][] = [
+      ["vac-con-v311hna", "camion-combinado-pipehunter-7-15-yardas"],
+      ["camion-combinado-v311hna", "camion-combinado-pipehunter-7-15-yardas"],
+      ["hydro-jetter-remolque-4000-psi", "jetter-pipehunter-remolque-doble-eje"],
+      ["camara-cctv-autonivelante-200-ft", "camara-pipehunter-jet-eye"],
+      ["sistema-succion-bajo-cono-3200-cfm", "camion-de-vacio-vachunter"],
+      ["destapadora-electrica-residencial", ""],
+      ["kit-boquillas-rotativas-manguera", ""],
     ];
+    return retired.flatMap(([from, to]) => [
+      { source: `/es/:catalogo(catalogo|catalog)/${from}`, destination: to ? `/es/catalogo/${to}` : "/es/catalogo", permanent: true },
+      { source: `/en/:catalogo(catalogo|catalog)/${from}`, destination: to ? `/en/catalog/${to}` : "/en/catalog", permanent: true },
+    ]);
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

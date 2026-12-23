@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import { PRICING_TEXT, currenciesOf, formatMoney, hasAnyPrice, localizeShippingMethod, totalsFor, type Pricing } from "@/lib/cotizacion-precios";
-import { site } from "@/lib/site";
+import { mobileLine, site } from "@/lib/site";
 
 /*
  * Texto de la respuesta al cliente: lo usan el botón «Responder» (se abre en el programa
@@ -81,8 +81,13 @@ export function buildQuoteReply(q: QuoteReplyData, lang: Locale, sender: { name:
     es ? "Saludos," : "Best regards,",
     // Enviado por el sitio: firma del equipo (el pie ya trae empresa, teléfono y contacto).
     ...(withAttachment
-      ? [es ? "Equipo de PMSE" : "PMSE Team", ...(sender.mailbox ? [sender.mailbox] : [])]
-      : [sender.name, `${site.company}`, `${site.phoneOffice} · ${site.url.replace(/^https?:\/\//, "")}`]),
+      ? [es ? "Equipo de PMSE" : "PMSE Team", ...(sender.mailbox ? [sender.mailbox] : []), mobileLine(es ? "es" : "en")]
+      : [
+          sender.name,
+          `${site.company}`,
+          `${site.phoneOffice} · ${site.url.replace(/^https?:\/\//, "")}`,
+          mobileLine(es ? "es" : "en"),
+        ]),
   );
 
   return { subject, text: lines.join("\n") };
