@@ -5,7 +5,7 @@ describe("direcciones por idioma", () => {
   it("arma la dirección en el idioma de la página", () => {
     expect(localePath("es", "/catalogo")).toBe("/es/catalogo");
     expect(localePath("en", "/catalogo")).toBe("/en/catalog");
-    expect(localePath("en", "/catalogo/camion-combinado-v311hna")).toBe("/en/catalog/camion-combinado-v311hna");
+    expect(localePath("en", "/catalogo/camion-combinado-pipehunter-7-15-yardas")).toBe("/en/catalog/camion-combinado-pipehunter-7-15-yardas");
     expect(localePath("en", "/catalogo#vactor")).toBe("/en/catalog#vactor");
     expect(localePath("en", "/cotizacion")).toBe("/en/quote");
     expect(localePath("en", "/contacto")).toBe("/en/contact");

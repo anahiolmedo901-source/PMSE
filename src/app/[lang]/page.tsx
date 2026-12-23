@@ -121,11 +121,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
             <ul className="grid grid-cols-2 gap-gutter-sm md:grid-cols-4 md:gap-gutter-md">
               {t.brands.items.map((b) => {
-                const own = b.id === "max-life";
+                // Marcas con productos en el catálogo: llevan a ellos. PipeHunter™ abarca varias
+                // categorías y sus equipos van primero, así que abre el catálogo completo.
+                const catalogLink = { "max-life": "/catalogo#herramientas", pipehunter: "/catalogo" }[b.id];
+                const own = Boolean(catalogLink);
                 return (
                   <li key={b.id}>
                     <Link
-                      href={own ? localePath(lang, `/catalogo#herramientas`) : localePath(lang, `/contacto`)}
+                      href={localePath(lang, catalogLink ?? "/contacto")}
                       className="group flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface transition-colors duration-150 hover:border-primary"
                     >
                       <Photo src={storageUrl(`marcas/${b.id}.webp`)} alt={b.name} pendingLabel="" sizes="(min-width: 768px) 25vw, 50vw" className="aspect-[5/8] w-full" />

@@ -54,6 +54,8 @@ export default async function EditProductPage({ params, searchParams }: PageProp
     name_en: p.name_en ?? "",
     summary_es: p.summary_es ?? "",
     summary_en: p.summary_en ?? "",
+    description_es: p.description_es ?? "",
+    description_en: p.description_en ?? "",
     specs_es: p.specs_es,
     specs_en: p.specs_en,
     apps_es: p.apps_es,

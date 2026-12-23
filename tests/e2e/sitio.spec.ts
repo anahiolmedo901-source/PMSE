@@ -40,14 +40,14 @@ test.describe("catálogo y cotización", () => {
       await route.fulfill({ status: 201, json: { folio: "PMSE-2026-9999" } });
     });
 
-    await page.goto("/es/catalogo/camion-combinado-v311hna");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/V311HNA/i);
+    await page.goto("/es/catalogo/camion-combinado-pipehunter-7-15-yardas");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/7 a 15 yardas/i);
     await page.getByRole("button", { name: "Agregar al carrito" }).first().click();
     const cart = page.getByRole("dialog", { name: /Tu carrito/ });
     await cart.getByRole("button", { name: "Aumentar cantidad" }).click();
     await cart.getByRole("link", { name: "Solicitar cotización" }).click();
     await expect(page).toHaveURL(/\/es\/cotizacion$/);
-    await expect(page.getByRole("link", { name: "Camión combinado V311HNA" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Camión combinado PipeHunter™ de 7 a 15 yardas" })).toBeVisible();
 
     await page.getByLabel(/Nombre completo/).fill("Ana Pérez");
     await page.getByLabel(/Empresa/).fill("Ciudad de Prueba");
@@ -57,7 +57,7 @@ test.describe("catálogo y cotización", () => {
     await page.getByRole("button", { name: /Enviar solicitud/ }).click();
 
     await expect(page.getByText("PMSE-2026-9999")).toBeVisible();
-    expect(sent).toMatchObject({ company: "Ciudad de Prueba", locale: "es", items: [{ slug: "camion-combinado-v311hna", qty: 2 }] });
+    expect(sent).toMatchObject({ company: "Ciudad de Prueba", locale: "es", items: [{ slug: "camion-combinado-pipehunter-7-15-yardas", qty: 2 }] });
     // La lista se vacía después de enviar.
     await expect(page.getByRole("banner").getByRole("button", { name: "Carrito 0 equipos" })).toBeVisible();
   });
@@ -96,10 +96,10 @@ test.describe("panel", () => {
 
 test.describe("SEO", () => {
   test("canonical y hreflang en la ficha", async ({ page }) => {
-    await page.goto("/en/catalog/camion-combinado-v311hna");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/catalog\/camion-combinado-v311hna$/);
-    await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute("href", /\/es\/catalogo\/camion-combinado-v311hna$/);
-    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/es\/catalogo\/camion-combinado-v311hna$/);
+    await page.goto("/en/catalog/camion-combinado-pipehunter-7-15-yardas");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/catalog\/camion-combinado-pipehunter-7-15-yardas$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute("href", /\/es\/catalogo\/camion-combinado-pipehunter-7-15-yardas$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/es\/catalogo\/camion-combinado-pipehunter-7-15-yardas$/);
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
     expect(ld["@type"]).toBe("Product");
   });
@@ -113,7 +113,7 @@ test.describe("SEO", () => {
     expect(await page.locator('meta[name="description"]').getAttribute("content")).not.toBe(homeDesc);
     await page.goto("/es/contacto");
     expect(await page.locator('meta[name="description"]').getAttribute("content")).not.toBe(homeDesc);
-    await page.goto("/en/catalog/camion-combinado-v311hna");
+    await page.goto("/en/catalog/camion-combinado-pipehunter-7-15-yardas");
     const crumbs = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? "{}")).find((o) => o["@type"] === "BreadcrumbList"));
     expect(crumbs.itemListElement).toHaveLength(3);
     // www.dominio manda al dominio principal (el dominio sale del canonical, igual en cualquier build).
@@ -125,8 +125,8 @@ test.describe("SEO", () => {
 
   test("sitemap y robots", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/es/catalogo/camion-combinado-v311hna");
-    expect(sitemap).toContain("/en/catalog/camion-combinado-v311hna");
+    expect(sitemap).toContain("/es/catalogo/camion-combinado-pipehunter-7-15-yardas");
+    expect(sitemap).toContain("/en/catalog/camion-combinado-pipehunter-7-15-yardas");
     expect(sitemap).not.toContain("/en/catalogo");
     expect(sitemap).toContain('hreflang="en"');
     expect(sitemap).not.toContain("/admin");
@@ -140,10 +140,11 @@ test.describe("direcciones por idioma", () => {
   test("cada idioma usa sus nombres y las mezcladas se corrigen", async ({ request }) => {
     for (const [from, to] of [
       ["/en/catalogo", "/en/catalog"],
-      ["/en/catalogo/camion-combinado-v311hna", "/en/catalog/camion-combinado-v311hna"],
+      ["/en/catalogo/camion-combinado-pipehunter-7-15-yardas", "/en/catalog/camion-combinado-pipehunter-7-15-yardas"],
       ["/en/cotizacion", "/en/quote"],
       ["/es/catalog", "/es/catalogo"],
-      ["/en/catalog/vac-con-v311hna", "/en/catalog/camion-combinado-v311hna"],
+      ["/en/catalog/vac-con-v311hna", "/en/catalog/camion-combinado-pipehunter-7-15-yardas"],
+      ["/es/catalogo/kit-boquillas-rotativas-manguera", "/es/catalogo"],
     ]) {
       const res = await request.get(from, { maxRedirects: 0 });
       expect(res.status(), from).toBe(308);
@@ -157,7 +158,7 @@ test.describe("direcciones por idioma", () => {
 
 test.describe("imágenes de referencia", () => {
   test("se marcan como referencia; las fotos propias no", async ({ page }) => {
-    await page.goto("/es/catalogo/camion-combinado-v311hna");
+    await page.goto("/es/catalogo/camion-combinado-pipehunter-7-15-yardas");
     // Sin base de datos ni Supabase (como en GitHub) no hay fotos: se ve «Foto pendiente» y no hay aviso que revisar.
     const sinFotos = await page.getByRole("main").getByText("Foto pendiente").first().isVisible();
     test.skip(sinFotos, "sin fotos configuradas");

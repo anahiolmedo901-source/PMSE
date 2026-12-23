@@ -27,7 +27,7 @@ const PUBLISHED = "status = 'published' AND deleted_at IS NULL";
 export async function mysqlProducts() {
   const products = await query<RowDataPacket>(
     `SELECT id, slug, sku, category_id, \`condition\`, featured, kpis, name_es, name_en, summary_es, summary_en,
-            specs_es, specs_en, apps_es, apps_en, incl_es, incl_en
+            description_es, description_en, specs_es, specs_en, apps_es, apps_en, incl_es, incl_en
        FROM products WHERE ${PUBLISHED} ORDER BY sort_order, slug`,
   );
   if (products.length === 0) return [];
@@ -52,6 +52,8 @@ export async function mysqlProducts() {
     name_en: p.name_en as string | null,
     summary_es: p.summary_es as string | null,
     summary_en: p.summary_en as string | null,
+    description_es: p.description_es as string | null,
+    description_en: p.description_en as string | null,
     specs_es: json<string[]>(p.specs_es, []),
     specs_en: json<string[]>(p.specs_en, []),
     apps_es: json<string[]>(p.apps_es, []),

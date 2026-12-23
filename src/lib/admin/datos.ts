@@ -302,6 +302,8 @@ export async function getProductAdmin(id: string) {
     name_en: p.name_en as string | null,
     summary_es: p.summary_es as string | null,
     summary_en: p.summary_en as string | null,
+    description_es: (p.description_es as string | null) ?? null,
+    description_en: (p.description_en as string | null) ?? null,
     specs_es: json<string[]>(p.specs_es, []),
     specs_en: json<string[]>(p.specs_en, []),
     apps_es: json<string[]>(p.apps_es, []),
@@ -326,6 +328,8 @@ export interface ProductRow {
   name_en: string | null;
   summary_es: string | null;
   summary_en: string | null;
+  description_es: string | null;
+  description_en: string | null;
   specs_es: string[];
   specs_en: string[];
   apps_es: string[];

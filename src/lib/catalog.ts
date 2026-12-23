@@ -34,6 +34,9 @@ interface ProductRow {
   name_en: string | null;
   summary_es: string | null;
   summary_en: string | null;
+  /** Solo MySQL: la base de Supabase (versión anterior) no tiene esta columna. */
+  description_es?: string | null;
+  description_en?: string | null;
   specs_es: string[];
   specs_en: string[];
   apps_es: string[];
@@ -62,6 +65,7 @@ function toProduct(row: ProductRow): Product {
     es: {
       name: row.name_es,
       summary: row.summary_es ?? "",
+      description: row.description_es ?? "",
       specs: row.specs_es,
       apps: row.apps_es,
       incl: row.incl_es,
@@ -69,6 +73,7 @@ function toProduct(row: ProductRow): Product {
     en: {
       name: row.name_en || row.name_es,
       summary: row.summary_en || row.summary_es || "",
+      description: row.description_en || row.description_es || "",
       specs: pick(row.specs_es, row.specs_en),
       apps: pick(row.apps_es, row.apps_en),
       incl: pick(row.incl_es, row.incl_en),

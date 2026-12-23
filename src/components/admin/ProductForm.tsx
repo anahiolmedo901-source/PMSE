@@ -20,6 +20,8 @@ export interface ProductFormValues {
   name_en: string;
   summary_es: string;
   summary_en: string;
+  description_es: string;
+  description_en: string;
   specs_es: string[];
   specs_en: string[];
   apps_es: string[];
@@ -77,6 +79,11 @@ export function ProductForm({ values, categories, t, savedNotice }: ProductFormP
           );
         })}
       </fieldset>
+      <div className="md:col-span-2">
+        {field(`description_${l}`, t.prod.description,
+          <textarea id={`f-description_${l}`} name={`description_${l}`} defaultValue={values[`description_${l}`]} rows={7} maxLength={6000} aria-invalid={invalid(`description_${l}`)} className={inputClass} />,
+          t.prod.descriptionHelp)}
+      </div>
       {(["specs", "apps", "incl"] as const).map((k) => (
         <div key={k}>
           {field(`${k}_${l}`, `${t.prod[k]} · ${t.common.onePerLine}`,

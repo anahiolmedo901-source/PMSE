@@ -152,6 +152,21 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
           </div>
         </div>
 
+        {d.description.trim() && (
+          <section className="flex max-w-4xl flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-lg">
+            <h2 className="font-display text-headline-md uppercase">{t.product.descriptionTitle}</h2>
+            {d.description
+              .split(/\n\s*\n/)
+              .map((para) => para.trim())
+              .filter(Boolean)
+              .map((para) => (
+                <p key={para.slice(0, 40)} className="font-body text-body-lg text-on-surface-variant">
+                  {para}
+                </p>
+              ))}
+          </section>
+        )}
+
         {related.length > 0 && (
           <section className="flex flex-col gap-gutter-md border-t border-outline-variant pt-gutter-lg">
             <h2 className="font-display text-headline-md uppercase">{t.product.related}</h2>
