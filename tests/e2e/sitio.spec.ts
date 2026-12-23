@@ -116,8 +116,10 @@ test.describe("SEO", () => {
     await page.goto("/en/catalog/camion-combinado-v311hna");
     const crumbs = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? "{}")).find((o) => o["@type"] === "BreadcrumbList"));
     expect(crumbs.itemListElement).toHaveLength(3);
-    // www.dominio manda al dominio principal.
-    const www = await request.get("/es", { headers: { host: "www.localhost:3101" }, maxRedirects: 0 });
+    // www.dominio manda al dominio principal (el dominio sale del canonical, igual en cualquier build).
+    await page.goto("/es");
+    const siteHost = new URL((await page.locator('link[rel="canonical"]').getAttribute("href")) ?? "").host;
+    const www = await request.get("/es", { headers: { host: `www.${siteHost}` }, maxRedirects: 0 });
     expect(www.status()).toBe(301);
   });
 
