@@ -141,32 +141,32 @@ export const heroSlides: HeroSlide[] = [
       en: "Drainage, Sewer Cleaning & Inspection",
     },
     desc: {
-      es: "Venta de maquinaria pesada, refacciones y servicio técnico certificado para municipios, contratistas y plomeros.",
-      en: "Heavy-duty machinery sales, OEM parts, and certified service for municipalities, contractors, and plumbers.",
+      es: "Camiones combinados y hidrolavadores PipeHunter™, cámaras Hathorn®, boquillas Red Dawg® y Copperhead™ y herramientas Max-Life™, con refacciones y servicio en Gardena, CA.",
+      en: "PipeHunter™ combination trucks and jetters, Hathorn® inspection cameras, Red Dawg® and Copperhead™ nozzles and Max-Life™ tools, with parts and service in Gardena, CA.",
     },
   },
   {
     id: "cctv",
     image: "sitio/hero-cctv.webp",
     title: {
-      es: "Cámaras CCTV y diagnóstico de líneas",
-      en: "CCTV Inspection & Line Diagnostics",
+      es: "Camiones combinados y de vacío PipeHunter™",
+      en: "PipeHunter™ Combination & Vacuum Trucks",
     },
     desc: {
-      es: 'Localizadores de precisión, cabezales autonivelantes y sistemas portátiles para tuberías de 2" a 36".',
-      en: 'Precision locators, self-leveling camera heads, and portable reels for 2" to 36" pipelines.',
+      es: "Combinados de 3 a 15 yardas, unidades de vacío VacHunter™ e hidroexcavadoras, incluso modelos que no requieren licencia CDL. Sobre pedido.",
+      en: "3 to 15 yard combination units, VacHunter™ vacuum units and hydro excavators, including non-CDL models. Built to order.",
     },
   },
   {
     id: "taller",
     image: "sitio/hero-taller.webp",
     title: {
-      es: "Taller certificado y refacciones en patio",
-      en: "Certified Service Shop & In-Stock Parts",
+      es: "Boquillas, cámaras y refacciones",
+      en: "Nozzles, Cameras & Parts",
     },
     desc: {
-      es: "Reconstrucción de bombas triplex, mangueras de alta presión y boquillas rotativas listas para envío.",
-      en: "Triplex pump rebuilds, high-pressure jetting hoses, and rotary nozzles ready for immediate dispatch.",
+      es: "Boquillas Red Dawg® y Copperhead™, cámaras de inspección Hathorn® y herramientas Max-Life™ para sacarle más provecho a tu equipo. Sobre pedido.",
+      en: "Red Dawg® and Copperhead™ nozzles, Hathorn® inspection cameras and Max-Life™ tools to get more out of your equipment. Available to order.",
     },
   },
 ];
