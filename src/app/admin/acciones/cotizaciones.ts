@@ -1,10 +1,15 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { QUOTE_STATUSES } from "@/components/admin/ui";
-import { QUOTE_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
-import { getQuoteAdmin, markQuoteSentRow, saveQuotePricingRow, updateQuoteRow } from "@/lib/admin/datos";
+import { ADMIN_ROLES, QUOTE_ROLES, guardAction, type ActionResult } from "@/lib/admin/auth";
+import { deleteQuoteRow, getQuoteAdmin, logChange, markQuoteSentRow, saveQuotePricingRow, updateQuoteRow } from "@/lib/admin/datos";
+import { listProducts } from "@/lib/catalog";
+import { saveQuoteMysql } from "@/lib/db/cotizaciones-mysql";
+import { joinPhone } from "@/lib/telefono";
+import { clientTypes } from "@/lib/validation";
 import { buildQuotePdf } from "@/lib/cotizacion-pdf";
 import { parsePricing } from "@/lib/cotizacion-precios";
 import { buildQuoteReply } from "@/lib/cotizacion-respuesta";
@@ -102,4 +107,98 @@ export async function sendQuotePdf(id: string): Promise<ActionResult> {
   await markQuoteSentRow(id, ctx.user.id);
   refresh();
   return { ok: true, message: t.pricing.sent.replace("{email}", q.email) };
+}
+
+const manualItem = z.union([
+  z.object({ slug: z.string().trim().min(1).max(120), qty: z.number().int().min(1).max(99) }),
+  z.object({ name: z.string().trim().min(2).max(255), sku: z.string().trim().max(60).optional().default(""), qty: z.number().int().min(1).max(99) }),
+]);
+
+const manualQuote = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    company: z.string().trim().min(2).max(160),
+    clientType: z.enum(clientTypes),
+    phone: z.union([z.literal(""), z.string().trim().regex(/^[0-9+()\-.\s]{7,30}$/)]),
+    email: z.union([z.literal(""), z.email().max(200)]),
+    locale: z.enum(["es", "en"]),
+    notes: z.string().trim().max(2000),
+    items: z.array(manualItem).min(1).max(50),
+  })
+  // Al menos una forma de contacto.
+  .refine((d) => d.phone !== "" || d.email !== "", { path: ["phone"] });
+
+/** Captura en el panel una solicitud que llegó por fuera del sitio (teléfono, visita, correo). */
+export async function createManualQuote(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const t = getAdminDictionary(await getAdminLang());
+  const ctx = await guardAction(QUOTE_ROLES);
+  if (!ctx) return { ok: false, error: t.common.noPermission };
+
+  let items: unknown;
+  try {
+    items = JSON.parse(String(form.get("items") ?? "[]"));
+  } catch {
+    items = [];
+  }
+  const parsed = manualQuote.safeParse({
+    name: form.get("name") ?? "",
+    company: form.get("company") ?? "",
+    clientType: form.get("clientType") ?? "",
+    phone: joinPhone(String(form.get("phoneCountry") ?? ""), String(form.get("phone") ?? "")),
+    email: String(form.get("email") ?? "").trim().toLowerCase(),
+    locale: form.get("locale") ?? "es",
+    notes: String(form.get("notes") ?? ""),
+    items,
+  });
+  if (!parsed.success) {
+    const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0])))];
+    return { ok: false, error: fields.includes("items") ? t.quotes.manualNoItems : t.quotes.manualInvalid, fields };
+  }
+  const d = parsed.data;
+
+  const catalog = await listProducts();
+  const rows = [];
+  for (const item of d.items) {
+    if ("slug" in item) {
+      const product = catalog.find((p) => p.slug === item.slug);
+      if (!product) return { ok: false, error: t.quotes.manualNoItems, fields: ["items"] };
+      rows.push({ slug: product.slug, name: product.es.name, sku: product.sku, qty: item.qty });
+    } else rows.push({ slug: null, name: item.name, sku: item.sku || null, qty: item.qty });
+  }
+
+  let created: { id: string; folio: string };
+  try {
+    created = await saveQuoteMysql({
+      name: d.name,
+      company: d.company,
+      clientType: d.clientType,
+      email: d.email,
+      phone: d.phone,
+      notes: d.notes || null,
+      locale: d.locale,
+      items: rows,
+      internalNotes: t.quotes.manualNote.replace("{name}", ctx.user.name || ctx.user.email),
+    });
+  } catch (err) {
+    console.error("[cotizacion] no se pudo capturar", err instanceof Error ? err.message : err);
+    return { ok: false, error: t.common.error };
+  }
+  await logChange(ctx.user.id, "insert", "quote_requests", created.id, { folio: created.folio, manual: true });
+  redirect(`/admin/cotizaciones/${created.id}?creada=1`);
+}
+
+/** Borra una cotización con sus artículos. Solo administradores. */
+export async function deleteQuote(id: string): Promise<ActionResult> {
+  const t = getAdminDictionary(await getAdminLang());
+  const ctx = await guardAction(ADMIN_ROLES);
+  if (!ctx) return { ok: false, error: t.common.noPermission };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: t.common.error };
+  let folio: string | null;
+  try {
+    folio = await deleteQuoteRow(id, ctx.user.id);
+  } catch {
+    return { ok: false, error: t.common.error };
+  }
+  if (!folio) return { ok: false, error: t.common.error };
+  redirect(`/admin/cotizaciones?eliminada=${encodeURIComponent(folio)}`);
 }

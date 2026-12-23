@@ -230,3 +230,14 @@ export const PRICING_TEXT = {
     } as Record<(typeof SHIPPING_PRESETS)[number], string>,
   },
 };
+
+/**
+ * Si el envío es uno de los rápidos (en cualquier idioma), lo devuelve en el idioma del cliente.
+ * Un texto escrito a mano se deja igual.
+ */
+export function localizeShippingMethod(method: string, lang: "es" | "en"): string {
+  const m = method.trim().toLowerCase();
+  if (!m) return method;
+  const key = SHIPPING_PRESETS.find((k) => PRICING_TEXT.es.shippingPresets[k].toLowerCase() === m || PRICING_TEXT.en.shippingPresets[k].toLowerCase() === m);
+  return key ? PRICING_TEXT[lang].shippingPresets[key] : method;
+}

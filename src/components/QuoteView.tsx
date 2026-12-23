@@ -6,8 +6,10 @@ import type { Product } from "@/data/catalog";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { quoteStore } from "@/lib/quote-store";
+import { joinPhone } from "@/lib/telefono";
 import { clientTypes } from "@/lib/validation";
 import { Icon } from "./Icon";
+import { PhoneInput } from "./PhoneInput";
 import { Photo } from "./Photo";
 import { Turnstile, resetTurnstile, turnstileToken } from "./Turnstile";
 import { useQuoteItems } from "./useQuote";
@@ -50,7 +52,7 @@ export function QuoteView({ lang, products, t }: Props) {
           name: form.get("name"),
           company: form.get("company"),
           clientType: form.get("clientType"),
-          phone: form.get("phone"),
+          phone: joinPhone(String(form.get("phoneCountry") ?? ""), String(form.get("phone") ?? "")),
           email: form.get("email"),
           notes: form.get("notes"),
           items: known.map(({ slug, qty }) => ({ slug, qty })),
@@ -188,7 +190,7 @@ export function QuoteView({ lang, products, t }: Props) {
         </div>
         <div>
           <label htmlFor="q-phone" className={labelClass}>{t.quote.phone} *</label>
-          <input id="q-phone" name="phone" type="tel" required maxLength={30} autoComplete="tel" aria-invalid={invalid("phone")} className={`${inputClass} font-mono`} />
+          <PhoneInput id="q-phone" lang={lang} countryLabel={t.quote.phoneCountry} inputClass={inputClass} required invalid={invalid("phone")} />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="q-email" className={labelClass}>{t.quote.email} *</label>

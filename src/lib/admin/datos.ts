@@ -621,6 +621,15 @@ export async function markQuoteSentRow(id: string, actor: string) {
   await logChange(actor, "update", "quote_requests", id, { pdf_sent: true });
 }
 
+/** Borra la cotización (sus artículos se borran con ella). Devuelve el folio, o null si no existía. */
+export async function deleteQuoteRow(id: string, actor: string): Promise<string | null> {
+  const [q] = await query("SELECT folio FROM quote_requests WHERE id = ?", [id]);
+  if (!q) return null;
+  await exec("DELETE FROM quote_requests WHERE id = ?", [id]);
+  await logChange(actor, "delete", "quote_requests", id, { folio: q.folio });
+  return q.folio as string;
+}
+
 export async function countNewQuotes(): Promise<number> {
   const [r] = await query("SELECT COUNT(*) AS n FROM quote_requests WHERE status = 'new'");
   return Number(r?.n ?? 0);

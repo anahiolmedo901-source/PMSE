@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import { PRICING_TEXT, currenciesOf, formatMoney, hasAnyPrice, totalsFor, type Pricing } from "@/lib/cotizacion-precios";
+import { PRICING_TEXT, currenciesOf, formatMoney, hasAnyPrice, localizeShippingMethod, totalsFor, type Pricing } from "@/lib/cotizacion-precios";
 import { site } from "@/lib/site";
 
 /*
@@ -55,7 +55,10 @@ export function buildQuoteReply(q: QuoteReplyData, lang: Locale, sender: { name:
       const detail = [p.tax.label, p.tax.percent !== null ? `${p.tax.percent}%` : ""].filter(Boolean).join(" ");
       lines.push(`${T.tax}${detail ? ` (${detail})` : ""}: ${joinCur((t) => t.tax)}`);
     }
-    if (p.shipping.on) lines.push(`${T.shipping}${p.shipping.method ? ` (${p.shipping.method})` : ""}: ${joinCur((t) => t.shipping)}`);
+    if (p.shipping.on) {
+      const method = localizeShippingMethod(p.shipping.method, lang);
+      lines.push(`${T.shipping}${method ? ` (${method})` : ""}: ${joinCur((t) => t.shipping)}`);
+    }
     lines.push(`${T.total}: ${joinCur((t) => t.total)}`);
     if (p.currency === "BOTH" && p.rate) lines.push(`${T.rate}: 1 USD = ${p.rate} MXN`);
   }
