@@ -11,6 +11,19 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { getProduct, listProductSlugs, listRelatedProducts } from "@/lib/catalog";
 import { alternatesFor, openGraphFor } from "@/lib/seo";
 import { localePath } from "@/i18n/rutas";
+import { JsonLd } from "@/components/JsonLd";
+import { absoluteUrl, breadcrumbJsonLd } from "@/lib/datos-estructurados";
+import type { Locale } from "@/i18n/config";
+import type { Product } from "@/data/catalog";
+
+/** Descripción para buscadores: el resumen, la condición y dónde cotizarlo (unos 150 caracteres). */
+function metaDescription(product: Product, lang: Locale): string {
+  const t = getDictionary(lang);
+  const summary = product[lang].summary.trim().replace(/([^.!?])$/, "$1.");
+  const cond = t.condition[product.condition];
+  const condText = lang === "es" ? `Equipo ${cond.toLowerCase()}.` : `${cond} equipment.`;
+  return `${summary} ${condText} ${t.product.metaSuffix}`;
+}
 
 /*
  * La ficha entera depende del equipo de la URL y debe responder 404 real si no existe,
@@ -28,12 +41,13 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo/[
   const { lang, slug } = await params;
   const product = await getProduct(slug);
   if (!isLocale(lang) || !product) return {};
+  const description = metaDescription(product, lang);
   return {
     title: product[lang].name,
-    description: product[lang].summary,
+    description,
     alternates: alternatesFor(`/catalogo/${slug}`, lang),
     openGraph: {
-      ...openGraphFor(lang, product[lang].name, product[lang].summary, `/catalogo/${slug}`),
+      ...openGraphFor(lang, product[lang].name, description, `/catalogo/${slug}`),
       ...(product.images[0] ? { images: [{ url: product.images[0], alt: product[lang].name }] } : {}),
     },
   };
@@ -62,6 +76,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
     name: d.name,
     description: d.summary,
     sku: product.sku,
+    url: absoluteUrl(localePath(lang, `/catalogo/${slug}`)),
+    ...(product.images.length ? { image: product.images.slice(0, 3).map((src) => absoluteUrl(src)) } : {}),
     itemCondition:
       product.condition === "new"
         ? "https://schema.org/NewCondition"
@@ -73,9 +89,13 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
 
   return (
     <main className="flex-1 py-gutter-lg md:py-gutter-xl">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      <JsonLd data={jsonLd} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: t.nav.home, path: localePath(lang, "") },
+          { name: t.nav.catalog, path: localePath(lang, "/catalogo") },
+          { name: d.name, path: localePath(lang, `/catalogo/${slug}`) },
+        ])}
       />
       <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg px-gutter-md md:px-page-margin">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 font-body text-label-sm uppercase text-on-surface-variant">

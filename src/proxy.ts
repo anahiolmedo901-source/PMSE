@@ -7,6 +7,10 @@ import { mysqlPublishedSlugs } from "@/lib/db/catalogo-mysql";
 import { isMysqlConfigured } from "@/lib/db/mysql";
 import { createSlugChecker } from "@/lib/slugs-publicados";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/config";
+import { site } from "@/lib/site";
+
+/** Dominio principal (sin www) para mandar www.dominio a una sola dirección. */
+const SITE_HOST = new URL(site.url).host;
 
 /** Equipos publicados (con la clave pública, RLS solo deja ver los publicados). */
 const isPublished = createSlugChecker(async () => {
@@ -33,6 +37,11 @@ function safeDecode(segment: string): string {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // www.dominio → dominio, con redirección permanente: Google cuenta una sola versión del sitio.
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").split(",")[0].trim().toLowerCase();
+  if (host === `www.${SITE_HOST}`) {
+    return NextResponse.redirect(`${site.url}${pathname}${request.nextUrl.search}`, 301);
+  }
   // Dirección con caracteres mal codificados (%E0…): no existe. Sin esto, el servidor
   // de Node responde error 500 al intentar leerla.
   if (!safeDecode(pathname)) return new NextResponse("No encontrada", { status: 404 });
