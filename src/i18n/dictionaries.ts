@@ -78,6 +78,7 @@ const es = {
       { id: "hathorn", name: "Hathorn®", desc: "Cámaras de inspección, carretes con Wi-Fi y localizadores." },
       { id: "red-dawg", name: "Red Dawg®", desc: "Boquillas para hidrolavado y accesorios para jetter." },
       { id: "copperhead", name: "Copperhead™", desc: "Boquillas de rotación controlada para colectores." },
+      { id: "hotjet", name: "HotJet USA®", desc: "Jetters de agua caliente y fría en remolque, de carrito y combinados Vac 'N Jet." },
     ],
   },
   catalog: {
@@ -277,6 +278,7 @@ const en: Dictionary = {
       { id: "hathorn", name: "Hathorn®", desc: "Inspection cameras, Wi-Fi reels and locators." },
       { id: "red-dawg", name: "Red Dawg®", desc: "Sewer jetter nozzles and jetting accessories." },
       { id: "copperhead", name: "Copperhead™", desc: "Controlled-rotation sewer nozzles." },
+      { id: "hotjet", name: "HotJet USA®", desc: "Hot and cold water trailer jetters, cart jetters and Vac 'N Jet combos." },
     ],
   },
   catalog: {
