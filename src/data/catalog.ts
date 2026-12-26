@@ -143,8 +143,8 @@ export const heroSlides: HeroSlide[] = [
       en: "Drainage, Sewer Cleaning & Inspection",
     },
     desc: {
-      es: "Camiones combinados y hidrolavadores PipeHunter™, cámaras Hathorn®, boquillas Red Dawg® y Copperhead™ y herramientas Max-Life™, con refacciones y servicio en Gardena, CA.",
-      en: "PipeHunter™ combination trucks and jetters, Hathorn® inspection cameras, Red Dawg® and Copperhead™ nozzles and Max-Life™ tools, with parts and service in Gardena, CA.",
+      es: "Camiones combinados y hidrolavadores PipeHunter™, jetters HotJet USA®, cámaras Hathorn®, boquillas Red Dawg® y Copperhead™ y herramientas Max-Life™, con refacciones y servicio en Gardena, CA.",
+      en: "PipeHunter™ combination trucks and jetters, HotJet USA® jetters, Hathorn® inspection cameras, Red Dawg® and Copperhead™ nozzles and Max-Life™ tools, with parts and service in Gardena, CA.",
     },
   },
   {

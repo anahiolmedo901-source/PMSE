@@ -121,9 +121,13 @@ export async function buildQuotePdf(q: QuoteForPdf, lang: Locale): Promise<Uint8
     text(`${site.shortName} · ${T.quote} ${q.folio}`, M, y - 4, 9, bold, MUTED);
     y -= 22;
   };
+  // El aviso de marcas va al pie de cada hoja; el contenido se detiene antes de llegar a él.
+  const marks = wrap(getDictionary(lang).footer.trademarks, 6.5, W - 2 * M);
+  const contentBottom = Math.max(M + 40, M + 2 + marks.length * 8 + 16);
+
   /** Deja espacio para `need` puntos; si no cabe, sigue en otra hoja. */
   const ensure = (need: number) => {
-    if (y - need < M + 40) newPage();
+    if (y - need < contentBottom) newPage();
   };
 
   // --- Encabezado --------------------------------------------------------------
@@ -296,7 +300,6 @@ export async function buildQuotePdf(q: QuoteForPdf, lang: Locale): Promise<Uint8
   }
 
   // --- Pie de cada hoja --------------------------------------------------------
-  const marks = wrap(getDictionary(lang).footer.trademarks, 6.5, W - 2 * M);
   pages.forEach((p, i) => {
     page = p;
     let fy = M - 6 + marks.length * 8;
