@@ -2,6 +2,7 @@ import type { Localized } from "@/i18n/config";
 import { maxLifeCategories, maxLifeProducts } from "./catalogo-max-life.ts";
 import { copperheadProducts } from "./catalogo-copperhead.ts";
 import { hathornProducts } from "./catalogo-hathorn.ts";
+import { hotJetProducts } from "./catalogo-hotjet.ts";
 import { pipeHunterProducts } from "./catalogo-pipehunter.ts";
 import { redDawgProducts } from "./catalogo-red-dawg.ts";
 
@@ -126,6 +127,7 @@ const FEATURED = new Set(["varilladora-de-gasolina", "carro-para-servidumbres-ec
 
 export const products: Product[] = [
   ...pipeHunterProducts,
+  ...hotJetProducts,
   ...hathornProducts,
   ...redDawgProducts,
   ...copperheadProducts,

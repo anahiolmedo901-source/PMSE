@@ -119,7 +119,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               <h2 className="font-display text-headline-lg-mobile uppercase md:text-display-md">{t.brands.title}</h2>
               <StripeDivider />
             </div>
-            <ul className="grid grid-cols-2 gap-gutter-sm md:grid-cols-3 md:gap-gutter-md lg:grid-cols-5">
+            <ul className="grid grid-cols-2 gap-gutter-sm md:grid-cols-3 md:gap-gutter-md lg:grid-cols-6">
               {t.brands.items.map((b) => {
                 // Marcas con productos en el catálogo: llevan a su categoría principal. PipeHunter™
                 // abarca varias categorías y sus equipos van primero, así que abre el catálogo completo.
@@ -130,6 +130,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                     hathorn: "/catalogo#alcantarillado",
                     "red-dawg": "/catalogo#boquillas",
                     copperhead: "/catalogo#boquillas",
+                    hotjet: "/catalogo#desasolve",
                   } as Record<string, string>
                 )[b.id];
                 const own = Boolean(catalogLink);
