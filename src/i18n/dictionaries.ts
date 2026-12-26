@@ -188,7 +188,7 @@ const es = {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
     tagline: "Venta y servicio de todo equipo de drenaje, limpieza e inspección.",
     trademarks:
-      "Vactor®, Camel®, Aquatech®, Honda®, Freightliner® y las demás marcas y nombres de productos que aparecen en este sitio pertenecen a sus respectivos dueños y se mencionan solo para identificar productos o indicar compatibilidad. PMSE no está afiliada a esos fabricantes ni cuenta con su patrocinio, salvo las marcas que distribuye.",
+      "PipeHunter™, VacHunter™, Hathorn®, Red Dawg®, Copperhead™, Max-Life™, HotJet USA® y HotJet II® son marcas de sus respectivos fabricantes; PMSE vende esos productos como distribuidor. Vactor®, Camel®, Aquatech®, Freightliner®, Honda®, Ford®, Yanmar®, Kubota®, Vanguard®, Kohler®, General Pump®, Warthog® y las demás marcas y nombres de productos que aparecen en este sitio pertenecen a sus respectivos dueños y se mencionan solo para identificar productos, sus componentes o indicar compatibilidad. PMSE no está afiliada a esos fabricantes ni cuenta con su patrocinio, salvo las marcas que distribuye.",
     links: "Enlaces",
     privacy: "Aviso de privacidad",
     contact: "Contacto",
@@ -388,7 +388,7 @@ const en: Dictionary = {
     rights: "Plumber Municipal Sewer Equipment, Inc. · Gardena, CA",
     tagline: "Sales and services for all sewer, cleaning and inspection equipment.",
     trademarks:
-      "Vactor®, Camel®, Aquatech®, Honda®, Freightliner® and all other trademarks and product names on this site belong to their respective owners and are used only to identify products or indicate compatibility. PMSE is not affiliated with or sponsored by those manufacturers, except for the brands it distributes.",
+      "PipeHunter™, VacHunter™, Hathorn®, Red Dawg®, Copperhead™, Max-Life™, HotJet USA® and HotJet II® are trademarks of their respective manufacturers; PMSE sells those products as a distributor. Vactor®, Camel®, Aquatech®, Freightliner®, Honda®, Ford®, Yanmar®, Kubota®, Vanguard®, Kohler®, General Pump®, Warthog® and all other trademarks and product names on this site belong to their respective owners and are used only to identify products, their components or indicate compatibility. PMSE is not affiliated with or sponsored by those manufacturers, except for the brands it distributes.",
     links: "Links",
     privacy: "Privacy Policy",
     contact: "Contact",
