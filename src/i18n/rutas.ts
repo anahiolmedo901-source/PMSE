@@ -9,6 +9,7 @@ import type { Locale } from "./config";
 
 export const PAGES = {
   catalogo: { es: "catalogo", en: "catalog" },
+  servicios: { es: "servicios", en: "services" },
   cotizacion: { es: "cotizacion", en: "quote" },
   contacto: { es: "contacto", en: "contact" },
   privacidad: { es: "privacidad", en: "privacy" },

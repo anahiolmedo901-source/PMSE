@@ -10,6 +10,8 @@ describe("direcciones por idioma", () => {
     expect(localePath("en", "/cotizacion")).toBe("/en/quote");
     expect(localePath("en", "/contacto")).toBe("/en/contact");
     expect(localePath("en", "/privacidad")).toBe("/en/privacy");
+    expect(localePath("en", "/servicios")).toBe("/en/services");
+    expect(localePath("es", "/servicios")).toBe("/es/servicios");
     expect(localePath("en")).toBe("/en");
   });
 
@@ -25,6 +27,7 @@ describe("direcciones por idioma", () => {
   it("traduce a la carpeta interna", () => {
     expect(internalPath("/en/catalog/x")).toBe("/en/catalogo/x");
     expect(internalPath("/en/privacy")).toBe("/en/privacidad");
+    expect(internalPath("/en/services")).toBe("/en/servicios");
     expect(internalPath("/es/catalogo")).toBeNull();
     expect(internalPath("/en")).toBeNull();
   });

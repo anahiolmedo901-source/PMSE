@@ -177,9 +177,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                   </li>
                 ))}
               </ul>
-              <Link href={localePath(lang, `/contacto`)} className="w-fit rounded bg-secondary px-6 py-3 font-body text-label-sm uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover">
-                {t.workshop.cta}
-              </Link>
+              <div className="flex flex-wrap gap-gutter-sm">
+                <Link href={localePath(lang, `/contacto`)} className="w-fit rounded bg-secondary px-6 py-3 font-body text-label-sm uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover">
+                  {t.workshop.cta}
+                </Link>
+                <Link href={localePath(lang, `/servicios`)} className="w-fit rounded border border-on-carbony/40 px-6 py-3 font-body text-label-sm uppercase tracking-wider text-on-carbony transition-colors duration-150 hover:border-secondary hover:text-secondary">
+                  {t.workshop.allServices}
+                </Link>
+              </div>
             </div>
           </div>
         </section>

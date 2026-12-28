@@ -9,6 +9,7 @@ const es = {
   nav: {
     home: "Inicio",
     catalog: "Catálogo",
+    services: "Servicios",
     quote: "Cotización",
     contact: "Contacto",
     menu: "Menú",
@@ -60,10 +61,11 @@ const es = {
     title: "Taller propio en Gardena, CA",
     desc: "Reconstrucción de bombas de alta presión, calibración de sopladores de vacío, pruebas hidráulicas y despacho de refacciones originales para flotas municipales y contratistas.",
     cta: "Agendar cita en taller",
+    allServices: "Ver todos los servicios",
     services: [
       { name: "Taller y servicio técnico", desc: "Diagnóstico, reparación y mantenimiento de equipos de desazolve, vacío e inspección." },
       { name: "Refacciones", desc: "Partes originales, boquillas, mangueras y accesorios en inventario." },
-      { name: "Cotizaciones", desc: "Arma tu carrito y te enviamos la cotización por correo o te llamamos." },
+      { name: "Instalaciones", desc: "Luces de emergencia y cámaras de reversa para camiones de trabajo." },
       { name: "Equipo nuevo y reacondicionado", desc: "Maquinaria y herramientas de las marcas que representamos." },
     ],
   },
@@ -209,6 +211,7 @@ const en: Dictionary = {
   nav: {
     home: "Home",
     catalog: "Catalog",
+    services: "Services",
     quote: "Quote",
     contact: "Contact",
     menu: "Menu",
@@ -260,10 +263,11 @@ const en: Dictionary = {
     title: "In-house service shop in Gardena, CA",
     desc: "High-pressure pump rebuilds, vacuum blower calibration, hydraulic testing, and OEM parts dispatch for municipal fleets and licensed contractors.",
     cta: "Schedule shop service",
+    allServices: "See all services",
     services: [
       { name: "Shop & field service", desc: "Diagnostics, repair and maintenance for jetting, vacuum and inspection equipment." },
       { name: "Parts", desc: "OEM parts, nozzles, hoses and accessories in stock." },
-      { name: "Quotes", desc: "Build your cart and we email you the quote or give you a call." },
+      { name: "Installations", desc: "Emergency lights and backup cameras for work trucks." },
       { name: "New & refurbished equipment", desc: "Machinery and tools from the brands we represent." },
     ],
   },

@@ -59,6 +59,24 @@ export function websiteJsonLd(lang: Locale) {
   };
 }
 
+/** Servicios del taller (página /servicios), cada uno a nombre del negocio. */
+export function servicesJsonLd(lang: Locale, services: { id: string; name: string; desc: string }[]) {
+  const page = absoluteUrl(localePath(lang, "/servicios"));
+  return {
+    "@context": "https://schema.org",
+    "@graph": services.map((s) => ({
+      "@type": "Service",
+      "@id": `${page}#${s.id}`,
+      name: s.name,
+      description: s.desc,
+      url: `${page}#${s.id}`,
+      inLanguage: lang,
+      provider: { "@id": BUSINESS_ID },
+      areaServed: { "@type": "City", name: site.address.city },
+    })),
+  };
+}
+
 /** Migas de pan: Inicio › Catálogo › Equipo. */
 export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   return {
