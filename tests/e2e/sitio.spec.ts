@@ -128,6 +128,8 @@ test.describe("SEO", () => {
     expect(sitemap).toContain("/es/catalogo/camion-combinado-pipehunter-7-15-yardas");
     expect(sitemap).toContain("/en/catalog/camion-combinado-pipehunter-7-15-yardas");
     expect(sitemap).not.toContain("/en/catalogo");
+    expect(sitemap).toContain("/es/servicios");
+    expect(sitemap).toContain("/en/services");
     expect(sitemap).toContain('hreflang="en"');
     expect(sitemap).not.toContain("/admin");
     const robots = await (await request.get("/robots.txt")).text();
@@ -142,6 +144,8 @@ test.describe("direcciones por idioma", () => {
       ["/en/catalogo", "/en/catalog"],
       ["/en/catalogo/camion-combinado-pipehunter-7-15-yardas", "/en/catalog/camion-combinado-pipehunter-7-15-yardas"],
       ["/en/cotizacion", "/en/quote"],
+      ["/en/servicios", "/en/services"],
+      ["/es/services", "/es/servicios"],
       ["/es/catalog", "/es/catalogo"],
       ["/en/catalog/vac-con-v311hna", "/en/catalog/camion-combinado-pipehunter-7-15-yardas"],
       ["/es/catalogo/kit-boquillas-rotativas-manguera", "/es/catalogo"],
@@ -150,9 +154,23 @@ test.describe("direcciones por idioma", () => {
       expect(res.status(), from).toBe(308);
       expect(new URL(res.headers()["location"], "http://x").pathname, from).toBe(to);
     }
-    for (const path of ["/en/catalog", "/en/quote", "/en/contact", "/en/privacy", "/es/catalogo", "/es/privacidad"]) {
+    for (const path of ["/en/catalog", "/en/quote", "/en/contact", "/en/privacy", "/en/services", "/es/catalogo", "/es/privacidad", "/es/servicios"]) {
       expect((await request.get(path)).status(), path).toBe(200);
     }
+  });
+});
+
+test.describe("servicios", () => {
+  test("la página de servicios está en el menú y lista las instalaciones", async ({ page }) => {
+    await page.goto("/es/servicios");
+    const main = page.locator("main:visible");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(/Servicios/i);
+    await expect(main.getByRole("heading", { name: /luces de emergencia/i })).toBeVisible();
+    await expect(main.getByRole("heading", { name: /cámaras de reversa/i })).toBeVisible();
+    const graph = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.flatMap((e) => JSON.parse(e.textContent ?? "{}")["@graph"] ?? []));
+    expect(graph.filter((o: { "@type"?: string }) => o["@type"] === "Service")).toHaveLength(4);
+    await expect(page.locator('footer:visible a[href="/es/servicios"]')).toHaveCount(1);
+    await expect(page.locator('header a[href="/es/servicios"]').first()).toBeAttached();
   });
 });
 

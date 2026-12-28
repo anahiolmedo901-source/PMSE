@@ -25,6 +25,7 @@ export function Header({ lang, t, cartProducts }: Props) {
   const links = [
     { href: `/${lang}`, label: t.nav.home, exact: true },
     { href: localePath(lang, `/catalogo`), label: t.nav.catalog },
+    { href: localePath(lang, `/servicios`), label: t.nav.services },
     { href: localePath(lang, `/cotizacion`), label: t.nav.quote },
     { href: localePath(lang, `/contacto`), label: t.nav.contact },
   ];

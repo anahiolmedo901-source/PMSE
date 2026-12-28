@@ -25,6 +25,7 @@ export async function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
         <nav aria-label={t.footer.links} className="flex flex-col gap-2 font-body text-label-sm uppercase tracking-wider">
           <span className="text-secondary">{t.footer.links}</span>
           <Link href={localePath(lang, `/catalogo`)} className="text-on-carbony/80 hover:text-secondary">{t.nav.catalog}</Link>
+          <Link href={localePath(lang, `/servicios`)} className="text-on-carbony/80 hover:text-secondary">{t.nav.services}</Link>
           <Link href={localePath(lang, `/cotizacion`)} className="text-on-carbony/80 hover:text-secondary">{t.nav.quote}</Link>
           <Link href={localePath(lang, `/contacto`)} className="text-on-carbony/80 hover:text-secondary">{t.nav.contact}</Link>
           <Link href={localePath(lang, `/privacidad`)} className="text-on-carbony/80 hover:text-secondary">{t.footer.privacy}</Link>

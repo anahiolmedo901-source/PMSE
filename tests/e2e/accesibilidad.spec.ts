@@ -9,6 +9,8 @@ const pages = [
   "/en/catalog",
   "/es/catalogo/camion-combinado-pipehunter-7-15-yardas",
   "/en/catalog/jetter-pipehunter-remolque-doble-eje",
+  "/es/servicios",
+  "/en/services",
   "/es/cotizacion",
   "/es/contacto",
   "/en/contact",
