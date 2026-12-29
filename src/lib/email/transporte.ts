@@ -15,6 +15,7 @@ export interface SmtpConfig {
   host: string;
   port: number;
   secure: boolean;
+  requireTLS?: boolean;
   auth?: { user: string; pass: string };
 }
 
@@ -24,14 +25,19 @@ export function emailMethod(env: EmailEnv): "smtp" | "resend" | null {
   return null;
 }
 
-/** 465 = SSL desde el inicio; 587 (u otro) = STARTTLS si el servidor lo ofrece. */
+/**
+ * 465 = SSL desde el inicio; 587 (u otro) = STARTTLS obligatorio: si alguien en la red
+ * quita el STARTTLS, no se envía la contraseña sin cifrar. Solo un servidor local de
+ * pruebas (localhost) puede ir sin cifrado.
+ */
 export function smtpConfig(env: EmailEnv): SmtpConfig | null {
   const host = env.SMTP_HOST?.trim();
   if (!host) return null;
   const port = Number(env.SMTP_PORT) || 465;
   const secure = env.SMTP_SECURE ? env.SMTP_SECURE === "true" : port === 465;
   const user = env.SMTP_USER?.trim();
-  return { host, port, secure, ...(user ? { auth: { user, pass: env.SMTP_PASS ?? "" } } : {}) };
+  const local = host === "localhost" || host === "127.0.0.1";
+  return { host, port, secure, ...(!secure && !local ? { requireTLS: true } : {}), ...(user ? { auth: { user, pass: env.SMTP_PASS ?? "" } } : {}) };
 }
 
 /** Remitente: EMAIL_FROM, o el buzón de SMTP con el nombre PMSE. */

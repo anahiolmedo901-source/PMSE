@@ -15,7 +15,7 @@ describe("cómo se envían los correos", () => {
       secure: true,
       auth: { user: "a@b.com", pass: "x" },
     });
-    expect(smtpConfig({ SMTP_HOST: "smtp.hostinger.com", SMTP_PORT: "587" })).toMatchObject({ port: 587, secure: false });
+    expect(smtpConfig({ SMTP_HOST: "smtp.hostinger.com", SMTP_PORT: "587" })).toMatchObject({ port: 587, secure: false, requireTLS: true });
     expect(smtpConfig({ SMTP_HOST: "localhost", SMTP_PORT: "2525", SMTP_SECURE: "false" })).toEqual({ host: "localhost", port: 2525, secure: false });
     expect(smtpConfig({})).toBeNull();
   });
