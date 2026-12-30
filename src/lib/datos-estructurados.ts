@@ -12,7 +12,7 @@ export function absoluteUrl(path: string): string {
   return new URL(path, `${site.url}/`).toString();
 }
 
-const BUSINESS_ID = `${site.url}/#negocio`;
+export const BUSINESS_ID = `${site.url}/#negocio`;
 
 /** El negocio: nombre, dirección, horario y contacto (para la ficha de Google). */
 export function businessJsonLd(lang: Locale) {

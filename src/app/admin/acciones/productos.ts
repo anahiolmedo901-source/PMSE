@@ -53,6 +53,14 @@ const productSchema = z.object({
   availability: z.enum(["available", "on_order", "sold"]),
   status: z.enum(["draft", "published", "archived"]),
   featured: z.boolean(),
+  show_price: z.boolean(),
+  // Precio de lista en USD; vacío = sin precio (se cotiza).
+  price_public: z
+    .string()
+    .trim()
+    .transform((s) => s.replace(/[$,\s]/g, ""))
+    .pipe(z.string().regex(/^(\d{1,8}(\.\d{1,2})?)?$/))
+    .transform((s) => (s === "" ? null : Number(s))),
   sort_order: z.coerce.number().int().min(0).max(9999),
   name_es: z.string().trim().min(2).max(160),
   name_en: optionalText(160),
@@ -76,7 +84,7 @@ const productSchema = z.object({
   kpi_format_en: kpi,
 });
 
-const TEXT_FIELDS = Object.keys(productSchema.shape).filter((k) => k !== "featured");
+const TEXT_FIELDS = Object.keys(productSchema.shape).filter((k) => k !== "featured" && k !== "show_price");
 
 export type ProductFormResult = ActionResult & { fields?: string[] };
 
@@ -85,7 +93,7 @@ export async function saveProduct(_prev: ProductFormResult | null, form: FormDat
   const ctx = await guardAction(CATALOG_ROLES);
   if (!ctx) return { ok: false, error: t.common.noPermission };
 
-  const raw: Record<string, unknown> = { featured: form.get("featured") === "on" };
+  const raw: Record<string, unknown> = { featured: form.get("featured") === "on", show_price: form.get("show_price") === "on" };
   for (const key of TEXT_FIELDS) raw[key] = String(form.get(key) ?? "");
   const parsed = productSchema.safeParse(raw);
   if (!parsed.success) {
@@ -103,6 +111,9 @@ export async function saveProduct(_prev: ProductFormResult | null, form: FormDat
     status: d.status,
     featured: d.featured,
     sort_order: d.sort_order,
+    price_public: d.price_public,
+    // Sin precio no hay nada que mostrar.
+    show_price: d.show_price && d.price_public !== null,
     name_es: d.name_es,
     name_en: d.name_en,
     summary_es: d.summary_es,

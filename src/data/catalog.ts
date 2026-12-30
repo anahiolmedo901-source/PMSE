@@ -3,6 +3,7 @@ import { maxLifeCategories, maxLifeProducts } from "./catalogo-max-life.ts";
 import { copperheadProducts } from "./catalogo-copperhead.ts";
 import { hathornProducts } from "./catalogo-hathorn.ts";
 import { hotJetProducts } from "./catalogo-hotjet.ts";
+import { gorlitzProducts } from "./catalogo-gorlitz.ts";
 import { pipeHunterProducts } from "./catalogo-pipehunter.ts";
 import { redDawgProducts } from "./catalogo-red-dawg.ts";
 
@@ -24,7 +25,9 @@ export type CategoryId =
   | "herramientas"
   | "varillado"
   | "boquillas"
-  | "accesorios";
+  | "accesorios"
+  | "destapadoras"
+  | "cables";
 
 export type Condition = "new" | "refurbished" | "used";
 
@@ -60,8 +63,30 @@ export interface Product {
     format: Localized;
   };
   images: string[];
+  /** Precio de lista en USD, solo si se publica (ver src/lib/precio.ts). Sin precio = se cotiza. */
+  price?: number | null;
   es: ProductText;
   en: ProductText;
+}
+
+/** Lo que necesita una tarjeta del catálogo (para no mandar al navegador las fichas completas). */
+export type ProductCardData = Pick<Product, "slug" | "sku" | "category" | "condition" | "kpis" | "images" | "price"> & {
+  es: Pick<ProductText, "name" | "summary">;
+  en: Pick<ProductText, "name" | "summary">;
+};
+
+export function toCardData(p: Product): ProductCardData {
+  return {
+    slug: p.slug,
+    sku: p.sku,
+    category: p.category,
+    condition: p.condition,
+    kpis: p.kpis,
+    images: p.images.slice(0, 1),
+    price: p.price ?? null,
+    es: { name: p.es.name, summary: p.es.summary },
+    en: { name: p.en.name, summary: p.en.summary },
+  };
 }
 
 export interface HeroSlide {
@@ -115,6 +140,20 @@ export const categories: Category[] = [
     name: { es: "Mangueras y accesorios para hidrolavado", en: "Jetter Hose & Accessories" },
     image: "sitio/categoria-accesorios.webp",
   },
+  {
+    id: "destapadoras",
+    order: 9,
+    tag: { es: "Categoría 09 · Destapadoras", en: "Category 09 · Drain Machines" },
+    name: { es: "Máquinas destapadoras de drenaje", en: "Drain Cleaning Machines" },
+    image: "sitio/categoria-destapadoras.webp",
+  },
+  {
+    id: "cables",
+    order: 10,
+    tag: { es: "Categoría 10 · Cables", en: "Category 10 · Cables" },
+    name: { es: "Cables, cuchillas y conectores para destapadora", en: "Drain Cables, Cutters & Connectors" },
+    image: "sitio/categoria-cables.webp",
+  },
 ];
 
 /*
@@ -132,6 +171,7 @@ export const products: Product[] = [
   ...redDawgProducts,
   ...copperheadProducts,
   ...maxLifeProducts.map((p) => (FEATURED.has(p.slug) ? { ...p, featured: true } : p)),
+  ...gorlitzProducts,
 ];
 
 export const heroSlides: HeroSlide[] = [

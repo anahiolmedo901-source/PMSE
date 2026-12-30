@@ -50,6 +50,8 @@ export default async function EditProductPage({ params, searchParams }: PageProp
     status: p.status,
     featured: p.featured,
     sort_order: p.sort_order,
+    price_public: p.price_public,
+    show_price: p.show_price,
     name_es: p.name_es,
     name_en: p.name_en ?? "",
     summary_es: p.summary_es ?? "",

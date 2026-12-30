@@ -1,13 +1,14 @@
 import Link from "next/link";
-import type { Product } from "@/data/catalog";
+import type { ProductCardData } from "@/data/catalog";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { AddToQuoteButton } from "./AddToQuoteButton";
+import { PriceTag } from "./PriceTag";
 import { isReferenceImage, Photo } from "./Photo";
 import { localePath } from "@/i18n/rutas";
 
 interface Props {
-  product: Product;
+  product: ProductCardData;
   lang: Locale;
   t: Pick<Dictionary, "catalog" | "condition" | "product" | "quote">;
   headingLevel?: "h2" | "h3";
@@ -50,6 +51,7 @@ export function ProductCard({ product: p, lang, t, headingLevel: Heading = "h3" 
             ))}
           </div>
         )}
+        <PriceTag price={p.price} t={t.product} />
         <div className="grid grid-cols-2 gap-gutter-xs">
           <Link
             href={href}

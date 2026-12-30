@@ -5,14 +5,16 @@ import { AddToQuoteButton } from "@/components/AddToQuoteButton";
 import { Icon } from "@/components/Icon";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductGallery } from "@/components/ProductGallery";
+import { PriceTag } from "@/components/PriceTag";
 import { ProductTabs } from "@/components/ProductTabs";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getProduct, listProductSlugs, listRelatedProducts } from "@/lib/catalog";
+import { getProduct, listProducts, listRelatedProducts } from "@/lib/catalog";
 import { alternatesFor, openGraphFor } from "@/lib/seo";
 import { localePath } from "@/i18n/rutas";
 import { JsonLd } from "@/components/JsonLd";
-import { absoluteUrl, breadcrumbJsonLd } from "@/lib/datos-estructurados";
+import { absoluteUrl, breadcrumbJsonLd, BUSINESS_ID } from "@/lib/datos-estructurados";
+import { calcularPrecio } from "@/lib/precio";
 import type { Locale } from "@/i18n/config";
 import type { Product } from "@/data/catalog";
 
@@ -32,8 +34,15 @@ function metaDescription(product: Product, lang: Locale): string {
  */
 export const instant = false;
 
+/** Piezas con precio publicado (cables, cuchillas, boquillas, herramientas): son cientos y casi no cambian. */
+const PIEZAS = new Set(["cables", "boquillas", "accesorios", "herramientas"]);
+
+/*
+ * En la compilación se generan los equipos; las piezas con precio (cientos) se generan en su primera
+ * visita y desde ahí quedan en caché, para que la compilación en Hostinger no tarde de más.
+ */
 export async function generateStaticParams() {
-  const slugs = await listProductSlugs();
+  const slugs = (await listProducts()).filter((p) => !(p.price != null && PIEZAS.has(p.category))).map((p) => p.slug);
   return locales.flatMap((lang) => slugs.map((slug) => ({ lang, slug })));
 }
 
@@ -69,14 +78,17 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
     { label: t.product.kpiFormat, value: product.kpis.format[lang] },
   ].filter((k) => k.value);
 
-  // Datos estructurados para buscadores (schema.org Product). Sin precio: se cotiza.
+  // Datos estructurados para buscadores (schema.org Product). Con precio publicado lleva la oferta;
+  // sin precio se cotiza y no se declara oferta.
+  const precio = calcularPrecio(product.price);
+  const url = absoluteUrl(localePath(lang, `/catalogo/${slug}`));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: d.name,
     description: d.summary,
     sku: product.sku,
-    url: absoluteUrl(localePath(lang, `/catalogo/${slug}`)),
+    url,
     ...(product.images.length ? { image: product.images.slice(0, 3).map((src) => absoluteUrl(src)) } : {}),
     itemCondition:
       product.condition === "new"
@@ -85,6 +97,17 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
           ? "https://schema.org/RefurbishedCondition"
           : "https://schema.org/UsedCondition",
     // Sin "brand": PMSE vende equipos de otras marcas y no debe figurar como fabricante.
+    ...(precio
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: precio.final.toFixed(2),
+            priceCurrency: "USD",
+            url,
+            seller: { "@id": BUSINESS_ID },
+          },
+        }
+      : {}),
   };
 
   return (
@@ -122,6 +145,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
             </div>
             <h1 className="font-display text-headline-lg-mobile uppercase md:text-headline-lg">{d.name}</h1>
             <p className="font-body text-body-md text-on-surface-variant">{d.summary}</p>
+
+            <PriceTag price={product.price} t={t.product} variant="full" />
 
             {kpis.length > 0 && (
               <dl className="grid grid-cols-2 gap-gutter-sm border-y border-outline-variant py-gutter-md">

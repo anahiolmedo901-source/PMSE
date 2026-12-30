@@ -4,6 +4,7 @@ import { StripeDivider } from "@/components/Brand";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { toCardData } from "@/data/catalog";
 import { listCategories, listProducts } from "@/lib/catalog";
 import { alternatesFor, openGraphFor } from "@/lib/seo";
 
@@ -36,7 +37,7 @@ export default async function CatalogPage({ params }: PageProps<"/[lang]/catalog
         <CatalogBrowser
           lang={lang}
           categories={categories}
-          products={products}
+          products={products.map(toCardData)}
           t={{ catalog: t.catalog, condition: t.condition, product: t.product, quote: t.quote }}
         />
       </div>

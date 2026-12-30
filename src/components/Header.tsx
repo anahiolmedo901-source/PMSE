@@ -7,17 +7,16 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { site, telHref } from "@/lib/site";
-import { Cart, type CartProduct } from "./Cart";
+import { Cart } from "./Cart";
 import { Icon } from "./Icon";
 import { localePath, switchLocale } from "@/i18n/rutas";
 
 interface Props {
   lang: Locale;
   t: Pick<Dictionary, "nav" | "header" | "cart" | "quote">;
-  cartProducts: CartProduct[];
 }
 
-export function Header({ lang, t, cartProducts }: Props) {
+export function Header({ lang, t }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -114,7 +113,7 @@ export function Header({ lang, t, cartProducts }: Props) {
           >
             {site.phoneOffice}
           </a>
-          <Cart lang={lang} products={cartProducts} t={{ cart: t.cart, quote: t.quote }} />
+          <Cart lang={lang} t={{ cart: t.cart, quote: t.quote }} />
         </div>
       </div>
 
