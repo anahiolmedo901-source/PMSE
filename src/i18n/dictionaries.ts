@@ -2,7 +2,7 @@ import type { Locale } from "./config";
 
 const es = {
   meta: {
-    title: "Equipo de drenaje e inspección en Gardena, CA · PMSE",
+    title: "Plumber Municipal Sewer Equipment · Equipo de drenaje en Gardena, CA",
     description:
       "Venta y servicio de equipo de drenaje, limpieza e inspección en Gardena, California. Maquinaria nueva y reacondicionada, partes y taller propio.",
   },
@@ -227,7 +227,7 @@ export type Dictionary = typeof es;
 
 const en: Dictionary = {
   meta: {
-    title: "Sewer Jetting & Inspection Equipment in Gardena, CA · PMSE",
+    title: "Plumber Municipal Sewer Equipment · Sewer Equipment in Gardena, CA",
     description:
       "Sales and service for sewer, cleaning and inspection equipment in Gardena, California. New and refurbished machinery, parts and an in-house shop.",
   },

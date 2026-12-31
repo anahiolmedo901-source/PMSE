@@ -9,7 +9,7 @@ import { PriceTag } from "@/components/PriceTag";
 import { ProductTabs } from "@/components/ProductTabs";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getProduct, listProducts, listRelatedProducts } from "@/lib/catalog";
+import { getProduct, listCategories, listProducts, listRelatedProducts } from "@/lib/catalog";
 import { alternatesFor, openGraphFor } from "@/lib/seo";
 import { localePath } from "@/i18n/rutas";
 import { JsonLd } from "@/components/JsonLd";
@@ -69,7 +69,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
   if (!product) notFound();
   const t = getDictionary(lang);
   const d = product[lang];
-  const related = await listRelatedProducts(product, 3);
+  const [related, categories] = await Promise.all([listRelatedProducts(product, 3), listCategories()]);
+  const category = categories.find((c) => c.id === product.category);
 
   const kpis = [
     { label: t.product.kpiPressure, value: product.kpis.pressure[lang] },
@@ -117,6 +118,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
         data={breadcrumbJsonLd([
           { name: t.nav.home, path: localePath(lang, "") },
           { name: t.nav.catalog, path: localePath(lang, "/catalogo") },
+          ...(category ? [{ name: category.name[lang], path: localePath(lang, `/categorias/${category.id}`) }] : []),
           { name: d.name, path: localePath(lang, `/catalogo/${slug}`) },
         ])}
       />
@@ -126,6 +128,14 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
             <Icon name="arrowBack" className="size-4" />
             {t.product.back}
           </Link>
+          {category && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link href={localePath(lang, `/categorias/${category.id}`)} className="text-primary hover:underline">
+                {category.name[lang]}
+              </Link>
+            </>
+          )}
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="text-on-surface">{d.name}</span>
         </nav>
