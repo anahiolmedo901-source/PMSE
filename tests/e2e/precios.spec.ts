@@ -63,6 +63,24 @@ test.describe("precios", () => {
     await expect(tarjetas.first()).toBeVisible();
   });
 
+  test("el filtro por marca muestra solo esa marca y se combina con la categoría", async ({ page }) => {
+    await page.goto("/es/catalogo");
+    const main = page.locator("main:visible");
+    const estado = main.getByRole("status");
+    const marca = main.getByLabel("Marca", { exact: true });
+    await marca.selectOption({ label: "HotJet USA®" });
+    await expect(estado).toHaveText(/^20 unidades$/);
+    await expect(main.locator("article")).toHaveCount(20);
+
+    await marca.selectOption({ label: "Gorlitz™" });
+    await expect(estado).toContainText("560 unidades · mostrando 1–50");
+    await main.getByRole("group", { name: "Filtrar por categoría" }).getByRole("button", { name: /inspección/i }).first().click();
+    await marca.selectOption({ label: "Copperhead™" });
+    await main.getByRole("button", { name: "Quitar filtros" }).click();
+    await expect(marca).toHaveValue("all");
+    await expect(estado).toContainText("694 unidades");
+  });
+
   test("Gorlitz™ aparece en marcas y en el aviso de marcas", async ({ page }) => {
     await page.goto("/es");
     const marca = page.locator("main:visible").getByRole("link", { name: /Gorlitz/ }).first();
