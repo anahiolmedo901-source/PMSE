@@ -41,12 +41,12 @@ test.describe("precios", () => {
     const tarjetas = main.locator("article");
     const paginas = main.getByRole("navigation", { name: "Páginas del catálogo" });
     await expect(tarjetas).toHaveCount(50);
-    await expect(main.getByRole("status")).toContainText("mostrando 1–50");
+    await expect(main.getByRole("status")).toHaveText(/^Página 1 de \d+ · 1–50 de \d+ productos$/);
     await expect(paginas.getByRole("button", { name: "Anterior" })).toBeDisabled();
     const primera = await tarjetas.first().getByRole("heading").textContent();
 
     await paginas.getByRole("button", { name: "Siguiente" }).click();
-    await expect(main.getByRole("status")).toContainText("mostrando 51–100");
+    await expect(main.getByRole("status")).toHaveText(/^Página 2 de \d+ · 51–100 de/);
     await expect(main.getByRole("status")).toBeInViewport();
     await expect(tarjetas).toHaveCount(50);
     await expect(tarjetas.first().getByRole("heading")).not.toHaveText(primera!);
@@ -54,7 +54,7 @@ test.describe("precios", () => {
     // La última página trae el resto y ya no deja avanzar.
     await paginas.getByRole("listitem").last().getByRole("button").click();
     await expect(paginas.getByRole("button", { name: "Siguiente" })).toBeDisabled();
-    const total = parseInt((await main.getByRole("status").textContent())!, 10);
+    const total = Number((await main.getByRole("status").textContent())!.match(/(\d+) productos/)![1]);
     await expect(tarjetas).toHaveCount(total % 50 || 50);
 
     // Al filtrar se vuelve a la primera página; con pocos resultados no hay páginas.
@@ -69,16 +69,16 @@ test.describe("precios", () => {
     const estado = main.getByRole("status");
     const marca = main.getByLabel("Marca", { exact: true });
     await marca.selectOption({ label: "HotJet USA®" });
-    await expect(estado).toHaveText(/^20 unidades$/);
+    await expect(estado).toHaveText(/^20 productos$/);
     await expect(main.locator("article")).toHaveCount(20);
 
     await marca.selectOption({ label: "Gorlitz™" });
-    await expect(estado).toContainText("560 unidades · mostrando 1–50");
+    await expect(estado).toContainText("Página 1 de 12 · 1–50 de 560 productos");
     await main.getByRole("group", { name: "Filtrar por categoría" }).getByRole("button", { name: /inspección/i }).first().click();
     await marca.selectOption({ label: "Copperhead™" });
     await main.getByRole("button", { name: "Quitar filtros" }).click();
     await expect(marca).toHaveValue("all");
-    await expect(estado).toContainText("694 unidades");
+    await expect(estado).toContainText("694 productos");
   });
 
   test("Gorlitz™ aparece en marcas y en el aviso de marcas", async ({ page }) => {

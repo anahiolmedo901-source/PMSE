@@ -22,8 +22,8 @@ test.describe("idioma", () => {
 test.describe("catálogo y cotización", () => {
   test("filtrar por categoría actualiza la lista y la URL", async ({ page }) => {
     await page.goto("/es/catalogo");
-    const count = page.getByRole("status").filter({ hasText: /unidad/ });
-    await expect(count).toHaveText(/^\d+ unidades · mostrando 1–50$/);
+    const count = page.getByRole("status").filter({ hasText: /producto/ });
+    await expect(count).toHaveText(/^Página 1 de \d+ · 1–50 de \d+ productos$/);
     const total = await count.textContent();
     const filters = page.getByRole("group", { name: "Filtrar por categoría" });
     await filters.getByRole("button").nth(1).click();
