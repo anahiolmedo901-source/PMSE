@@ -193,6 +193,28 @@ test.describe("servicios", () => {
     await expect(page.locator('footer:visible a[href="/es/servicios"]')).toHaveCount(1);
     await expect(page.locator('header a[href="/es/servicios"]').first()).toBeAttached();
   });
+
+  for (const [lang, path] of [["es", "/es/servicios"], ["en", "/en/services"]]) {
+    test(`el video del taller se ofrece en su idioma y no se descarga solo (${lang})`, async ({ page, request }) => {
+      const pedidos: string[] = [];
+      page.on("request", (r) => r.url().endsWith(".mp4") && pedidos.push(r.url()));
+      await page.goto(path);
+      const video = page.locator("#trabajos video");
+      await video.scrollIntoViewIfNeeded();
+      await expect(video).toHaveAttribute("controls", "");
+      await page.waitForLoadState("networkidle");
+      expect(pedidos).toEqual([]);
+
+      const src = await video.locator("source").getAttribute("src");
+      expect(src).toBe(`/brand/trabajos/taller-${lang}.mp4`);
+      // Safari solo reproduce si el servidor entrega el archivo por partes.
+      const parte = await request.get(src!, { headers: { Range: "bytes=0-99" } });
+      expect(parte.status()).toBe(206);
+      expect(parte.headers()["content-type"]).toBe("video/mp4");
+      const poster = await request.get((await video.getAttribute("poster"))!);
+      expect(poster.status()).toBe(200);
+    });
+  }
 });
 
 test.describe("imágenes de referencia", () => {
