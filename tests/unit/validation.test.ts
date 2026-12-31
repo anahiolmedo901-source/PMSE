@@ -37,6 +37,21 @@ describe("quoteRequestSchema", () => {
   });
 });
 
+describe("empresa en la cotización", () => {
+  it("un particular puede dejarla vacía y se guarda como tal, en su idioma", () => {
+    const particular = { ...quote, clientType: "homeowner", company: "" };
+    expect(quoteRequestSchema.parse(particular).company).toBe("Particular");
+    expect(quoteRequestSchema.parse({ ...particular, locale: "en" }).company).toBe("Homeowner");
+    expect(quoteRequestSchema.parse({ ...particular, company: "Rancho Sol" }).company).toBe("Rancho Sol");
+  });
+
+  it("para los demás clientes sigue siendo obligatoria", () => {
+    const r = quoteRequestSchema.safeParse({ ...quote, company: " " });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues.map((i) => i.path[0])).toEqual(["company"]);
+  });
+});
+
 describe("contactMessageSchema", () => {
   it("usa español si no llega el idioma", () => {
     const r = contactMessageSchema.parse({ name: "Luis", email: "luis@example.com", message: "Hola, ¿tienen partes?" });

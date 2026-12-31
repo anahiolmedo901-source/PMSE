@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { openCart } from "@/lib/cart-events";
 import { useCart } from "./Cart";
@@ -9,7 +10,7 @@ interface Props {
   t: Pick<Dictionary, "cart">;
 }
 
-/** Nombre accesible = texto visible + unidad («Carrito 2 equipos»), igual que el botón del encabezado. */
+/** Nombre accesible = texto visible + unidad («Mi cotización 2 equipos»), igual que el botón del encabezado. */
 function Count({ count, t, className }: { count: number; t: Props["t"]; className: string }) {
   return (
     <span className={className}>
@@ -19,7 +20,7 @@ function Count({ count, t, className }: { count: number; t: Props["t"]; classNam
   );
 }
 
-/** Botón «Carrito» de la barra fija inferior en celular. */
+/** Botón «Mi cotización» de la barra fija inferior en celular. */
 export function CartBarButton({ t }: Props) {
   const { count } = useCart();
   return (
@@ -40,10 +41,14 @@ export function CartBarButton({ t }: Props) {
   );
 }
 
-/** Botón redondo flotante en computadora; solo aparece cuando el carrito tiene equipos. */
+/**
+ * Botón redondo flotante en computadora; solo aparece cuando la lista tiene equipos.
+ * En la página de cotización no hace falta (la lista está a la vista) y taparía «Enviar solicitud».
+ */
 export function CartFloatingButton({ t }: Props) {
   const { count } = useCart();
-  if (count === 0) return null;
+  const pathname = usePathname();
+  if (count === 0 || /^\/(es\/cotizacion|en\/quote)$/.test(pathname)) return null;
   return (
     <button
       type="button"

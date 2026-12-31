@@ -168,12 +168,16 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/catalog
               ]}
             />
 
-            <AddToQuoteButton
-              slug={product.slug}
-              label={t.product.addQuote}
-              inQuoteLabel={t.product.inQuote}
-              variant="full"
-            />
+            <div className="flex flex-col gap-2">
+              <AddToQuoteButton
+                slug={product.slug}
+                name={d.name}
+                label={t.product.addQuote}
+                inQuoteLabel={t.product.inQuote}
+                variant="full"
+              />
+              <p className="text-center font-body text-label-sm text-on-surface-variant">{t.quote.noPayment}</p>
+            </div>
           </div>
         </div>
 

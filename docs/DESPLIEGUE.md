@@ -18,7 +18,7 @@
    npm run lanzamiento:verificar -- .env.produccion --en-linea  # además, el sitio publicado
    ```
 
-10. Prueba real: enviar una cotización desde el carrito, confirmar que llega el aviso a
+10. Prueba real: enviar una cotización desde «Mi cotización», confirmar que llega el aviso a
     administradores y gerentes y la confirmación al cliente; marcarla como «Perdida».
 11. Google Search Console: verificar el dominio y enviar el sitemap (paso 4.6).
 12. Hacer la primera copia de seguridad: `npm run respaldo`.

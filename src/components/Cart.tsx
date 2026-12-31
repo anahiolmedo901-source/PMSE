@@ -8,6 +8,7 @@ import { CART_OPEN_EVENT } from "@/lib/cart-events";
 import { quoteStore } from "@/lib/quote-store";
 import { Icon } from "./Icon";
 import { Photo } from "./Photo";
+import { LinePrice, QuoteTotal } from "./QuoteTotal";
 import { useQuoteItems } from "./useQuote";
 import { localePath } from "@/i18n/rutas";
 
@@ -16,6 +17,8 @@ export interface CartProduct {
   slug: string;
   sku: string;
   image: string | null;
+  /** Precio de lista público en USD; null = se cotiza. */
+  price: number | null;
   name: Localized;
 }
 
@@ -34,7 +37,7 @@ const listeners = new Set<() => void>();
 
 function loadCartProducts() {
   if (cartProducts || loading) return;
-  loading = fetch("/api/carrito")
+  loading = fetch("/api/carrito?v=2")
     .then((r) => (r.ok ? (r.json() as Promise<CartProduct[]>) : Promise.reject(new Error(String(r.status)))))
     .then((list) => {
       cartProducts = list;
@@ -115,8 +118,8 @@ export function Cart({ lang, t }: Props) {
         className="relative inline-flex items-center gap-2 rounded bg-secondary px-3 py-1.5 font-body text-label-sm uppercase tracking-wider text-on-secondary transition-colors duration-150 hover:bg-secondary-hover md:px-4 md:py-2.5"
       >
         <Icon name="cart" className="size-5" />
-        {/* Nombre accesible = texto visible + unidad: «Carrito 2 equipos». */}
-        <span className="sr-only sm:not-sr-only">{t.cart.button}</span>
+        {/* Nombre accesible = texto visible + unidad: «Mi cotización 2 equipos». */}
+        <span className="sr-only sm:not-sr-only md:sr-only lg:not-sr-only">{t.cart.button}</span>
         <span className="min-w-5 rounded-sm bg-pure-black px-1.5 text-center font-mono text-mono-md tabular-nums text-secondary">
           {count}
           <span className="sr-only"> {count === 1 ? t.cart.unit : t.cart.units}</span>
@@ -164,6 +167,7 @@ export function Cart({ lang, t }: Props) {
                         {product.name[lang]}
                       </Link>
                       <span className="font-mono text-mono-md text-on-surface-variant">{product.sku}</span>
+                      <LinePrice price={product.price} qty={qty} t={t} />
                       <div className="flex items-center justify-between gap-2">
                         <div className="inline-flex items-center rounded border border-outline" role="group" aria-label={`${t.quote.quantity}: ${product.name[lang]}`}>
                           <button type="button" onClick={() => quoteStore.setQty(slug, qty - 1)} aria-label={t.quote.decrease} className="p-1.5 hover:text-primary">
@@ -190,6 +194,7 @@ export function Cart({ lang, t }: Props) {
             )}
 
             <div className="flex flex-col gap-gutter-sm border-t border-outline-variant p-gutter-md">
+              <QuoteTotal items={known.map((k) => ({ price: k.product.price, qty: k.qty }))} t={t} />
               {known.length > 0 && <p className="font-body text-label-sm text-on-surface-variant">{t.cart.note}</p>}
               <Link
                 href={localePath(lang, `/cotizacion`)}

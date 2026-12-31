@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, JetBrains_Mono, Poppins } from "next/font/google";
 import { notFound } from "next/navigation";
+import { AddedNotice } from "@/components/AddedNotice";
 import { FloatingActions } from "@/components/FloatingActions";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -54,6 +55,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </div>
         <Footer lang={lang} t={t} />
         <FloatingActions t={{ floating: t.floating, cart: t.cart }} />
+        <AddedNotice lang={lang} t={{ cart: t.cart }} />
       </body>
     </html>
   );

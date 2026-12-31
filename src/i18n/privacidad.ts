@@ -44,7 +44,7 @@ const es: PrivacyText = {
       items: [
         "Dirección IP: la usamos por poco tiempo para limitar envíos repetidos y proteger los formularios del abuso. No la guardamos con tu solicitud.",
         "Verificación contra robots: los formularios pueden usar Cloudflare Turnstile, que analiza datos técnicos del navegador para confirmar que quien envía es una persona. Cloudflare los trata según su propia política de privacidad.",
-        "Carrito: la lista de equipos que agregas se guarda solo en tu navegador (almacenamiento local) y no se nos envía hasta que pides la cotización. Puedes borrarla vaciando el carrito o los datos del sitio en tu navegador.",
+        "Mi cotización: la lista de equipos que agregas se guarda solo en tu navegador (almacenamiento local) y no se nos envía hasta que pides la cotización. Puedes borrarla vaciando esa lista o los datos del sitio en tu navegador.",
         "Registros del servidor: nuestro proveedor de alojamiento puede registrar datos técnicos de cada visita (dirección IP, navegador, página y hora) para operar y proteger el sitio.",
       ],
       after: [
@@ -139,7 +139,7 @@ const en: PrivacyText = {
       items: [
         "IP address: used briefly to limit repeated submissions and protect the forms from abuse. It is not stored with your request.",
         "Bot check: the forms may use Cloudflare Turnstile, which looks at technical browser data to confirm a person is submitting. Cloudflare handles that data under its own privacy policy.",
-        "Cart: the equipment list you build is stored only in your browser (local storage) and is not sent to us until you request a quote. You can clear it by emptying the cart or clearing the site data in your browser.",
+        "My quote: the equipment list you build is stored only in your browser (local storage) and is not sent to us until you request a quote. You can clear it by emptying that list or clearing the site data in your browser.",
         "Server logs: our hosting provider may log technical data for each visit (IP address, browser, page and time) to run and protect the site.",
       ],
       after: [

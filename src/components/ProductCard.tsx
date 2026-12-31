@@ -52,15 +52,15 @@ export function ProductCard({ product: p, lang, t, headingLevel: Heading = "h3" 
           </div>
         )}
         <PriceTag price={p.price} t={t.product} />
-        <div className="grid grid-cols-2 gap-gutter-xs">
+        <div className="grid grid-cols-[2fr_3fr] gap-gutter-xs">
           <Link
             href={href}
             aria-label={`${t.catalog.viewSpecs}: ${d.name}`}
-            className="rounded border border-outline py-2.5 text-center font-body text-label-sm uppercase text-on-surface transition-colors duration-150 hover:border-primary"
+            className="flex items-center justify-center rounded border border-outline py-2.5 text-center font-body text-label-sm uppercase text-on-surface transition-colors duration-150 hover:border-primary"
           >
             {t.catalog.viewSpecs}
           </Link>
-          <AddToQuoteButton slug={p.slug} label={t.catalog.addShort} />
+          <AddToQuoteButton slug={p.slug} name={d.name} label={t.catalog.addShort} />
         </div>
       </div>
     </article>

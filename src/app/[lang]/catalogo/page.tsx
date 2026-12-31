@@ -34,6 +34,7 @@ export default async function CatalogPage({ params }: PageProps<"/[lang]/catalog
           <span className="font-body text-label-sm uppercase text-primary">{t.catalog.kicker}</span>
           <h1 className="font-display text-headline-lg-mobile uppercase md:text-display-md">{t.catalog.title}</h1>
           <StripeDivider />
+          <p className="mt-1 max-w-3xl font-body text-body-md text-on-surface-variant md:text-body-lg">{t.catalog.howTo}</p>
         </div>
         <CatalogBrowser
           lang={lang}

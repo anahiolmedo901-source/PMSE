@@ -28,7 +28,17 @@ export default async function QuotePage({ params }: PageProps<"/[lang]/cotizacio
           <h1 className="font-display text-headline-lg-mobile uppercase md:text-display-md">{t.quote.title}</h1>
           <StripeDivider />
         </div>
-        <QuoteView lang={lang} products={products} t={{ quote: t.quote, product: t.product }} />
+        <ol className="grid gap-gutter-sm sm:grid-cols-3">
+          {t.quote.steps.map((step, i) => (
+            <li key={step} className="flex items-center gap-3 font-body text-body-md">
+              <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-mono-md text-on-primary">
+                {i + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+        <QuoteView lang={lang} products={products} t={{ quote: t.quote, product: t.product, cart: t.cart }} />
       </div>
     </main>
   );
