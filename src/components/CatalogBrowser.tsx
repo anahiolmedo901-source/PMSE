@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Category, Condition, ProductCardData } from "@/data/catalog";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -25,8 +25,19 @@ const getHash = () => {
 };
 const getServerHash = () => "";
 
-/** Tarjetas por tanda: el catálogo tiene cientos de productos y no conviene pintarlos todos de golpe. */
-const PAGE = 24;
+/** Productos por página: el catálogo tiene cientos y no conviene pintarlos todos de golpe. */
+const PER_PAGE = 50;
+
+/** Números a mostrar: primera, última y las vecinas de la actual; null es un salto («…»). */
+function pageNumbers(current: number, total: number): (number | null)[] {
+  const near = Array.from({ length: total }, (_, i) => i + 1).filter(
+    (n) => n === 1 || n === total || Math.abs(n - current) <= 1,
+  );
+  return near.flatMap((n, i) => (i > 0 && n - near[i - 1] > 1 ? [null, n] : [n]));
+}
+
+const pageButton =
+  "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded border px-3 font-body text-label-sm uppercase transition-colors duration-150";
 
 interface Props {
   lang: Locale;
@@ -40,13 +51,14 @@ export function CatalogBrowser({ lang, categories, products, t }: Props) {
   const category = categories.some((c) => c.id === hash) ? hash : "all";
   const [condition, setCondition] = useState<"all" | Condition>("all");
   const [query, setQuery] = useState("");
-  const [limit, setLimit] = useState(PAGE);
-  // Al cambiar un filtro se vuelve a la primera tanda.
+  const [page, setPage] = useState(1);
+  const resultsRef = useRef<HTMLParagraphElement>(null);
+  // Al cambiar un filtro se vuelve a la primera página.
   const filterKey = `${category}|${condition}|${query}`;
   const [lastKey, setLastKey] = useState(filterKey);
   if (lastKey !== filterKey) {
     setLastKey(filterKey);
-    setLimit(PAGE);
+    setPage(1);
   }
 
   const setCategory = (id: string) => {
@@ -79,6 +91,18 @@ export function CatalogBrowser({ lang, categories, products, t }: Props) {
       return true;
     });
   }, [products, category, condition, query, lang]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const current = Math.min(page, pageCount);
+  const start = (current - 1) * PER_PAGE;
+  const end = Math.min(start + PER_PAGE, filtered.length);
+
+  // Al cambiar de página se vuelve al inicio de la lista (también con lector de pantalla).
+  const goToPage = (n: number) => {
+    setPage(n);
+    resultsRef.current?.focus({ preventScroll: true });
+    resultsRef.current?.scrollIntoView();
+  };
 
   const pills = [{ id: "all", label: t.catalog.all }, ...categories.map((c) => ({ id: c.id, label: c.name[lang] }))];
   const hasFilters = category !== "all" || condition !== "all" || query !== "";
@@ -140,26 +164,65 @@ export function CatalogBrowser({ lang, categories, products, t }: Props) {
         </div>
       </div>
 
-      <p role="status" className="font-mono text-mono-md tabular-nums text-on-surface-variant">
+      <p ref={resultsRef} role="status" tabIndex={-1} className="scroll-mt-24 font-mono text-mono-md tabular-nums text-on-surface-variant">
         {filtered.length} {filtered.length === 1 ? t.catalog.unit : t.catalog.units}
+        {pageCount > 1 && ` · ${t.catalog.showing} ${start + 1}–${end}`}
       </p>
 
       {filtered.length > 0 ? (
         <div className="grid items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.slice(0, limit).map((p) => (
+          {filtered.slice(start, end).map((p) => (
             <ProductCard key={p.slug} product={p} lang={lang} t={t} headingLevel="h2" />
           ))}
         </div>
       ) : null}
 
-      {filtered.length > limit && (
-        <button
-          type="button"
-          onClick={() => setLimit((n) => n + PAGE)}
-          className="mx-auto rounded border border-outline bg-surface px-6 py-3 font-body text-label-sm uppercase tracking-wider text-on-surface transition-colors duration-150 hover:border-primary"
-        >
-          {t.catalog.showMore} ({filtered.length - limit})
-        </button>
+      {pageCount > 1 && (
+        <nav aria-label={t.catalog.pages} className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => goToPage(current - 1)}
+            disabled={current === 1}
+            className={`${pageButton} border-outline bg-surface text-on-surface hover:border-primary disabled:pointer-events-none disabled:opacity-40`}
+          >
+            <Icon name="arrowForward" className="size-4 rotate-180" />
+            {t.catalog.prevPage}
+          </button>
+          <ul className="order-first flex w-full items-center justify-center gap-1 sm:order-none sm:w-auto sm:gap-2">
+            {pageNumbers(current, pageCount).map((n, i) =>
+              n === null ? (
+                <li key={`salto-${i}`} aria-hidden="true" className="text-on-surface-variant">
+                  …
+                </li>
+              ) : (
+                <li key={n}>
+                  <button
+                    type="button"
+                    onClick={() => goToPage(n)}
+                    aria-label={`${t.catalog.page} ${n}`}
+                    aria-current={n === current ? "page" : undefined}
+                    className={`${pageButton} tabular-nums ${
+                      n === current
+                        ? "border-primary bg-primary text-on-primary"
+                        : "border-outline bg-surface text-on-surface hover:border-primary"
+                    }`}
+                  >
+                    {n}
+                  </button>
+                </li>
+              ),
+            )}
+          </ul>
+          <button
+            type="button"
+            onClick={() => goToPage(current + 1)}
+            disabled={current === pageCount}
+            className={`${pageButton} border-outline bg-surface text-on-surface hover:border-primary disabled:pointer-events-none disabled:opacity-40`}
+          >
+            {t.catalog.nextPage}
+            <Icon name="arrowForward" className="size-4" />
+          </button>
+        </nav>
       )}
 
       {filtered.length === 0 && (
