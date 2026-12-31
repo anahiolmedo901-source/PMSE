@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const productLinks = (html: string, base: string) =>
-  new Set([...html.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/<a\b[^>]*href="([^"#?]+)"/g)].map((m) => m[1]).filter((h) => h.startsWith(base) && !/\/(pagina|page)\//.test(h)));
+  new Set([...html.matchAll(/<a\b[^>]*href="([^"#?]+)"/g)].map((m) => m[1]).filter((h) => h.startsWith(base) && !/\/(pagina|page)\//.test(h)));
 
 test.describe("páginas de marca y categoría", () => {
   for (const [first, word] of [
