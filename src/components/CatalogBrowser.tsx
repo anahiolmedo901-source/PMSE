@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
-import type { Category, Condition, Product } from "@/data/catalog";
+import type { Category, Condition, ProductCardData } from "@/data/catalog";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Icon } from "./Icon";
@@ -25,10 +25,13 @@ const getHash = () => {
 };
 const getServerHash = () => "";
 
+/** Tarjetas por tanda: el catálogo tiene cientos de productos y no conviene pintarlos todos de golpe. */
+const PAGE = 24;
+
 interface Props {
   lang: Locale;
   categories: Category[];
-  products: Product[];
+  products: ProductCardData[];
   t: Pick<Dictionary, "catalog" | "condition" | "product" | "quote">;
 }
 
@@ -37,6 +40,14 @@ export function CatalogBrowser({ lang, categories, products, t }: Props) {
   const category = categories.some((c) => c.id === hash) ? hash : "all";
   const [condition, setCondition] = useState<"all" | Condition>("all");
   const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(PAGE);
+  // Al cambiar un filtro se vuelve a la primera tanda.
+  const filterKey = `${category}|${condition}|${query}`;
+  const [lastKey, setLastKey] = useState(filterKey);
+  if (lastKey !== filterKey) {
+    setLastKey(filterKey);
+    setLimit(PAGE);
+  }
 
   const setCategory = (id: string) => {
     const url = id === "all" ? window.location.pathname : `#${encodeURIComponent(id)}`;
@@ -135,11 +146,23 @@ export function CatalogBrowser({ lang, categories, products, t }: Props) {
 
       {filtered.length > 0 ? (
         <div className="grid items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((p) => (
+          {filtered.slice(0, limit).map((p) => (
             <ProductCard key={p.slug} product={p} lang={lang} t={t} headingLevel="h2" />
           ))}
         </div>
-      ) : (
+      ) : null}
+
+      {filtered.length > limit && (
+        <button
+          type="button"
+          onClick={() => setLimit((n) => n + PAGE)}
+          className="mx-auto rounded border border-outline bg-surface px-6 py-3 font-body text-label-sm uppercase tracking-wider text-on-surface transition-colors duration-150 hover:border-primary"
+        >
+          {t.catalog.showMore} ({filtered.length - limit})
+        </button>
+      )}
+
+      {filtered.length === 0 && (
         <div className="flex flex-col items-start gap-gutter-sm rounded border border-outline-variant bg-surface p-gutter-lg">
           <p className="font-body text-body-lg text-on-surface-variant">{t.catalog.empty}</p>
           {hasFilters && (

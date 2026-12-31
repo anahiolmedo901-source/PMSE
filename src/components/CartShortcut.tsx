@@ -2,11 +2,10 @@
 
 import type { Dictionary } from "@/i18n/dictionaries";
 import { openCart } from "@/lib/cart-events";
-import { type CartProduct, useCart } from "./Cart";
+import { useCart } from "./Cart";
 import { Icon } from "./Icon";
 
 interface Props {
-  products: CartProduct[];
   t: Pick<Dictionary, "cart">;
 }
 
@@ -21,8 +20,8 @@ function Count({ count, t, className }: { count: number; t: Props["t"]; classNam
 }
 
 /** Botón «Carrito» de la barra fija inferior en celular. */
-export function CartBarButton({ products, t }: Props) {
-  const { count } = useCart(products);
+export function CartBarButton({ t }: Props) {
+  const { count } = useCart();
   return (
     <button
       type="button"
@@ -42,8 +41,8 @@ export function CartBarButton({ products, t }: Props) {
 }
 
 /** Botón redondo flotante en computadora; solo aparece cuando el carrito tiene equipos. */
-export function CartFloatingButton({ products, t }: Props) {
-  const { count } = useCart(products);
+export function CartFloatingButton({ t }: Props) {
+  const { count } = useCart();
   if (count === 0) return null;
   return (
     <button

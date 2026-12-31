@@ -4,10 +4,8 @@ import { notFound } from "next/navigation";
 import { FloatingActions } from "@/components/FloatingActions";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import type { CartProduct } from "@/components/Cart";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { listProducts } from "@/lib/catalog";
 import { openGraphFor } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "../globals.css";
@@ -40,12 +38,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
-  const cartProducts: CartProduct[] = (await listProducts()).map((p) => ({
-    slug: p.slug,
-    sku: p.sku,
-    image: p.images[0] ?? null,
-    name: { es: p.es.name, en: p.en.name },
-  }));
 
   return (
     <html lang={lang} className={`${barlow.variable} ${poppins.variable} ${jetbrains.variable}`}>
@@ -56,12 +48,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         >
           {lang === "es" ? "Saltar al contenido" : "Skip to content"}
         </a>
-        <Header lang={lang} t={{ nav: t.nav, header: t.header, cart: t.cart, quote: t.quote }} cartProducts={cartProducts} />
+        <Header lang={lang} t={{ nav: t.nav, header: t.header, cart: t.cart, quote: t.quote }} />
         <div id="contenido" className="flex flex-1 flex-col">
           {children}
         </div>
         <Footer lang={lang} t={t} />
-        <FloatingActions t={{ floating: t.floating, cart: t.cart }} cartProducts={cartProducts} />
+        <FloatingActions t={{ floating: t.floating, cart: t.cart }} />
       </body>
     </html>
   );

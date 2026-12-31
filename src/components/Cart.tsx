@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { Locale, Localized } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { CART_OPEN_EVENT } from "@/lib/cart-events";
@@ -21,27 +21,63 @@ export interface CartProduct {
 
 interface Props {
   lang: Locale;
-  products: CartProduct[];
   t: Pick<Dictionary, "cart" | "quote">;
 }
 
+/*
+ * Nombres y fotos de los equipos: se piden a /api/carrito una sola vez, y solo si el carrito
+ * tiene algo. Así las páginas no cargan el catálogo entero (cientos de productos) para nada.
+ */
+let cartProducts: CartProduct[] | null = null;
+let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+function loadCartProducts() {
+  if (cartProducts || loading) return;
+  loading = fetch("/api/carrito")
+    .then((r) => (r.ok ? (r.json() as Promise<CartProduct[]>) : Promise.reject(new Error(String(r.status)))))
+    .then((list) => {
+      cartProducts = list;
+      listeners.forEach((l) => l());
+    })
+    // Si falla (sin conexión), se vuelve a intentar la próxima vez; mientras, se cuenta lo guardado.
+    .catch(() => undefined)
+    .finally(() => {
+      loading = null;
+    });
+}
+
+function subscribeCartProducts(callback: () => void) {
+  listeners.add(callback);
+  return () => listeners.delete(callback);
+}
+
 /** Equipos del carrito que siguen publicados y la cantidad total. */
-export function useCart(products: CartProduct[]) {
+export function useCart() {
   const items = useQuoteItems();
+  const products = useSyncExternalStore(subscribeCartProducts, () => cartProducts, () => null);
+  const wanted = items.length > 0;
+  useEffect(() => {
+    if (wanted) loadCartProducts();
+  }, [wanted]);
+  if (!products) {
+    // Todavía sin la lista: el número sale de lo guardado; la lista se muestra al llegar.
+    return { known: [], count: items.reduce((sum, i) => sum + i.qty, 0), pending: wanted };
+  }
   const known = items.flatMap((item) => {
     const product = products.find((p) => p.slug === item.slug);
     return product ? [{ ...item, product }] : [];
   });
-  return { known, count: known.reduce((sum, i) => sum + i.qty, 0) };
+  return { known, count: known.reduce((sum, i) => sum + i.qty, 0), pending: false };
 }
 
 /** Botón del carrito en el encabezado y panel lateral con los equipos elegidos. */
-export function Cart({ lang, products, t }: Props) {
+export function Cart({ lang, t }: Props) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
-  const { known, count } = useCart(products);
+  const { known, count, pending } = useCart();
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -105,7 +141,9 @@ export function Cart({ lang, products, t }: Props) {
               </button>
             </div>
 
-            {known.length === 0 ? (
+            {pending ? (
+              <p role="status" className="flex-1 p-gutter-md font-body text-body-lg text-on-surface-variant">{t.cart.loading}</p>
+            ) : known.length === 0 ? (
               <div className="flex flex-1 flex-col items-start gap-gutter-sm p-gutter-md">
                 <p className="font-body text-body-lg text-on-surface-variant">{t.cart.empty}</p>
                 <Link href={localePath(lang, `/catalogo`)} onClick={() => setOpen(false)} className="font-body text-label-lg uppercase text-primary underline-offset-4 hover:underline">

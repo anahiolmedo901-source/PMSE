@@ -4,6 +4,7 @@ import { StripeDivider } from "@/components/Brand";
 import { QuoteView } from "@/components/QuoteView";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { toCardData } from "@/data/catalog";
 import { listProducts } from "@/lib/catalog";
 import { localePath } from "@/i18n/rutas";
 
@@ -17,7 +18,7 @@ export default async function QuotePage({ params }: PageProps<"/[lang]/cotizacio
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
-  const products = (await listProducts()).map(({ slug, sku, images, kpis, es, en }) => ({ slug, sku, images, kpis, es, en }));
+  const products = (await listProducts()).map(toCardData);
 
   return (
     <main className="flex-1 bg-surface-container-low py-gutter-lg md:py-gutter-xl">

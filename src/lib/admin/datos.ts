@@ -298,6 +298,8 @@ export async function getProductAdmin(id: string) {
     status: p.status as "draft" | "published" | "archived",
     featured: Boolean(p.featured),
     sort_order: p.sort_order as number,
+    price_public: p.price_public == null ? null : Number(p.price_public),
+    show_price: Boolean(p.show_price),
     name_es: p.name_es as string,
     name_en: p.name_en as string | null,
     summary_es: p.summary_es as string | null,
@@ -324,6 +326,8 @@ export interface ProductRow {
   status: string;
   featured: boolean;
   sort_order: number;
+  price_public: number | null;
+  show_price: boolean;
   name_es: string;
   name_en: string | null;
   summary_es: string | null;

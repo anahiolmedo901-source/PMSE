@@ -25,6 +25,8 @@ export default async function NewProductPage() {
     status: "draft",
     featured: false,
     sort_order: 100,
+    price_public: null,
+    show_price: false,
     name_es: "",
     name_en: "",
     summary_es: "",

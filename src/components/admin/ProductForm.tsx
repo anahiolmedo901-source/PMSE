@@ -16,6 +16,8 @@ export interface ProductFormValues {
   status: "draft" | "published" | "archived";
   featured: boolean;
   sort_order: number;
+  price_public: number | null;
+  show_price: boolean;
   name_es: string;
   name_en: string;
   summary_es: string;
@@ -131,6 +133,12 @@ export function ProductForm({ values, categories, t, savedNotice }: ProductFormP
         <label className="flex items-center gap-2 self-end pb-2 font-body text-body-md">
           <input type="checkbox" name="featured" defaultChecked={values.featured} className="size-4 accent-primary" />
           {t.prod.featured}
+        </label>
+        {field("price_public", t.prod.price,
+          <input id="f-price_public" name="price_public" inputMode="decimal" defaultValue={values.price_public ?? ""} placeholder="0.00" aria-invalid={invalid("price_public")} className={`${inputClass} font-mono`} />, t.prod.priceHelp)}
+        <label className="flex items-center gap-2 self-end pb-2 font-body text-body-md sm:col-span-3">
+          <input type="checkbox" name="show_price" defaultChecked={values.show_price} className="size-4 accent-primary" />
+          {t.prod.showPrice}
         </label>
       </fieldset>
 

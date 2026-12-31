@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Product } from "@/data/catalog";
+import type { ProductCardData } from "@/data/catalog";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { quoteStore } from "@/lib/quote-store";
@@ -17,7 +17,7 @@ import { localePath } from "@/i18n/rutas";
 
 interface Props {
   lang: Locale;
-  products: Pick<Product, "slug" | "sku" | "images" | "kpis" | "es" | "en">[];
+  products: ProductCardData[];
   t: Pick<Dictionary, "quote" | "product">;
 }
 

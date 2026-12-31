@@ -43,6 +43,8 @@ interface ProductRow {
   apps_en: string[];
   incl_es: string[];
   incl_en: string[];
+  /** Solo MySQL: precio de lista ya filtrado por show_price. */
+  price_public?: number | null;
   product_images: { path: string; sort_order: number }[];
 }
 
@@ -62,6 +64,7 @@ function toProduct(row: ProductRow): Product {
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((img) => storageUrl(img.path))
       .filter((url): url is string => url !== null),
+    price: row.price_public ?? null,
     es: {
       name: row.name_es,
       summary: row.summary_es ?? "",

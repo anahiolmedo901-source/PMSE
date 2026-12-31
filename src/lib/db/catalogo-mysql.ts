@@ -27,7 +27,7 @@ const PUBLISHED = "status = 'published' AND deleted_at IS NULL";
 export async function mysqlProducts() {
   const products = await query<RowDataPacket>(
     `SELECT id, slug, sku, category_id, \`condition\`, featured, kpis, name_es, name_en, summary_es, summary_en,
-            description_es, description_en, specs_es, specs_en, apps_es, apps_en, incl_es, incl_en
+            description_es, description_en, specs_es, specs_en, apps_es, apps_en, incl_es, incl_en, price_public, show_price
        FROM products WHERE ${PUBLISHED} ORDER BY sort_order, slug`,
   );
   if (products.length === 0) return [];
@@ -60,6 +60,8 @@ export async function mysqlProducts() {
     apps_en: json<string[]>(p.apps_en, []),
     incl_es: json<string[]>(p.incl_es, []),
     incl_en: json<string[]>(p.incl_en, []),
+    // El precio solo sale si el panel lo marcó para mostrarse.
+    price_public: p.show_price && p.price_public != null ? Number(p.price_public) : null,
     product_images: byProduct.get(p.id) ?? [],
   }));
 }
