@@ -6,6 +6,7 @@ import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { toCardData } from "@/data/catalog";
 import { listCategories, listProducts } from "@/lib/catalog";
+import { marcaDe } from "@/lib/marca";
 import { alternatesFor, openGraphFor } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/catalogo">): Promise<Metadata> {
@@ -37,7 +38,8 @@ export default async function CatalogPage({ params }: PageProps<"/[lang]/catalog
         <CatalogBrowser
           lang={lang}
           categories={categories}
-          products={products.map(toCardData)}
+          products={products.map((p) => ({ ...toCardData(p), brand: marcaDe(p, t.brands.items) }))}
+          brands={t.brands.items.map(({ id, name }) => ({ id, name }))}
           t={{ catalog: t.catalog, condition: t.condition, product: t.product, quote: t.quote }}
         />
       </div>
