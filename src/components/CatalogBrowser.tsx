@@ -190,8 +190,9 @@ export function CatalogBrowser({ lang, categories, products, brands, t }: Props)
       </div>
 
       <p ref={resultsRef} role="status" tabIndex={-1} className="scroll-mt-24 font-mono text-mono-md tabular-nums text-on-surface-variant">
-        {filtered.length} {filtered.length === 1 ? t.catalog.unit : t.catalog.units}
-        {pageCount > 1 && ` · ${t.catalog.showing} ${start + 1}–${end}`}
+        {pageCount > 1
+          ? `${t.catalog.page} ${current} ${t.catalog.of} ${pageCount} · ${start + 1}–${end} ${t.catalog.of} ${filtered.length} ${t.catalog.units}`
+          : `${filtered.length} ${filtered.length === 1 ? t.catalog.unit : t.catalog.units}`}
       </p>
 
       {filtered.length > 0 ? (
