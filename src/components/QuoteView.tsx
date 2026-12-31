@@ -11,6 +11,7 @@ import { clientTypes } from "@/lib/validation";
 import { Icon } from "./Icon";
 import { PhoneInput } from "./PhoneInput";
 import { Photo } from "./Photo";
+import { LinePrice, QuoteTotal } from "./QuoteTotal";
 import { Turnstile, resetTurnstile, turnstileToken } from "./Turnstile";
 import { useQuoteItems } from "./useQuote";
 import { localePath } from "@/i18n/rutas";
@@ -18,7 +19,7 @@ import { localePath } from "@/i18n/rutas";
 interface Props {
   lang: Locale;
   products: ProductCardData[];
-  t: Pick<Dictionary, "quote" | "product">;
+  t: Pick<Dictionary, "quote" | "product" | "cart">;
 }
 
 type Status =
@@ -34,6 +35,9 @@ const labelClass = "mb-1 block font-body text-label-sm uppercase text-on-surface
 export function QuoteView({ lang, products, t }: Props) {
   const items = useQuoteItems();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [clientType, setClientType] = useState("");
+  // Un particular no tiene empresa: el campo queda opcional.
+  const companyOptional = clientType === "homeowner";
   const known = items.flatMap((item) => {
     const product = products.find((p) => p.slug === item.slug);
     return product ? [{ ...item, product }] : [];
@@ -69,6 +73,7 @@ export function QuoteView({ lang, products, t }: Props) {
         return;
       }
       quoteStore.clear();
+      setClientType("");
       setStatus({ kind: "sent", folio: data.folio });
     } catch {
       resetTurnstile(formEl);
@@ -118,9 +123,9 @@ export function QuoteView({ lang, products, t }: Props) {
             {known.map(({ slug, qty, product }) => (
               <li
                 key={slug}
-                className="flex items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-low p-2.5"
+                className="flex flex-col gap-2 rounded border border-outline-variant bg-surface-container-low p-2.5"
               >
-                <div className="flex min-w-0 items-center gap-3">
+                <div className="flex min-w-0 items-start gap-3">
                   <Photo
                     src={product.images[0]}
                     alt=""
@@ -138,9 +143,12 @@ export function QuoteView({ lang, products, t }: Props) {
                     <span className="font-mono text-label-sm text-on-surface-variant">
                       {[product.sku, product.kpis.pressure[lang]].filter(Boolean).join(" · ")}
                     </span>
+                    <div>
+                      <LinePrice price={product.price} qty={qty} t={t} />
+                    </div>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex items-center justify-between gap-1 pl-17">
                   <div className="flex items-center rounded border border-outline-variant bg-surface" role="group" aria-label={`${t.quote.quantity}: ${product[lang].name}`}>
                     <button type="button" onClick={() => quoteStore.setQty(slug, qty - 1)} aria-label={t.quote.decrease} className="p-1.5 hover:text-primary">
                       <Icon name="minus" className="size-4" />
@@ -165,6 +173,7 @@ export function QuoteView({ lang, products, t }: Props) {
             ))}
           </ul>
         )}
+        <QuoteTotal items={known.map((k) => ({ price: k.product.price, qty: k.qty }))} t={t} />
       </section>
 
       <form
@@ -176,17 +185,19 @@ export function QuoteView({ lang, products, t }: Props) {
           <input id="q-name" name="name" required minLength={2} maxLength={120} autoComplete="name" aria-invalid={invalid("name")} className={inputClass} />
         </div>
         <div>
-          <label htmlFor="q-company" className={labelClass}>{t.quote.company} *</label>
-          <input id="q-company" name="company" required minLength={2} maxLength={160} autoComplete="organization" aria-invalid={invalid("company")} className={inputClass} />
-        </div>
-        <div>
           <label htmlFor="q-type" className={labelClass}>{t.quote.clientType} *</label>
-          <select id="q-type" name="clientType" required defaultValue="" aria-invalid={invalid("clientType")} className={inputClass}>
+          <select id="q-type" name="clientType" required value={clientType} onChange={(e) => setClientType(e.target.value)} aria-invalid={invalid("clientType")} className={inputClass}>
             <option value="" disabled>—</option>
             {clientTypes.map((c) => (
               <option key={c} value={c}>{t.quote.clientTypes[c]}</option>
             ))}
           </select>
+        </div>
+        <div>
+          <label htmlFor="q-company" className={labelClass}>
+            {t.quote.company} {companyOptional ? `(${t.quote.optional})` : "*"}
+          </label>
+          <input id="q-company" name="company" required={!companyOptional} minLength={2} maxLength={160} autoComplete="organization" aria-invalid={invalid("company")} className={inputClass} />
         </div>
         <div>
           <label htmlFor="q-phone" className={labelClass}>{t.quote.phone} *</label>

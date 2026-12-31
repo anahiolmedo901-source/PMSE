@@ -42,12 +42,12 @@ test.describe("catálogo y cotización", () => {
 
     await page.goto("/es/catalogo/camion-combinado-pipehunter-7-15-yardas");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/7 a 15 yardas/i);
-    await page.getByRole("button", { name: "Agregar al carrito" }).first().click();
-    const cart = page.getByRole("dialog", { name: /Tu carrito/ });
-    await cart.getByRole("button", { name: "Aumentar cantidad" }).click();
-    await cart.getByRole("link", { name: "Solicitar cotización" }).click();
+    await page.getByRole("button", { name: "Agregar a cotización" }).first().click();
+    await page.getByRole("link", { name: "Cotizar ahora" }).click();
     await expect(page).toHaveURL(/\/es\/cotizacion$/);
     await expect(page.getByRole("link", { name: "Camión combinado PipeHunter™ de 7 a 15 yardas" })).toBeVisible();
+
+    await page.locator("main:visible").getByRole("button", { name: "Aumentar cantidad" }).click();
 
     await page.getByLabel(/Nombre completo/).fill("Ana Pérez");
     await page.getByLabel(/Empresa/).fill("Ciudad de Prueba");
@@ -59,7 +59,28 @@ test.describe("catálogo y cotización", () => {
     await expect(page.getByText("PMSE-2026-9999")).toBeVisible();
     expect(sent).toMatchObject({ company: "Ciudad de Prueba", locale: "es", items: [{ slug: "camion-combinado-pipehunter-7-15-yardas", qty: 2 }] });
     // La lista se vacía después de enviar.
-    await expect(page.getByRole("banner").getByRole("button", { name: "Carrito 0 equipos" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("button", { name: "Mi cotización 0 equipos" })).toBeVisible();
+  });
+
+  test("un particular puede cotizar sin empresa", async ({ page }) => {
+    let sent: Record<string, unknown> | null = null;
+    await page.route("**/api/cotizacion", async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ status: 201, json: { folio: "PMSE-2026-9998" } });
+    });
+    await page.goto("/es/cotizacion");
+    await expect(page.getByText("Te respondemos en menos de 24 horas hábiles")).toBeVisible();
+    const empresa = page.getByLabel(/Empresa/);
+    await expect(empresa).toHaveAttribute("required", "");
+    await page.getByLabel(/Tipo de cliente/).selectOption("homeowner");
+    await expect(empresa).not.toHaveAttribute("required", "");
+    await expect(page.getByLabel("Empresa / Municipio (opcional)")).toBeVisible();
+    await page.getByLabel(/Nombre completo/).fill("Ana Pérez");
+    await page.getByLabel(/Teléfono/).fill("310-555-0100");
+    await page.getByLabel(/Correo/).fill("ana@example.com");
+    await page.getByRole("button", { name: /Enviar solicitud/ }).click();
+    await expect(page.getByText("PMSE-2026-9998")).toBeVisible();
+    expect(sent).toMatchObject({ company: "", clientType: "homeowner" });
   });
 
   test("si el servidor rechaza un campo, se marca", async ({ page }) => {
@@ -208,7 +229,7 @@ test.describe("no encontrado", () => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(404);
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Página no encontrada");
-      await expect(page.getByRole("banner").getByRole("button", { name: /^(Carrito|Cart)/ })).toBeVisible();
+      await expect(page.getByRole("banner").getByRole("button", { name: /^(Mi cotización|My quote)/ })).toBeVisible();
     });
   }
 });

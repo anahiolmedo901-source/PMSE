@@ -51,7 +51,7 @@ Los administradores y gerentes reciben por correo cada solicitud de cotización 
 
 ## Cotizaciones
 
-- El cliente arma su **carrito** en el sitio y deja sus datos. Cada solicitud llega con un
+- El cliente arma su lista **Mi cotización** en el sitio y deja sus datos. Cada solicitud llega con un
   folio (`PMSE-2026-0001`) y, si los correos están activos, se avisa a los administradores y gerentes.
 - Ábrela para ver los equipos y los datos del cliente. Cambia el estado
   (**Nueva → En revisión → Cotizada → Ganada / Perdida**) y deja **Notas internas**: el cliente no las ve.

@@ -23,6 +23,18 @@ export function calcularPrecio(lista: number | null | undefined): Precio | null 
   return { lista, final: Math.round((lista - descuento) * 100) / 100, descuento };
 }
 
+/** Suma de los equipos con precio público (con descuento) y cuántas piezas quedan por cotizar. */
+export function subtotalUsd(items: { price: number | null | undefined; qty: number }[]): { subtotal: number; sinPrecio: number } {
+  let centavos = 0;
+  let sinPrecio = 0;
+  for (const { price, qty } of items) {
+    const p = calcularPrecio(price);
+    if (p) centavos += Math.round(p.final * 100) * qty;
+    else sinPrecio += qty;
+  }
+  return { subtotal: centavos / 100, sinPrecio };
+}
+
 /** "$3,555 USD" o "$9.50 USD" (los centavos solo si los hay). */
 export function formatoUsd(valor: number): string {
   const conCentavos = Math.round(valor * 100) % 100 !== 0;

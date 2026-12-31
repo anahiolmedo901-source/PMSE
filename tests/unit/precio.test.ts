@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularPrecio, formatoUsd } from "@/lib/precio";
+import { calcularPrecio, formatoUsd, subtotalUsd } from "@/lib/precio";
 
 describe("precio público", () => {
   it("de US$3,000 en adelante descuenta US$30", () => {
@@ -18,6 +18,11 @@ describe("precio público", () => {
     expect(calcularPrecio(undefined)).toBeNull();
     expect(calcularPrecio(0)).toBeNull();
     expect(calcularPrecio(Number.NaN)).toBeNull();
+  });
+
+  it("subtotal: suma con descuento y cuenta aparte lo que se cotiza", () => {
+    expect(subtotalUsd([{ price: 3585, qty: 2 }, { price: 9.1, qty: 3 }, { price: null, qty: 4 }])).toEqual({ subtotal: 7137.3, sinPrecio: 4 });
+    expect(subtotalUsd([])).toEqual({ subtotal: 0, sinPrecio: 0 });
   });
 
   it("formato en dólares, con centavos solo si los hay", () => {
