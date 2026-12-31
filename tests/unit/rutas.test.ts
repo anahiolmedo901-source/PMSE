@@ -32,6 +32,19 @@ describe("direcciones por idioma", () => {
     expect(internalPath("/en")).toBeNull();
   });
 
+  it("marcas, categorías y páginas numeradas van en el idioma de la dirección", () => {
+    expect(localePath("en", "/marcas/gorlitz/pagina/2")).toBe("/en/brands/gorlitz/page/2");
+    expect(localePath("en", "/catalogo/pagina/3")).toBe("/en/catalog/page/3");
+    expect(localePath("es", "/categorias/cables")).toBe("/es/categorias/cables-para-destapadora");
+    expect(localePath("en", "/categorias/cables/pagina/2")).toBe("/en/categories/drain-cables/page/2");
+    expect(localePath("es", "/categorias/nueva-del-panel")).toBe("/es/categorias/nueva-del-panel");
+    expect(internalPath("/en/categories/drain-cables/page/2")).toBe("/en/categorias/cables-para-destapadora/pagina/2");
+    expect(internalPath("/es/marcas/gorlitz/pagina/2")).toBeNull();
+    expect(correctedPath("/es/categorias/drain-cables/page/2")).toBe("/es/categorias/cables-para-destapadora/pagina/2");
+    expect(correctedPath("/en/categories/drain-cables/page/2")).toBeNull();
+    expect(switchLocale("/es/categorias/cables-para-destapadora/pagina/2", "en")).toBe("/en/categories/drain-cables/page/2");
+  });
+
   it("cambia de idioma conservando la página", () => {
     expect(switchLocale("/es/catalogo/x", "en")).toBe("/en/catalog/x");
     expect(switchLocale("/en/quote", "es")).toBe("/es/cotizacion");

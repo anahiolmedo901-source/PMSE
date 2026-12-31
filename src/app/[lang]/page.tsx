@@ -8,7 +8,8 @@ import { Photo } from "@/components/Photo";
 import { ProductCard } from "@/components/ProductCard";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { listCategories, listFeaturedProducts, listHeroSlides, listVisibleSections } from "@/lib/catalog";
+import { listCategories, listFeaturedProducts, listHeroSlides, listVisibleSections, listProducts } from "@/lib/catalog";
+import { marcaDe } from "@/lib/marca";
 import { storageUrl } from "@/lib/supabase/config";
 import { alternatesFor } from "@/lib/seo";
 import { localePath } from "@/i18n/rutas";
@@ -25,12 +26,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
-  const [slides, categories, featured, sections] = await Promise.all([
+  const [slides, categories, featured, sections, products] = await Promise.all([
     listHeroSlides(),
     listCategories(),
     listFeaturedProducts(3),
     listVisibleSections(),
+    listProducts(),
   ]);
+  const withProducts = new Set(products.map((p) => marcaDe(p, t.brands.items)));
   // Secciones que el panel puede ocultar.
   const show = (key: (typeof sections)[number]) => sections.includes(key);
 
@@ -74,7 +77,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               {categories.map((c) => (
                 <li key={c.id}>
                   <Link
-                    href={localePath(lang, `/catalogo#${c.id}`)}
+                    href={localePath(lang, `/categorias/${c.id}`)}
                     className="group flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface transition-colors duration-150 hover:border-primary"
                   >
                     <Photo src={c.image} alt={c.name[lang]} pendingLabel={t.product.photoPending} sizes="(min-width: 768px) 33vw, 50vw" className="h-28 w-full md:h-52" />
@@ -121,24 +124,12 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
             <ul className="grid grid-cols-2 gap-gutter-sm md:grid-cols-3 md:gap-gutter-md lg:grid-cols-4">
               {t.brands.items.map((b) => {
-                // Marcas con productos en el catálogo: llevan a su categoría principal. PipeHunter™
-                // abarca varias categorías y sus equipos van primero, así que abre el catálogo completo.
-                const catalogLink = (
-                  {
-                    "max-life": "/catalogo#herramientas",
-                    pipehunter: "/catalogo",
-                    hathorn: "/catalogo#alcantarillado",
-                    "red-dawg": "/catalogo#boquillas",
-                    copperhead: "/catalogo#boquillas",
-                    hotjet: "/catalogo#desasolve",
-                    gorlitz: "/catalogo#destapadoras",
-                  } as Record<string, string>
-                )[b.id];
-                const own = Boolean(catalogLink);
+                // Marcas con productos: llevan a su página. Una sin productos manda a contacto.
+                const own = withProducts.has(b.id);
                 return (
                   <li key={b.id}>
                     <Link
-                      href={localePath(lang, catalogLink ?? "/contacto")}
+                      href={localePath(lang, own ? `/marcas/${b.id}` : "/contacto")}
                       className="group flex h-full flex-col overflow-hidden rounded border border-outline-variant bg-surface transition-colors duration-150 hover:border-primary"
                     >
                       <Photo src={storageUrl(`marcas/${b.id}.webp`)} alt={b.name} pendingLabel="" sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className="aspect-[5/8] w-full" />

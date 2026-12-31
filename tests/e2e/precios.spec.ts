@@ -45,14 +45,14 @@ test.describe("precios", () => {
     await expect(paginas.getByRole("button", { name: "Anterior" })).toBeDisabled();
     const primera = await tarjetas.first().getByRole("heading").textContent();
 
-    await paginas.getByRole("button", { name: "Siguiente" }).click();
+    await paginas.getByRole("link", { name: "Siguiente" }).click();
     await expect(main.getByRole("status")).toHaveText(/^Página 2 de \d+ · 51–100 de/);
     await expect(main.getByRole("status")).toBeInViewport();
     await expect(tarjetas).toHaveCount(50);
     await expect(tarjetas.first().getByRole("heading")).not.toHaveText(primera!);
 
     // La última página trae el resto y ya no deja avanzar.
-    await paginas.getByRole("listitem").last().getByRole("button").click();
+    await paginas.getByRole("listitem").last().getByRole("link").click();
     await expect(paginas.getByRole("button", { name: "Siguiente" })).toBeDisabled();
     const total = Number((await main.getByRole("status").textContent())!.match(/(\d+) productos/)![1]);
     await expect(tarjetas).toHaveCount(total % 50 || 50);
@@ -84,7 +84,7 @@ test.describe("precios", () => {
   test("Gorlitz™ aparece en marcas y en el aviso de marcas", async ({ page }) => {
     await page.goto("/es");
     const marca = page.locator("main:visible").getByRole("link", { name: /Gorlitz/ }).first();
-    await expect(marca).toHaveAttribute("href", "/es/catalogo#destapadoras");
+    await expect(marca).toHaveAttribute("href", "/es/marcas/gorlitz");
     await expect(page.locator("footer:visible")).toContainText("Gorlitz™");
   });
 });

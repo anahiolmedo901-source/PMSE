@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 // Fotos guardadas en Supabase Storage.
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-  : undefined;
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : undefined;
 
 /*
  * Cabeceras de seguridad para todas las páginas:
@@ -60,18 +58,23 @@ const nextConfig: NextConfig = {
       ["destapadora-electrica-residencial", ""],
       ["kit-boquillas-rotativas-manguera", ""],
     ];
-    return retired.flatMap(([from, to]) => [
-      { source: `/es/:catalogo(catalogo|catalog)/${from}`, destination: to ? `/es/catalogo/${to}` : "/es/catalogo", permanent: true },
-      { source: `/en/:catalogo(catalogo|catalog)/${from}`, destination: to ? `/en/catalog/${to}` : "/en/catalog", permanent: true },
-    ]);
+    // Las páginas de marcas y categorías se eligen desde el catálogo; no hay un índice aparte.
+    const indexes = [
+      { source: "/es/:lista(marcas|categorias|brands|categories)", destination: "/es/catalogo", permanent: false },
+      { source: "/en/:lista(marcas|categorias|brands|categories)", destination: "/en/catalog", permanent: false },
+    ];
+    return retired
+      .flatMap(([from, to]) => [
+        { source: `/es/:catalogo(catalogo|catalog)/${from}`, destination: to ? `/es/catalogo/${to}` : "/es/catalogo", permanent: true },
+        { source: `/en/:catalogo(catalogo|catalog)/${from}`, destination: to ? `/en/catalog/${to}` : "/en/catalog", permanent: true },
+      ])
+      .concat(indexes);
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   images: {
-    remotePatterns: supabaseHost
-      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
-      : [],
+    remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }] : [],
   },
   experimental: {
     // Fotos del panel: hasta 10 MB por archivo (se reducen y pasan a WebP al guardarlas).

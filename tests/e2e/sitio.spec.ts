@@ -136,7 +136,7 @@ test.describe("SEO", () => {
     expect(await page.locator('meta[name="description"]').getAttribute("content")).not.toBe(homeDesc);
     await page.goto("/en/catalog/camion-combinado-pipehunter-7-15-yardas");
     const crumbs = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? "{}")).find((o) => o["@type"] === "BreadcrumbList"));
-    expect(crumbs.itemListElement).toHaveLength(3);
+    expect(crumbs.itemListElement).toHaveLength(4);
     // www.dominio manda al dominio principal (el dominio sale del canonical, igual en cualquier build).
     await page.goto("/es");
     const siteHost = new URL((await page.locator('link[rel="canonical"]').getAttribute("href")) ?? "").host;

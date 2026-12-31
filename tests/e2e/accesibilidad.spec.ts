@@ -7,6 +7,8 @@ const pages = [
   "/en",
   "/es/catalogo",
   "/en/catalog",
+  "/es/marcas/gorlitz",
+  "/en/categories/sewer-jetter-nozzles",
   "/es/catalogo/camion-combinado-pipehunter-7-15-yardas",
   "/en/catalog/jetter-pipehunter-remolque-doble-eje",
   "/es/servicios",
